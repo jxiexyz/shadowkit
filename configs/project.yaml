@@ -4,6 +4,7 @@
   "duration": 210,
   "fps": 30,
   "aspect": "9:16",
+  "style_preset": "classic",
   "quality": "standard",
   "seed": 73,
   "voice": "en",

@@ -20,7 +20,9 @@ def main():
             "cinematic_intro",
             "cinematic_outro",
             "shadow_narrative",
+            "kelir_malam",
         ],
+        help="Project template. `init` defaults to kelir_malam (16:9 letterboxed silhouette style).",
     )
     p.add_argument(
         "--draft", action="store_true", help="Create an initial treatment.yaml if one does not exist"
@@ -40,7 +42,12 @@ def main():
     p.add_argument("--quality", choices=["low", "standard", "high"])
     p.add_argument("--duration", type=float)
     p.add_argument("--shot")
-    p.add_argument("--aspect", choices=["9:16"])
+    p.add_argument("--aspect", choices=["9:16", "16:9"])
+    p.add_argument(
+        "--style",
+        choices=["classic", "kelir_malam"],
+        help="Override the render style preset (configs/style_presets.yaml)",
+    )
     p.add_argument("--clean", action="store_true")
     p.add_argument("--no-music", action="store_true")
     # Modular character builder flags (command: cast)
@@ -65,7 +72,7 @@ def main():
         print(json.dumps(studio.character_engine.parts_catalog(), indent=2, ensure_ascii=False))
         return
     if cmd == "init":
-        print(studio.init(a.name or "episode_001", a.template))
+        print(studio.init(a.name or "episode_001", a.template or "kelir_malam", a.style))
         return
     import re
 
@@ -78,6 +85,8 @@ def main():
         c = studio.settings(ep)
         if a.duration:
             c["duration"] = a.duration
+        if a.style:
+            c["style_preset"] = a.style
         if a.aspect:
             c["aspect"] = a.aspect
         if a.quality:

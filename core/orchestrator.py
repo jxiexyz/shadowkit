@@ -53,7 +53,7 @@ def doctor():
     )
 
 
-def init(name, template=None):
+def init(name, template=None, style=None):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
         raise ValueError("Invalid episode name")
     ep = ROOT / "episodes" / name
@@ -73,6 +73,10 @@ def init(name, template=None):
     base = config("project")
     if template:
         base.update(load(ROOT / "templates" / template / "project.yaml"))
+    if style:
+        base["style_preset"] = style
+        if style == "classic":
+            base["aspect"] = "9:16"
     (ep / "project.yaml").write_text(
         yaml.safe_dump(base, allow_unicode=True, sort_keys=False)
     )
@@ -352,11 +356,11 @@ def render(ep, c, mode, one=None):
     if not report["passed"]:
         raise ValueError("QC failed; see quality_report.json")
     os.replace(tmp, out)
-    render_engine.Stage(
+    render_engine.make_stage(
         ep,
         next((s for s in shots if s["layout"] == "encounter"), shots[0]),
         c,
-        (540, 960),
+        render_engine.preview_size(c, 960),
     ).frame(0.4).save(ep / "final/thumbnail.jpg", quality=92)
     save(
         ep / "state.json",

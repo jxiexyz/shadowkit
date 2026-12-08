@@ -15,7 +15,27 @@
       "maximum": 3600
     },
     "aspect": {
-      "const": "9:16"
+      "enum": [
+        "9:16",
+        "16:9"
+      ]
+    },
+    "style_preset": {
+      "enum": [
+        "classic",
+        "kelir_malam"
+      ]
+    },
+    "byline": {
+      "type": "string"
+    },
+    "watermark": {
+      "type": "string"
+    },
+    "subtitle_wrap": {
+      "type": "integer",
+      "minimum": 12,
+      "maximum": 120
     },
     "quality": {
       "enum": [

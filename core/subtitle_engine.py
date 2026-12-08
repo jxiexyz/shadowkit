@@ -12,7 +12,7 @@ def stamp(sec, sep="."):
 def styled_pages(cues, cfg):
     result = []
     for cue in cues:
-        width = 28 if cfg["aspect"] == "9:16" else 45
+        width = cfg.get("subtitle_wrap") or (28 if cfg["aspect"] == "9:16" else 45)
         trans = cfg.get("subtitle_translation", {}).get(cue["text"])
         lines = textwrap.wrap(cue["text"], width=width)
         groups = [lines[i : i + 2] for i in range(0, len(lines), 2)]
