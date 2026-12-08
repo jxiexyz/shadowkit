@@ -13,7 +13,7 @@ template and episode keeps using it.
 ## Quick start
 
 ```bash
-python main.py init --name kampung            # kelir_malam, 16:9, Indonesian TTS voice
+python main.py init --name kampung            # kelir_malam, 16:9
 # edit episodes/kampung/project.yaml: title, duration, byline, watermark
 python main.py plan   --episode kampung --story story.txt
 python main.py render --episode kampung       # -> episodes/kampung/final/episode.mp4
@@ -100,8 +100,23 @@ cloak, wrap_shirt, trousers_jacket), `prop` (cane, broom, lantern, none) and `pa
 | `byline` | Small-caps line under the title, e.g. `kiriman Sonya` |
 | `watermark` | Handle shown at 60 % opacity, e.g. `@yourchannel` |
 | `subtitle_wrap` | Characters per subtitle line (72 for the wide bar) |
-| `voice` / `language` | `id` for Indonesian narration with the local espeak voice |
+| `language` | Label only (`id`, `en`...); the kit has no voice engine |
+| `audio_timing` | `true` (default): shot lengths follow the audio files in `recordings/`; `false` keeps `duration` |
 | `fog_density`, `film_grain` | Scale the preset fog and grain |
+
+## Voice: drop in your ElevenLabs audio
+
+Shadowkit does not generate voices. Make each line in ElevenLabs, export MP3 or WAV, and
+save it in the episode's `recordings/` folder, named by shot id:
+
+```
+episodes/kampung/recordings/SH002-narration.mp3
+episodes/kampung/recordings/SH004-narration.wav
+episodes/kampung/recordings/SH005-dialogue.mp3     # spoken dialogue (adds a speaker label)
+```
+
+`python main.py plan` writes `episodes/NAME/voice_script.md` with the exact file name and text
+for every line. Full details and the silent fallback are in [voice_audio.md](voice_audio.md).
 
 ## Known differences from hand-animated reference clips
 
@@ -110,4 +125,4 @@ cloak, wrap_shirt, trousers_jacket), `prop` (cane, broom, lantern, none) and `pa
 - Props: `log` and `tree` exist (`{"kind":"tree","x":0,"height":0.85,"angle":[[0,0],[1.2,0],[3.4,89]]}`
   falls clockwise toward +x with ease-in; `angle_ease` changes the curve). Other one-off props
   must be added as new kinds in `KelirStage.props`.
-- The local narrator is espeak; record a human voice into `recordings/` for release.
+- The kit has no voice engine. Export narration from ElevenLabs and put it in `recordings/` (see below); without files the clip is silent and subtitles use estimated timing.

@@ -17,6 +17,7 @@ from . import (
     subtitle_engine,
     render_engine,
     quality_control,
+    voice_audio,
 )
 
 
@@ -46,9 +47,7 @@ def doctor():
         else None,
         free_gib=round(shutil.disk_usage(ROOT).free / 2**30, 2),
         gpu=list(map(str, Path("/dev").glob("nvidia[0-9]*"))),
-        tools={n: shutil.which(n) for n in ["ffmpeg", "ffprobe", "espeak-ng"]},
-        tts_wheel=__import__("importlib.util").util.find_spec("espeakng_loader")
-        is not None,
+        tools={n: shutil.which(n) for n in ["ffmpeg", "ffprobe"]},
         provider="local CPU",
     )
 
@@ -96,6 +95,38 @@ def settings(ep):
     return c
 
 
+def audio_timing(ep, rows, c):
+    """Let supplied voice files (recordings/SHxxx-narration.mp3|wav ...) set shot lengths.
+
+    Beat i becomes shot SH{i+1:03}. When at least one line has audio, every beat gets a
+    weight in seconds (audio length + lead/tail; estimates for lines without audio; `weight`
+    from the treatment, or 3 s title / 2 s end / 2 s omen otherwise) and the project
+    duration becomes their sum. Set `audio_timing: false` to keep the written duration.
+    """
+    if c.get("audio_timing", True) is False or not (ep / "recordings").is_dir():
+        return c, rows
+    fixed = {"title": 3.0, "end": 2.0, "omen": 2.0, "teaser": 1.5}
+    lengths, any_audio = [], False
+    for i, r in enumerate(rows):
+        sec, supplied = voice_audio.shot_length(ep, f"SH{i + 1:03}", r)
+        any_audio |= supplied
+        if not supplied:
+            sec = r.get("weight") or (
+                fixed[r["layout"]] if r["layout"] in fixed and not r["line"] else sec
+            )
+        lengths.append(float(sec))
+    if not any_audio:
+        return c, rows
+    fps = c["fps"]
+    total = max(8.0, round(sum(lengths) * fps) / fps)
+    rows = [dict(r, weight=sec) for r, sec in zip(rows, lengths)]
+    c = dict(c, duration=total)
+    base = load(ep / "project.yaml")
+    base["duration"] = total
+    (ep / "project.yaml").write_text(yaml.safe_dump(base, allow_unicode=True, sort_keys=False))
+    return c, rows
+
+
 def plan(ep, text, c):
     story = story_engine.analyze(text, c)
     c = dict(c)
@@ -124,6 +155,7 @@ def plan(ep, text, c):
         )
         rows = load(ep / "provider-script.json")
     validate("treatment", {"source_hash": story["source_hash"], "beats": rows})
+    c, rows = audio_timing(ep, rows, c)
     shots, scenes = shot_planner.plan(rows, c)
     if (ep / "direction.json").exists():
         edits = load(ep / "direction.json")
@@ -165,6 +197,7 @@ def plan(ep, text, c):
             for s in shots
         ],
     )
+    voice_audio.write_script(ep, shots)
     save(ep / "state.json", {"step": "plan", "source_hash": story["source_hash"]})
 
 

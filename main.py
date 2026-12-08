@@ -181,6 +181,7 @@ def main():
             if not load(ep / "project.yaml").get("title"):
                 c["title"] = ""
             studio.plan(ep, a.story.read_text(), c)
+            c["duration"] = load(ep / "project.yaml")["duration"]  # audio timing may change it
             c["title"] = load(ep / "story.json")["title"]
             if cmd == "plan":
                 return

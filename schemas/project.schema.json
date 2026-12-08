@@ -26,6 +26,9 @@
         "kelir_malam"
       ]
     },
+    "audio_timing": {
+      "type": "boolean"
+    },
     "byline": {
       "type": "string"
     },
@@ -103,7 +106,6 @@
         "enum": [
           "image",
           "video",
-          "tts",
           "audio"
         ]
       }

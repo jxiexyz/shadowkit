@@ -1,7 +1,8 @@
+import sys
 import wave
 import numpy as np
 from .common import config, save, run, load, digest, ROOT
-from providers.tts.local import speak
+from . import voice_audio
 
 TRACKS = [
     "narration",
@@ -97,8 +98,8 @@ def produce(ep, shots, cfg):
         a,
         *sorted((ep / "overrides").glob("*.environment.wav")),
         ROOT / "core/audio_engine.py",
-        ROOT / "providers/tts/local.py",
-        *[p for p in sorted((ep / "recordings").glob("*.wav"))],
+        ROOT / "core/voice_audio.py",
+        *[p for p in sorted((ep / "recordings").glob("*")) if p.is_file()],
     )
     key = folder / "key.json"
     if (
@@ -185,28 +186,21 @@ def produce(ep, shots, cfg):
                     * len(line)
                     / sum(len(v) for _, v in items)
                 )
-                rec = ep / "recordings" / (s["id"] + "-" + k + ".wav")
-                if rec.exists():
-                    voice = readwav(rec, sr)
+                rec = voice_audio.find(ep, s["id"], k)
+                if rec:
+                    voice = voice_audio.trim(voice_audio.load(rec, sr), sr)
+                    if len(voice) > limit * sr:
+                        # keep pitch: speed the file up a little, otherwise cut with a fade
+                        tempo = min(1.3, len(voice) / (limit * sr))
+                        voice = voice_audio.trim(voice_audio.load(rec, sr, tempo), sr)
+                        if len(voice) > limit * sr:
+                            voice = voice[: int(limit * sr)]
+                            fade_n = min(len(voice), int(0.08 * sr))
+                            voice[-fade_n:] *= np.linspace(1, 0, fade_n)
+                            print(f"warning: {rec.name} is longer than shot {s['id']}; re-run `plan` to follow audio length", file=sys.stderr)
                 else:
-                    try:
-                        voice, old = speak(
-                            line,
-                            cfg["voice"],
-                            a["voice_speed"],
-                            a["voice_pitch"] + (4 if k == "dialogue" else 0),
-                        )
-                        voice = resample(voice, old, sr)
-                    except (ImportError, OSError):
-                        voice = np.zeros(max(1, round(limit * sr)))
-                        line = "[Guide narration] " + line
-                active = np.where(np.abs(voice) > 0.003)[0]
-                if len(active):
-                    voice = voice[
-                        max(0, active[0] - 200) : min(len(voice), active[-1] + 480)
-                    ]
-                if len(voice) > limit * sr:
-                    voice = resample(voice, len(voice), max(1, int(limit * sr)))
+                    # No audio supplied: silent narration, subtitle timing estimated from the text.
+                    voice = np.zeros(max(1, round(min(limit, voice_audio.estimate(line)) * sr)))
                 at = round(pos * sr)
                 voice = voice[: n - at]
                 end = at + len(voice)
@@ -240,6 +234,15 @@ def produce(ep, shots, cfg):
     finally:
         for f in handles.values():
             f.close()
+    absent = voice_audio.missing(ep, shots)
+    if absent:
+        print(
+            f"warning: {len(absent)} spoken line(s) have no audio in {ep / 'recordings'} and render as silence "
+            "with estimated subtitle timing. Expected files (MP3 or WAV):",
+            file=sys.stderr,
+        )
+        for stem_, kind, text in absent:
+            print(f"  recordings/{stem_}.mp3   \"{text[:60]}\"", file=sys.stderr)
     import json, re, subprocess
 
     target = f"acompressor=threshold=0.065:ratio=4:attack=3:release=75:makeup=1.8,loudnorm=I={a['lufs']}:TP={a['true_peak']}:LRA=9"

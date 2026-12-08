@@ -9,6 +9,9 @@ For a new story, start with the [episode development guide](docs/story_room.md).
 3. Run `plan`, read `story_comparison.json`, and inspect storyboard stills. If patterns repeat without a story reason, adjust beats, blocking, or reveal timing and re-run.
 4. After reviewing results, record one real observation, shot ID, and next experiment via `learn`. Never fabricate audience feedback. To lower priority for an opening framing in future local plans, add `--avoid-opening`.
 
+## Voice
+The kit has no TTS/voice engine. Voice comes from user-supplied files in `episodes/NAME/recordings/` (`SHxxx-narration.mp3|wav`, `SHxxx-dialogue.mp3|wav`, see `docs/voice_audio.md`; `plan` writes `voice_script.md`). Do not add speech synthesis. Missing audio renders silent with estimated subtitle timing.
+
 ## Workspace map
 - **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml` (classic) and in `docs/kelir_style.md` and `configs/style_presets.yaml` (kelir_malam). Stage kelir shots with a `kelir` block in `direction.json`.
 - **Episode decisions** live in `episodes/NAME/`. `treatment.yaml` structures beats, `direction.json` overrides specific shot details, and `project.yaml` configures production.

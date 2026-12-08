@@ -3,8 +3,6 @@
   "working_rate": 24000,
   "lufs": -15,
   "true_peak": -1.6,
-  "voice_speed": 146,
-  "voice_pitch": 37,
   "music_duck": 0.32,
   "silence_before_reveal": 0.65
 }

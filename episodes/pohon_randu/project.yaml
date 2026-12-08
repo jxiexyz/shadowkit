@@ -6,7 +6,6 @@ aspect: '16:9'
 style_preset: kelir_malam
 quality: standard
 seed: 73
-voice: id
 language: id
 provider: local
 budget_limit: 0
