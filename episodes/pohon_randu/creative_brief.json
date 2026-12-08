@@ -1,0 +1,75 @@
+{
+  "key": "0542c8326db2f98adfce7ef1e2bb805bd0a8253e0bc5a8f1e3bf4f9f355361be",
+  "source_hash": "f963c3bb59e60e95ddfb2b2fc5a4e3f98b6782b29bc4a5b7fbc044fdbf017924",
+  "selected": "threshold",
+  "candidates": [
+    {
+      "avoid_from": [],
+      "angle": "threshold",
+      "evidence": [],
+      "question": "What changes when the character crosses the boundary of the space?",
+      "score": 0
+    },
+    {
+      "avoid_from": [],
+      "angle": "tracks",
+      "evidence": [],
+      "question": "What trace of an action remains visible after the actor has gone?",
+      "score": 0
+    },
+    {
+      "avoid_from": [],
+      "angle": "sound",
+      "evidence": [],
+      "question": "What does the character hear before the source of the sound is seen?",
+      "score": -1
+    },
+    {
+      "avoid_from": [],
+      "angle": "witness",
+      "evidence": [],
+      "question": "Who sees something that another character misses?",
+      "score": -1
+    }
+  ],
+  "history": [
+    {
+      "episode": "kampung_senja",
+      "synopsis": "Di depan rumah Pak Darmo ada tunggul pohon, setinggi lutut. Tiap senja ada yang duduk di situ, bersarung sampai kepala. Dari sisi mana pun orang lewat, yang kelihatan selalu punggungnya. Kata orang, penunggunya tidak ikut pergi bersama pohonnya.",
+      "intent": "Demo of the kelir_malam style - curtain title, foggy village at dusk with a porch lamp, a walking villager, a bicycle rider, a hard cut to a close-up on a new subtitle line, a flat eased pan, and a curtain close.",
+      "angle": "witness",
+      "opening": "establishing",
+      "sequence": [
+        "title",
+        "routine",
+        "encounter",
+        "reaction",
+        "aftermath",
+        "end"
+      ],
+      "last_line": "Kata orang, penunggunya tidak ikut pergi bersama pohonnya.",
+      "lessons": []
+    },
+    {
+      "episode": "the_fourth_knock",
+      "synopsis": "Mara carries a lantern to the watchpost, as she does every dusk. By the right post, someone is waiting. The wooden watch drum strikes three times. Both of the figure's hands are folded. Mara lifts her lamp. The folded cloth is empty. From inside the lantern comes a fourth knock.",
+      "intent": "Preserve the timing and beat order of the demo edition.",
+      "angle": "sound",
+      "opening": "extreme_close",
+      "sequence": [
+        "omen",
+        "title",
+        "routine",
+        "encounter",
+        "encounter",
+        "reaction",
+        "reaction",
+        "empty",
+        "lantern",
+        "end"
+      ],
+      "last_line": "From inside the lantern comes a fourth knock.",
+      "lessons": []
+    }
+  ]
+}

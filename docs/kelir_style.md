@@ -107,6 +107,7 @@ cloak, wrap_shirt, trousers_jacket), `prop` (cane, broom, lantern, none) and `pa
 
 - Characters are procedural rigs, so silhouettes are simpler than hand-drawn cut-outs
   (no individually designed costumes); add new shapes in `core/silhouette_rig.py`.
-- The tree-felling / falling-object gag and other one-off props must be scripted as new
-  prop kinds; only `log` exists today.
+- Props: `log` and `tree` exist (`{"kind":"tree","x":0,"height":0.85,"angle":[[0,0],[1.2,0],[3.4,89]]}`
+  falls clockwise toward +x with ease-in; `angle_ease` changes the curve). Other one-off props
+  must be added as new kinds in `KelirStage.props`.
 - The local narrator is espeak; record a human voice into `recordings/` for release.

@@ -1,0 +1,10 @@
+{
+  "village_road": {
+    "family": "village",
+    "variant": 0,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  }
+}

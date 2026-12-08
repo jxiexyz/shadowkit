@@ -1,0 +1,6 @@
+{
+  "step": "render",
+  "quality": "standard",
+  "output": "final/episode.mp4",
+  "checks": "pass"
+}

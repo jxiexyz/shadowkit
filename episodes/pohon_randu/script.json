@@ -1,0 +1,50 @@
+[
+  {
+    "act": 1,
+    "line": "",
+    "layout": "title",
+    "weight": 3
+  },
+  {
+    "act": 2,
+    "line": "Di depan rumah Pak Darmo ada tunggul pohon randu, setinggi pinggang.",
+    "layout": "routine",
+    "weight": 5
+  },
+  {
+    "act": 3,
+    "line": "Dari sisi mana pun orang lewat...",
+    "layout": "encounter",
+    "weight": 4
+  },
+  {
+    "act": 4,
+    "line": "yang kelihatan selalu punggungnya.",
+    "layout": "reaction",
+    "weight": 3.5
+  },
+  {
+    "act": 5,
+    "line": "Dulu randu itu setinggi langit, dan ia duduk di bawahnya.",
+    "layout": "empty",
+    "weight": 4
+  },
+  {
+    "act": 5,
+    "line": "Pohonnya roboh pelan, lalu cepat, tanpa angin.",
+    "layout": "empty",
+    "weight": 3.5
+  },
+  {
+    "act": 6,
+    "line": "Kata orang, penunggunya tidak ikut pergi bersama pohonnya.",
+    "layout": "aftermath",
+    "weight": 5
+  },
+  {
+    "act": 7,
+    "line": "",
+    "layout": "end",
+    "weight": 2
+  }
+]
