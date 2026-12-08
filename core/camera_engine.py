@@ -12,8 +12,9 @@ def gate(s, u, depth, aspect, intensity):
     c = presets()
     motion = c["movement"][s["movement"]]
     ease = u * u * (3 - 2 * u)
+    zoom_progress = ease if s["movement"] in ("slow_push", "reverse_focus") else u
     zoom = c["framing"][s["shot_type"]] * (
-        s["scale_start"] + (s["scale_end"] - s["scale_start"]) * u * intensity
+        s["scale_start"] + (s["scale_end"] - s["scale_start"]) * zoom_progress * intensity
     )
     width = min(1010, 900 / max(0.6, zoom))
     height = width / aspect
@@ -27,10 +28,20 @@ def gate(s, u, depth, aspect, intensity):
         "omen": 387,
         "empty": 383,
         "aftermath": 399,
+        "host_outro": 356,
+        "teaser": 350,
     }.get(s["layout"], 340)
+    if s["shot_type"] == "low_insert":
+        anchor = 468
+    elif s["shot_type"] == "doorway_frame":
+        anchor = 358
+    elif s["shot_type"] == "two_shot":
+        anchor = 368
     if aspect < 1.1:
         if s["action"] == "walk":
             x = 1080 * (0.32 + min(0.16, u * s["duration"] * 0.025))
+        elif s["shot_type"] == "two_shot" and len(s["characters"]) > 1:
+            x = 1080 * 0.56
         elif s["layout"] == "encounter" and len(s["characters"]) > 1:
             x = 1080 * (0.39 if u < 0.44 else 0.755)
         elif s["layout"] == "encounter" and len(s["characters"]) == 1:

@@ -7,7 +7,9 @@ def plan(rows, cfg):
     total = round(cfg["duration"] * fps)
     weights = [
         (
-            0.48
+            0.35
+            if r["layout"] == "teaser"
+            else 0.48
             if r["layout"] == "omen"
             else 0.65
             if r["layout"] == "title"
@@ -33,6 +35,7 @@ def plan(rows, cfg):
         start = frames[i - 1] if i else 0
         layout = r["layout"]
         framing, move, x, action, sfx = {
+            "teaser": ("medium_close", "slow_push", 0.52, "motionless", "bisik"),
             "omen": ("insert", "dolly_in", 0.78, "motionless", "kentongan"),
             "title": ("wide", "static", 0.5, "stand", "kain"),
             "routine": ("establishing", "track", 0.49, "walk", "langkah"),
@@ -40,6 +43,7 @@ def plan(rows, cfg):
             "reaction": ("close_up", "dolly_in", 0.39, "look_back", "nafas"),
             "empty": ("reveal", "dolly_in", 0.73, "absence", "ketuk"),
             "aftermath": ("medium_wide", "drift", 0.46, "fear", "kayu"),
+            "host_outro": ("medium", "slow_push", 0.5, "talk_gesture", "lampu"),
             "end": ("wide", "static", 0.5, "stand", "decay"),
         }[layout]
         line = r["line"].lower()
@@ -68,6 +72,9 @@ def plan(rows, cfg):
         )
         for verb, motion in [
             ("menyapu", "sweep"),
+            ("mengintip", "peek"),
+            ("menarik", "pull_cloth"),
+            ("terduduk", "sit_shock"),
             ("berlari", "run"),
             ("berlutut", "kneel"),
             ("duduk", "sit"),
@@ -80,6 +87,16 @@ def plan(rows, cfg):
             if verb in line:
                 action = motion
                 break
+        extra_bg = ""
+        if action == "peek":
+            framing, move = "doorway_frame", "static"
+        elif action == "pull_cloth":
+            framing, move = "two_shot", "slow_push"
+        elif action == "sit_shock":
+            framing, move = "medium_wide", "static"
+        if any(k in line for k in ("celah pintu", "bawah pintu")):
+            framing, move = "low_insert", "slow_push"
+            extra_bg = " door_spill shadow_sweep"
         direction = r.get("direction", {})
         place = direction.get("location", place)
         move = direction.get("movement", move)
@@ -99,12 +116,13 @@ def plan(rows, cfg):
             scale_end=1 + camera["movement"][move]["zoom"],
             action=action,
             background_action="fog dust lamp tree_sway"
-            + (" door" if action in ("open_door", "close_door") else ""),
+            + (" door" if action in ("open_door", "close_door") else "")
+            + extra_bg,
             foreground="rumpun daun dan tiang kayu",
             lighting="reveal"
             if layout == "empty"
             else "night"
-            if layout == "aftermath"
+            if layout in ("aftermath", "host_outro")
             else "dusk",
             emotion=ACTS[r["act"]],
             suspense=[5, 1, 2, 4, 7, 9, 6, 4][r["act"]],
@@ -120,9 +138,9 @@ def plan(rows, cfg):
             characters=[]
             if layout in ("title", "end")
             else [cfg["entity_id"]]
-            if layout == "omen"
+            if layout in ("omen", "teaser")
             else [cfg["actor_id"], cfg["entity_id"]]
-            if layout == "encounter"
+            if layout in ("encounter", "host_outro")
             else [cfg["actor_id"]],
             focus_x=x,
             layout=layout,

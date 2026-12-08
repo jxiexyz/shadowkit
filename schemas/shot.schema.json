@@ -48,6 +48,8 @@
         "wide",
         "full_body",
         "medium_wide",
+        "two_shot",
+        "doorway_frame",
         "medium",
         "medium_close",
         "close_up",
@@ -55,6 +57,7 @@
         "over_shoulder",
         "point_of_view",
         "insert",
+        "low_insert",
         "reveal",
         "profile",
         "negative_space"
@@ -63,6 +66,7 @@
     "movement": {
       "enum": [
         "static",
+        "slow_push",
         "dolly_in",
         "dolly_out",
         "pan",
@@ -73,6 +77,7 @@
         "foreground_reveal",
         "doorway_reveal",
         "rack_focus",
+        "reverse_focus",
         "drift",
         "shake",
         "reaction_cut"
@@ -93,10 +98,14 @@
         "walk",
         "stand",
         "sit",
+        "sit_shock",
         "sweep",
         "turn_head",
         "look_back",
         "reach",
+        "pull_cloth",
+        "peek",
+        "talk_gesture",
         "point",
         "open_door",
         "close_door",
@@ -160,6 +169,9 @@
       "type": "string"
     },
     "dialogue": {
+      "type": "string"
+    },
+    "speaker": {
       "type": "string"
     },
     "characters": {

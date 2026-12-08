@@ -5,7 +5,7 @@ from .camera_engine import gate
 from .effects import environment, blend_cut
 from .character_engine import puppet
 from .environment_engine import NAMES, W, H
-from .subtitle_engine import pages
+from .subtitle_engine import pages, styled_pages
 
 
 def dimensions(cfg):
@@ -51,6 +51,7 @@ class Stage:
         self.ep = ep
         self.people = load(ep / "characters.json")
         self.subs = pages(cues, cfg)
+        self.styled_subs = styled_pages(cues, cfg)
         self.depth = config("visual_style")["depth"]
         folder = ep / "assets" / shot["location"] / shot["lighting"]
         self.layers = [Image.open(folder / (n + ".png")).convert("RGBA") for n in NAMES]
@@ -108,7 +109,7 @@ class Stage:
                 continue
             box = boxes[i]
             if i == 4 and "fog" in s["background_action"]:
-                shift = 5 * math.sin(seconds * 0.37)
+                shift = 6 * math.sin(seconds * 0.28) + (seconds * 2.5) % 16
                 box = (box[0] + shift, box[1], box[2] + shift, box[3])
             if i == 2 and "tree_sway" in s["background_action"]:
                 shift = 1.2 * math.sin(seconds * 0.9)
@@ -156,6 +157,8 @@ class Stage:
                     )
                     sw = round(ht * spr.width / spr.height)
                     spr = spr.resize((max(1, sw), max(1, ht)), Image.Resampling.BICUBIC)
+                    if s["movement"] == "reverse_focus" and actor == 0:
+                        spr = spr.filter(ImageFilter.GaussianBlur(2.2))
                     img.alpha_composite(
                         spr,
                         (
@@ -174,6 +177,8 @@ class Stage:
                     tile = tile.filter(
                         ImageFilter.GaussianBlur(abs(u - (0 if i == 1 else 1)) * 2)
                     )
+                elif s["movement"] == "reverse_focus" and i in [1, 2, 3]:
+                    tile = tile.filter(ImageFilter.GaussianBlur(1.8))
                 if len(self.static) > 14:
                     self.static.clear()
                 self.static[key] = tile
@@ -188,6 +193,15 @@ class Stage:
                 profile.filter(ImageFilter.GaussianBlur(2)),
                 (-round(h * 0.23), round(h * 0.38)),
             )
+        elif s["shot_type"] == "doorway_frame":
+            jamb = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            jd = ImageDraw.Draw(jamb, "RGBA")
+            slit_left = round(w * 0.22)
+            slit_right = round(w * 0.78)
+            jd.rectangle((0, 0, slit_left, h), fill=(16, 10, 6, 245))
+            jd.rectangle((slit_right, 0, w, h), fill=(16, 10, 6, 245))
+            jd.rectangle((0, 0, w, round(h * 0.08)), fill=(16, 10, 6, 220))
+            img.alpha_composite(jamb.filter(ImageFilter.GaussianBlur(2.5)))
         img.alpha_composite(self.vignette)
         d = ImageDraw.Draw(img, "RGBA")
         if not title:
@@ -268,12 +282,25 @@ class Stage:
             d = ImageDraw.Draw(img)
         if c.get("subtitles", True) and not title:
             now = s["start"] + seconds
-            for start, end, line in self.subs:
+            for start, end, line, speaker, kind in self.styled_subs:
                 if start <= now < end:
                     lines = line.splitlines()
                     ft = fittext(
                         d, max(lines, key=len), w * 0.88, h * c["subtitle_size"]
                     )
+                    top_line_y = h * 0.926 - (len(lines) - 1) * h * 0.054
+                    if speaker:
+                        sp_ft = font(max(9, h * c["subtitle_size"] * 0.62), False)
+                        sp_label = " ".join(speaker.upper())
+                        d.text(
+                            (w * 0.5, top_line_y - h * 0.044),
+                            sp_label,
+                            font=sp_ft,
+                            fill="#d8b984",
+                            anchor="mm",
+                            stroke_width=max(1, round(h / 420)),
+                            stroke_fill="#21170e",
+                        )
                     for j, part in enumerate(lines):
                         d.text(
                             (w * 0.5, h * 0.926 - (len(lines) - 1 - j) * h * 0.054),

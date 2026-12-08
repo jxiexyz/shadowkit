@@ -212,14 +212,16 @@ def produce(ep, shots, cfg):
                 end = at + len(voice)
                 tracks[k][at:end] = voice * 0.83
                 tracks["music"][at:end] *= a["music_duck"]
-                cues.append(
-                    dict(
-                        shot=s["id"],
-                        start=(start + at) / sr,
-                        end=(start + end) / sr,
-                        text=line,
-                    )
+                cue = dict(
+                    shot=s["id"],
+                    start=(start + at) / sr,
+                    end=(start + end) / sr,
+                    text=line,
+                    kind=k,
                 )
+                if k == "dialogue":
+                    cue["speaker"] = s.get("speaker") or cfg["actor_name"]
+                cues.append(cue)
                 pos = end / sr + 0.025
             total = np.zeros(n)
             for k, v in tracks.items():

@@ -9,7 +9,7 @@ def stamp(sec, sep="."):
     return f"{h:02}:{m:02}:{s:02}{sep}{ms:03}"
 
 
-def pages(cues, cfg):
+def styled_pages(cues, cfg):
     result = []
     for cue in cues:
         width = 28 if cfg["aspect"] == "9:16" else 45
@@ -22,12 +22,24 @@ def pages(cues, cfg):
                 [lines[i] if i < len(lines) else "", other[i] if i < len(other) else ""]
                 for i in range(max(len(lines), len(other)))
             ]
+        speaker = cue.get("speaker", "")
+        kind = cue.get("kind", "narration")
         for i, group in enumerate(groups):
             d = (cue["end"] - cue["start"]) / len(groups)
             result.append(
-                (cue["start"] + i * d, cue["start"] + (i + 1) * d, "\n".join(group))
+                (
+                    cue["start"] + i * d,
+                    cue["start"] + (i + 1) * d,
+                    "\n".join(group),
+                    speaker,
+                    kind,
+                )
             )
     return result
+
+
+def pages(cues, cfg):
+    return [(a, b, text) for a, b, text, _, _ in styled_pages(cues, cfg)]
 
 
 def write(ep, cues, cfg):
