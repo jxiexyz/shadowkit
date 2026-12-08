@@ -1,4 +1,5 @@
 # Full Reference Video Analysis (Narrative Shadow Theater)
+For a shot-by-shot re-check of the uploaded MP4, including shot order and rig and set needs, read the [shot-by-shot notes](yang_duduk_di_tunggul.md) (Indonesian). The cut counts in the opening summary are estimates.
 
 ## Verified Technical Specs
 - **Source**: Full video `ssstik.io_1796723517138.mp4` (*"The One Sitting on the Stump"*, 250.37 seconds).

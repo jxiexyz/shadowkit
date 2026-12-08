@@ -1,2 +1,3 @@
 # Observation Index
+These notes describe the limits of the earlier sampling. The full MP4 review, including audio-track metadata, is in the [shot-by-shot study](yang_duduk_di_tunggul.md) (Indonesian).
 Contact-sheet samples: 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 42, 45, 48, 55, 63, 73, 95, 105, 115, 125, 135, 145, 155, 165, 175, 185, 195, 205, 215, 225, 235, 245, and 249 seconds. The 18–42 and 73–95 second intervals are wide enough that continuous single takes cannot be inferred across them. Narrative phases and average intervals reflect sampled storyboard readings. The available source carries no audio track; demo music, narration, ambience, and foley are newly composed for each story.

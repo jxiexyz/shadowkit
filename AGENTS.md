@@ -19,3 +19,9 @@ The kit has no TTS/voice engine. Voice comes from user-supplied files in `episod
 - **Episode decisions** live in `episodes/NAME/`. `treatment.yaml` structures beats, `direction.json` overrides specific shot details, and `project.yaml` configures production.
 - **Shared engine** lives in `core/`, cross-episode presets in `configs/`, and data contracts in `schemas/`. Run the CLI from the repo root. Preserve asset IDs, set coordinates, source stories, recordings, and approval modes.
 - Test engine changes with `python -m unittest discover -s tests -v` and `python scripts/smoke_test.py`. External providers require explicit configuration and asset permissions. Keep credentials in the local environment.
+
+## When you receive a new reference video
+
+1. Run `python scripts/study_reference.py video.mp4 work/new_name` from the repo root. Each JPG sheet covers 15 seconds, sampled every 0.5 s. Also read the short intervals in `study.json` directly against the video: fades, lighting changes and body movement can look like cuts.
+2. Review the start, middle and end of each candidate. Merge duplicate detections, split intervals that cross a transition, and note shot size, viewing direction, camera movement, character action, setting and time evidence. Compare at least two set landmarks to judge camera movement; if unclear, write "almost static". Save the curated notes under a new name in `references/`. A full example is the [stump study](references/yang_duduk_di_tunggul.md), written in Indonesian.
+3. Add transferable experiments to `configs/reference_lessons.yaml` with trigger words, source time and required assets. Check the matching recommendations under `reference_lessons` in `creative_brief.json`. Pick those that fit the story and apply them to the direction in `treatment.yaml` before `plan`. After reviewing the storyboard and preview, use `learn` to record the result for that episode shot.

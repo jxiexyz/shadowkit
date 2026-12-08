@@ -51,12 +51,20 @@ def brief(ep, story, cfg, refresh=False):
     path = ep / "creative_brief.json"
     angles = config("story_angles")
     key = digest(story["source_hash"], cfg["seed"], angles)
+    prose = " ".join(story["beats"]).casefold()
+    reference_lessons = [
+        note for note in config("reference_lessons")
+        if any(cue in prose for cue in note["cues"])
+    ]
     if path.exists() and not refresh:
         old = load(path)
-        if old["key"] == key:
+        if (
+            old["key"] == key
+            and old.get("reference_lessons", []) == reference_lessons
+            and "reference_lessons" in old
+        ):
             return old
     history = recent(ep)
-    prose = " ".join(story["beats"]).casefold()
     candidates = []
     for name, option in angles.items():
         hits = [word for word in option["cues"] if word in prose]
@@ -95,6 +103,7 @@ def brief(ep, story, cfg, refresh=False):
         selected=candidates[0]["angle"],
         candidates=candidates,
         history=history,
+        reference_lessons=reference_lessons,
     )
     save(path, result)
     return result
