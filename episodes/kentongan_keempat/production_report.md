@@ -1,6 +1,6 @@
 # Kentongan Keempat
 
-10 shot, 1260 frame. Output 1920 × 1080, 30/1 fps, H.264 + AAC.
+10 shot, 1260 frame. Output 1080 × 1920, 30/1 fps, H.264 + AAC.
 
 Aset prosedural berlapis. Narasi sintetis lokal atau rekaman per-shot. Loudness -15.10 LUFS, true peak -1.54 dBTP.
 

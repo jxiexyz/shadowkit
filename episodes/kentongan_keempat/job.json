@@ -5,7 +5,7 @@
     "genre": "Horor folklor Indonesia",
     "duration": 42.0,
     "fps": 30,
-    "aspect": "16:9",
+    "aspect": "9:16",
     "quality": "standard",
     "seed": 73,
     "voice": "id",
@@ -34,7 +34,9 @@
     "resolution": null,
     "media_providers": [],
     "allowed_silence": 4,
-    "infer_actor_name": true
+    "infer_actor_name": true,
+    "max_cost_per_call": 0,
+    "currency": "USD"
   },
   "shot": null
 }

@@ -27,8 +27,8 @@
     "duration": "10.000000",
     "frames": "120",
     "size": [
-      256,
-      144
+      144,
+      256
     ],
     "suspect_shots": [],
     "silence_intervals_seconds": [],

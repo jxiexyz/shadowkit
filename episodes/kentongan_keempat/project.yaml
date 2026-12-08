@@ -3,7 +3,7 @@ actor_name: Ratri
 allow_external: false
 animation_intensity: 1
 approval_mode: autonomous
-aspect: '16:9'
+aspect: '9:16'
 budget_limit: 0
 camera_intensity: 1
 concurrency: 1

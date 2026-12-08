@@ -50,8 +50,17 @@ class StudioTests(unittest.TestCase):
                     self.assertTrue(0 <= l < r <= 1080.01 and 0 <= t < b <= 608.01)
 
     def test_aspects(self):
-        self.assertEqual(dimensions(dict(self.c, aspect="9:16")), (1080, 1920))
-        self.assertEqual(dimensions(dict(self.c, aspect="1:1")), (1080, 1080))
+        for quality in ("low", "standard", "high"):
+            w, h = dimensions(dict(self.c, quality=quality))
+            self.assertEqual(w * 16, h * 9)
+        for override in (
+            {"aspect": "1:1"},
+            {"aspect": "16:9"},
+            {"resolution": [720, 720]},
+            {"resolution": [1920, 1080]},
+        ):
+            with self.assertRaises(ValueError):
+                dimensions(dict(self.c, **override))
 
     def test_rig_parts(self):
         with tempfile.TemporaryDirectory() as folder:

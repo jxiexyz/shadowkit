@@ -10,10 +10,8 @@ from .subtitle_engine import pages
 
 def dimensions(cfg):
     w, h = cfg.get("resolution") or config("render_presets")[cfg["quality"]]
-    if cfg["aspect"] == "9:16":
-        w, h = min(w, h), max(w, h)
-    elif cfg["aspect"] == "1:1":
-        w = h = min(w, h)
+    if cfg["aspect"] != "9:16" or w * 16 != h * 9:
+        raise ValueError("Shadowkit requires 9:16 portrait resolution [width, height], e.g. [1080, 1920]")
     if min(w, h) < 64 or w % 2 or h % 2:
         raise ValueError("Dimensions must be even and >=64")
     return w, h

@@ -1,5 +1,7 @@
 # Shadowkit • meja kerja agen cerita
 
+Susun blocking, storyboard, subtitle dan thumbnail untuk layar potret 9:16.
+
 Untuk cerita baru, mulai dengan [panduan pengembangan episode](docs/story_room.md). Gunakan direktori episode baru. Perlakukan setiap cerita sebagai kesempatan memilih sudut pandang, bukti gangguan, dan gambar penutupnya sendiri.
 
 1. Baca teks sumber, lalu jalankan `brief`. Periksa kandidat, bukti kata, dan catatan produksi sebelumnya. Catat apa yang perlu diketahui penonton dan kapan mereka boleh mengetahuinya.

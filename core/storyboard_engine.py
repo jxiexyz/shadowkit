@@ -7,7 +7,7 @@ def board(ep, shots, cfg):
     folder = ep / "storyboard"
     folder.mkdir(exist_ok=True)
     cols = 3
-    cell = (372, 248)
+    cell = (290, 520)
     for start in range(0, len(shots), 18):
         section = shots[start : start + 18]
         sheet = Image.new(
@@ -24,13 +24,13 @@ def board(ep, shots, cfg):
             fill="#be9767",
         )
         for i, s in enumerate(section):
-            img = Stage(ep, s, cfg, (352, 198)).frame(s["duration"] * 0.62)
+            img = Stage(ep, s, cfg, (270, 480)).frame(s["duration"] * 0.62)
             img.save(folder / (s["id"] + ".jpg"), quality=90)
             x = 20 + (i % 3) * cell[0]
             y = 85 + (i // 3) * cell[1]
             sheet.paste(img, (x, y))
             d.text(
-                (x, y + 204),
+                (x, y + 486),
                 f"{s['id']}   {s['emotion']}   ·   {s['duration']:.1f} s",
                 font=font(15),
                 fill="#e4c69d",

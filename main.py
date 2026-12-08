@@ -39,7 +39,7 @@ def main():
     p.add_argument("--quality", choices=["low", "standard", "high"])
     p.add_argument("--duration", type=float)
     p.add_argument("--shot")
-    p.add_argument("--aspect", choices=["16:9", "9:16", "1:1"])
+    p.add_argument("--aspect", choices=["9:16"])
     p.add_argument("--clean", action="store_true")
     p.add_argument("--no-music", action="store_true")
     a = p.parse_args()
@@ -148,6 +148,8 @@ def main():
             job = load(ep / "job.json")
             cmd = job["mode"]
             c = job["settings"]
+            validate("project", c)
+            studio.render_engine.dimensions(c)
             a.shot = job["shot"]
         mode = "render" if cmd == "auto" else cmd
         save(ep / "job.json", {"mode": mode, "settings": c, "shot": a.shot})

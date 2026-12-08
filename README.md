@@ -17,7 +17,7 @@ python main.py init --name kisah_baru
 python main.py auto --episode kisah_baru --story cerita.txt
 ```
 
-Default produksi 210 detik, landscape 1920 × 1080, 30 fps. Untuk uji pendek hemat CPU gunakan `--duration 42 --quality low` pada auto. Sumber teks menggunakan UTF-8 dan dapat diawali judul Markdown. File hasil berada pada `episodes/kisah_baru/final/episode.mp4`.
+Default produksi 210 detik, potret 9:16 (1080 × 1920), 30 fps. Untuk uji pendek hemat CPU gunakan `--duration 42 --quality low` pada auto. Sumber teks menggunakan UTF-8 dan dapat diawali judul Markdown. File hasil berada pada `episodes/kisah_baru/final/episode.mp4`.
 
 ## Kerjakan per tahap
 

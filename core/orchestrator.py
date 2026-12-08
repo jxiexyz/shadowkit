@@ -84,6 +84,7 @@ def init(name, template=None):
 def settings(ep):
     c = {**config("project"), **load(ep / "project.yaml")}
     validate("project", c)
+    render_engine.dimensions(c)
     if c.get("allow_external"):
         c["_budget_path"] = str(ep / "provider_budget.json")
     if (ep / "story.json").exists() and not c["title"]:
@@ -354,7 +355,7 @@ def render(ep, c, mode, one=None):
         ep,
         next((s for s in shots if s["layout"] == "encounter"), shots[0]),
         c,
-        (960, 540),
+        (540, 960),
     ).frame(0.4).save(ep / "final/thumbnail.jpg", quality=92)
     save(
         ep / "state.json",

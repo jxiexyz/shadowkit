@@ -2,13 +2,13 @@
 
 | Pengujian | Hasil |
 |---|---|
-| Unit dan komponen | 19 pengujian lulus, mencakup frame budget, JSON schema, parser dialog, binding aksi/lokasi, rasio, kamera, pose, pivot, halaman subtitle, terjemahan, approval dan opt-in provider |
+| Unit dan komponen | 23 pengujian lulus, mencakup frame budget, JSON schema, parser dialog, binding aksi/lokasi, rasio, kamera, pose, pivot, halaman subtitle, terjemahan, approval dan opt-in provider |
 | Pustaka lingkungan | 18 set masing-masing mempunyai 8 plane. Uji merusak berkas fog lalu memperbaikinya tanpa menulis ulang sky yang valid |
 | Smoke test awal | Produksi lokal 8 detik, 240 frame pada 854 × 480. QC menangkap level −16,98 LUFS. Kompresi sebelum normalisasi menghasilkan −15,73 LUFS |
 | Smoke CLI terisolasi | 10 detik, 120 frame. Dua percobaan memang harus terhenti pada approval. Setelah approval, render dan validate lulus. Resume memakai empat klip berkunci cache tanpa perubahan mtime |
-| Demo | Kentongan Keempat, 42 detik, 10 shot, 1.260 frame pada 1920 × 1080, 30 fps. Takarir bahasa Indonesia dibakar dan diekspor terpisah |
+| Demo | Kentongan Keempat, 42 detik, 10 shot, 1.260 frame pada 1080 × 1920, 30 fps. Takarir bahasa Indonesia dibakar dan diekspor terpisah |
 | Potret HQ tanpa musik / takarir bakar | 8 detik, 1440 × 2560, 8 fps. Sesudah koreksi gain dan limiter pada audio saja, −15,91 LUFS dan −1,75 dBTP |
-| Persegi low | 8 detik, 480 × 480, 8 fps. −15,24 LUFS dan −1,57 dBTP |
+| Uji historis sebelum format dikunci, persegi low | 8 detik, 480 × 480, 8 fps. −15,24 LUFS dan −1,57 dBTP |
 
 Pengukuran dilakukan pada stream AAC hasil mux. FFprobe memeriksa codec, resolusi, frame count, FPS, sample rate dan durasi stream. FFmpeg memeriksa loudness, true peak, keheningan panjang dan bidang hitam. Pemeriksaan tambahan meliputi batas cue, urutan subtitle, keberadaan layer, identifier karakter dan preset lampu. Laporan mentah ada di smoke_result.json, portrait_result.json, square_result.json dan quality_report.json episode.
 
