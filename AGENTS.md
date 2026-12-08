@@ -1,6 +1,6 @@
 # Shadowkit • story agent workbench
 
-Compose blocking, storyboards, subtitles, and thumbnails for a 9:16 portrait screen.
+Compose blocking, storyboards, subtitles, and thumbnails. New episodes default to the `kelir_malam` style preset (16:9 letterboxed silhouette shadow theatre, see `docs/kelir_style.md`); the `classic` preset keeps the 9:16 portrait paper-cut screen.
 
 For a new story, start with the [episode development guide](docs/story_room.md). Use a new episode directory. Treat every story as an opportunity to choose its own point of view, evidence of disturbance, and closing image.
 
@@ -10,7 +10,7 @@ For a new story, start with the [episode development guide](docs/story_room.md).
 4. After reviewing results, record one real observation, shot ID, and next experiment via `learn`. Never fabricate audience feedback. To lower priority for an opening framing in future local plans, add `--avoid-opening`.
 
 ## Workspace map
-- **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml`.
+- **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml` (classic) and in `docs/kelir_style.md` and `configs/style_presets.yaml` (kelir_malam). Stage kelir shots with a `kelir` block in `direction.json`.
 - **Episode decisions** live in `episodes/NAME/`. `treatment.yaml` structures beats, `direction.json` overrides specific shot details, and `project.yaml` configures production.
 - **Shared engine** lives in `core/`, cross-episode presets in `configs/`, and data contracts in `schemas/`. Run the CLI from the repo root. Preserve asset IDs, set coordinates, source stories, recordings, and approval modes.
 - Test engine changes with `python -m unittest discover -s tests -v` and `python scripts/smoke_test.py`. External providers require explicit configuration and asset permissions. Keep credentials in the local environment.
