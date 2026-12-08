@@ -1,28 +1,28 @@
-suara:
-  cues: [suara, dengar, ketuk, bunyi, bisik, kentongan, langkah, panggil]
+sound:
+  cues: [sound, hear, heard, knock, noise, whisper, drum, footsteps, call, called]
   opening: reaction
   frame: profile
   movement: static
   ending: empty
-  question: Apa yang didengar tokoh sebelum sumber bunyinya terlihat?
-ambang:
-  cues: [pintu, lorong, jendela, rumah, kamar, teras, kunci]
+  question: What does the character hear before the source of the sound is seen?
+threshold:
+  cues: [door, hallway, window, house, room, porch, lock, locked, threshold]
   opening: empty
   frame: negative_space
   movement: doorway_reveal
   ending: encounter
-  question: Apa yang berubah saat tokoh melewati batas ruang?
-saksi:
-  cues: [kata, ujar, jawab, ibu, adik, kakak, mereka, saksi]
+  question: What changes when the character crosses the boundary of the space?
+witness:
+  cues: [said, told, asked, answered, mother, brother, sister, they, witness]
   opening: encounter
   frame: over_shoulder
   movement: static
   ending: reaction
-  question: Siapa melihat sesuatu yang luput dari tokoh lain?
-jejak:
-  cues: [tanah, bambu, kebun, bekas, jejak, daun, sapu, lumpur]
+  question: Who sees something that another character misses?
+tracks:
+  cues: [ground, bamboo, garden, mark, tracks, trace, leaves, broom, mud]
   opening: routine
   frame: wide
   movement: track
   ending: aftermath
-  question: Bekas tindakan apa yang masih bisa dilihat sesudah pelakunya pergi?
+  question: What trace of an action remains visible after the actor has gone?

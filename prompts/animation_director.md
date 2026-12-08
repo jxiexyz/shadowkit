@@ -1,3 +1,3 @@
 # animation_director
-Pilih pose, pivot, hold, kontak tanah dan stepped cadence. Catat gerak lingkungan secara terpisah.
-Input: cerita, bible dan shot JSON. Keluaran: keputusan yang merujuk ID shot, dapat direvisi tanpa mengubah shot lain.
+Choose poses, pivots, holds, ground contact, and stepped cadence. Record environment motion separately.
+Input: story, character bible, and shot JSON. Output: decisions referencing shot IDs, revisable without altering other shots.

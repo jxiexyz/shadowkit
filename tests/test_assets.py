@@ -16,11 +16,11 @@ class AssetTests(unittest.TestCase):
         cfg = config("project")
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            build(folder, "jalan_desa", cfg, "dusk")
+            build(folder, "village_road", cfg, "dusk")
             sky = folder / "sky.png"
             stamp = sky.stat().st_mtime_ns
             (folder / "fog.png").write_bytes(b"broken")
-            build(folder, "jalan_desa", cfg, "dusk")
+            build(folder, "village_road", cfg, "dusk")
             self.assertEqual(stamp, sky.stat().st_mtime_ns)
             with Image.open(folder / "fog.png") as img:
                 img.verify()
@@ -72,7 +72,7 @@ class AssetTests(unittest.TestCase):
 
     def test_all_camera_presets(self):
         c = config("project")
-        s = plan(screenplay(analyze("Ayu berlari di kebun.", c), c), c)[0][2]
+        s = plan(screenplay(analyze("Maya runs across the garden.", c), c), c)[0][2]
         for shot in config("camera_presets")["framing"]:
             for movement in config("camera_presets")["movement"]:
                 l, t, r, b = gate(
@@ -82,8 +82,8 @@ class AssetTests(unittest.TestCase):
 
     def test_story_binding(self):
         c = config("project")
-        story = analyze("Sari menyapu di kebun. Sesuatu bergerak.", c)
-        self.assertEqual(story["protagonist"], "Sari")
+        story = analyze("Clara sweeps in the garden. Something moves.", c)
+        self.assertEqual(story["protagonist"], "Clara")
         shots, _ = plan(screenplay(story, c), c)
         self.assertEqual(shots[2]["action"], "sweep")
-        self.assertEqual(shots[3]["location"], "kebun")
+        self.assertEqual(shots[3]["location"], "garden")

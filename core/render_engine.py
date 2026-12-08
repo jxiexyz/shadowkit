@@ -30,7 +30,7 @@ def centered(d, x, y, text, ft, color):
 
 
 def emblem(d, cx, cy, r, col):
-    # A carved seed around the slit in the kentongan.
+    # A carved seed around the slit in the wooden watch drum.
     for k in (-1, 1):
         pts = [
             (
@@ -249,7 +249,7 @@ class Stage:
                 d,
                 w * 0.5,
                 h * 0.675,
-                "T E A T E R   B A Y A N G" if s["layout"] == "title" else "T A M A T",
+                "S H A D O W   T H E A T E R" if s["layout"] == "title" else "T H E   E N D",
                 font(h * 0.025, False),
                 "#d6b581",
             )

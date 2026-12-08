@@ -1,3 +1,3 @@
 # sound_designer
-Tempatkan suara dekat dan jauh, tuliskan cue kayu, ambien, keheningan, serta ducking.
-Input: cerita, bible dan shot JSON. Keluaran: keputusan yang merujuk ID shot, dapat direvisi tanpa mengubah shot lain.
+Place near and distant sounds, write wooden foley cues, ambience, silence, and ducking.
+Input: story, character bible, and shot JSON. Output: decisions referencing shot IDs, revisable without altering other shots.

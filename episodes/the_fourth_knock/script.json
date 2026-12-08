@@ -1,0 +1,59 @@
+[
+  {
+    "act": 0,
+    "line": "",
+    "layout": "omen"
+  },
+  {
+    "act": 1,
+    "line": "",
+    "layout": "title"
+  },
+  {
+    "act": 2,
+    "line": "Mara carries a lantern to the watchpost, as she does every dusk.",
+    "dialogue": "",
+    "layout": "routine"
+  },
+  {
+    "act": 2,
+    "line": "By the right post, someone is waiting.",
+    "dialogue": "",
+    "layout": "routine"
+  },
+  {
+    "act": 3,
+    "line": "The wooden watch drum strikes three times.",
+    "dialogue": "",
+    "layout": "encounter"
+  },
+  {
+    "act": 4,
+    "line": "Both of the figure's hands are folded.",
+    "dialogue": "",
+    "layout": "reaction"
+  },
+  {
+    "act": 5,
+    "line": "Mara lifts her lamp.",
+    "dialogue": "",
+    "layout": "empty"
+  },
+  {
+    "act": 6,
+    "line": "The folded cloth is empty.",
+    "dialogue": "",
+    "layout": "aftermath"
+  },
+  {
+    "act": 6,
+    "line": "From inside the lantern comes a fourth knock.",
+    "dialogue": "",
+    "layout": "aftermath"
+  },
+  {
+    "act": 7,
+    "line": "",
+    "layout": "end"
+  }
+]

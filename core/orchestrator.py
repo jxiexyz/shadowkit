@@ -106,7 +106,7 @@ def plan(ep, text, c):
         validate("treatment", treatment)
         if treatment["source_hash"] != story["source_hash"]:
             raise ValueError(
-                "treatment.yaml mengacu versi cerita berbeda. Perbarui dari brief atau gunakan episode baru."
+                "treatment.yaml references a different story version. Refresh from brief or use a new episode."
             )
         rows = treatment["beats"]
     elif c["provider"] == "command":
@@ -129,7 +129,7 @@ def plan(ep, text, c):
     characters = character_engine.bible(c, story=story, ep=ep)
     cast = {p["id"] for p in characters}
     if any(set(s["characters"]) - cast for s in shots):
-        raise ValueError("ID karakter di treatment/direction tidak ada pada bible")
+        raise ValueError("Character ID in treatment/direction is not in the character bible")
     save(
         ep / "story_comparison.json",
         story_development.comparison(shots, brief["history"]),

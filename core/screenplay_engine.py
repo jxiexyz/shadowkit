@@ -2,14 +2,14 @@ import re
 from .common import config
 
 ACTS = [
-    "Bayang pertama",
-    "Judul",
-    "Rutinitas",
-    "Gangguan",
-    "Mendekat",
-    "Penyingkapan",
-    "Sesudahnya",
-    "Penutup",
+    "First Shadow",
+    "Title",
+    "Routine",
+    "Disturbance",
+    "Approaching",
+    "Revelation",
+    "Aftermath",
+    "Closing",
 ]
 
 
@@ -26,7 +26,7 @@ def screenplay(story, cfg):
             {"act": 7, "line": "", "layout": "end"},
         ]
     angles = config("story_angles")
-    angle = angles[cfg.get("story_angle", "jejak")]
+    angle = angles[cfg.get("story_angle", "tracks")]
     opening = dict(
         act=0,
         line="",
@@ -40,12 +40,12 @@ def screenplay(story, cfg):
         dialogue = re.search('[“"]([^”"]+)[”"]', line)
         words = line.casefold()
         if dialogue or any(
-            w in words for w in ("menoleh", "mendengar", "terkejut", "sadar")
+            w in words for w in ("turns", "turned", "hears", "heard", "startled", "realizes", "realized", "looks back", "looked back")
         ):
             layout, act = "reaction", 4
-        elif any(w in words for w in ("hilang", "padam", "kosong", "lenyap")):
+        elif any(w in words for w in ("gone", "vanished", "extinguished", "went out", "empty", "disappeared", "faded")):
             layout, act = "empty", 5
-        elif any(w in words for w in ("sosok", "seseorang", "berdiri di", "muncul")):
+        elif any(w in words for w in ("figure", "someone", "standing at", "standing by", "appears", "appeared")):
             layout, act = "encounter", 3
         elif i == 0:
             layout, act = "routine", 2
@@ -67,10 +67,10 @@ def screenplay(story, cfg):
                 dialogue=dialogue.group(1) if dialogue else "",
             )
         )
-    if cfg.get("story_angle") == "saksi":
+    if cfg.get("story_angle") == "witness":
         # Let the first spoken testimony arrive before the title.
         rows.insert(2, rows.pop(1))
-    elif cfg.get("story_angle") == "ambang":
+    elif cfg.get("story_angle") == "threshold":
         rows[0], rows[1] = rows[1], rows[0]
     rows.append(dict(act=6, line="", layout=angle["ending"]))
     return rows + [dict(act=7, line="", layout="end")]

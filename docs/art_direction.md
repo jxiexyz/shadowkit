@@ -1,4 +1,4 @@
-# Buku gaya
-Bayangkan lampu minyak di belakang kelir. Figur terdekat tetap berupa potongan bidang gelap. Tinggalkan ruang negatif di antara penjaga dan gardu. Jaga horizon di bawah pusat frame lebar. Profil penjaga terbaca dari simpul ikat kepala, gelung, selempang dan rangka lentera. Si Lipat hanya mempunyai jahitan lipat dan tudung. Cahaya terkuat berasal dari kanan.
- 
-Enam warna jangkar berada di visual_style.yaml. Pendar lokal lentera dapat lebih terang daripada latar. Tepi kain, serat kertas, urat daun, papan kayu dan vignette harus tetap terbaca saat gambar diperkecil. Pakai langkah kecil dan fase diam panjang. Untuk narasi final rekam suara manusia yang dekat, tenang, pada mikrofon tetap. Gunakan kentongan sebagai bunyi diegetik dengan ruang kosong di sekitarnya.
+# Style Guide
+Imagine an oil lamp behind a shadow screen. The closest figures remain dark cut-out planes. Leave negative space between the guard and the watchpost. Keep the horizon below the center of wide frames. The guard's silhouette reads through the knotted headband, low hair bun, sash, and lantern frame. The Folded One has only folded shroud seams and a hood. The strongest light comes from the right.
+
+Six anchor colors live in `visual_style.yaml`. Local lantern glow may be brighter than the background. Cloth edges, paper grain, leaf veins, wooden planks, and vignettes must stay legible when scaled down. Use small steps and long still holds. For final narration, record a close, calm human voice on a fixed microphone. Use the wooden watch drum as a diegetic sound with empty silence around it.

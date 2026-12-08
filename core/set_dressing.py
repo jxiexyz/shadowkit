@@ -8,7 +8,7 @@ def dress(layer, loc):
     wood = "#442e1e"
     rim = "#93643c"
     dark = "#302119"
-    if loc in ("kamar_tidur", "rumah_kayu", "rumah_kosong"):
+    if loc in ("bedroom", "wooden_house", "empty_house"):
         x = 300
         d.rectangle((x, 402, x + 255, 423), fill=wood)
         for px in (x, x + 247):
@@ -18,21 +18,21 @@ def dress(layer, loc):
         )
         for px in range(x + 26, x + 210, 9):
             d.line((px, 390, px - 8, 402), fill="#735135")
-    elif loc in ("dapur", "ruang_tamu", "teras"):
+    elif loc in ("kitchen", "living_room", "porch"):
         d.rectangle((347, 379, 509, 389), fill=dark)
         for x in (354, 493):
             d.rectangle((x, 389, x + 8, 456), fill=wood)
-        if loc == "dapur":
+        if loc == "kitchen":
             d.ellipse((390, 346, 437, 379), fill=wood)
             d.ellipse((386, 345, 441, 353), fill=dark)
             d.line((412, 345, 414, 313), fill=wood, width=3)
         else:
             d.line((440, 374, 440, 341), fill=wood, width=3)
             d.ellipse((431, 328, 449, 355), fill="#b58a51", outline=wood)
-    elif loc in ("lorong", "pintu_kayu", "jendela"):
+    elif loc in ("hallway", "wooden_door", "window"):
         x = 445
         d.rectangle((x, 183, x + 125, 454), fill=dark, outline=rim, width=6)
-        if loc == "jendela":
+        if loc == "window":
             d.rectangle((x + 8, 202, x + 117, 327), fill="#bd8a52")
             d.line((x + 64, 202, x + 64, 327), fill=wood, width=7)
         else:
@@ -40,12 +40,12 @@ def dress(layer, loc):
                 [(x + 6, 189), (x + 92, 202), (x + 92, 445), (x + 6, 450)], fill=wood
             )
             d.ellipse((x + 81, 326, x + 87, 332), fill=rim)
-    elif loc in ("pohon_besar", "tunggul", "kebun"):
+    elif loc in ("great_tree", "tree_stump", "garden"):
         d.polygon(
             [(258, 456), (281, 421), (286, 363), (310, 358), (325, 424), (364, 457)],
             fill=wood,
         )
-        if loc == "pohon_besar":
+        if loc == "great_tree":
             d.polygon(
                 [
                     (281, 391),
@@ -60,12 +60,12 @@ def dress(layer, loc):
                 ],
                 fill=wood,
             )
-        if loc == "kebun":
+        if loc == "garden":
             for i in range(8):
                 x = 325 + i * 28
                 d.line((x, 456, x + 5, 409), fill=wood, width=2)
                 d.polygon([(x + 2, 435), (x - 11, 416), (x, 421)], fill="#56452b")
-    elif loc == "pemakaman":
+    elif loc == "graveyard":
         for i in range(9):
             x = 275 + i * 54
             y = 446 + (i % 3) * 5
@@ -81,14 +81,14 @@ def dress(layer, loc):
                 ],
                 fill=wood,
             )
-    elif loc in ("persimpangan", "jalan_setapak"):
+    elif loc in ("crossroads", "footpath"):
         d.polygon([(0, 475), (369, 457), (517, 454), (104, 498)], fill="#9b704b")
-        if loc == "persimpangan":
+        if loc == "crossroads":
             d.rectangle((504, 389, 510, 458), fill=wood)
             d.polygon(
                 [(484, 389), (528, 389), (539, 395), (527, 402), (484, 402)], fill=wood
             )
-    elif loc == "kampung_senja":
+    elif loc == "dusk_village":
         for x in (241, 264, 286, 308, 330):
             d.rectangle((x, 407, x + 4, 454), fill=wood)
         d.rectangle((235, 418, 340, 422), fill=wood)

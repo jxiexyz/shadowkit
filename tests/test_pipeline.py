@@ -16,7 +16,7 @@ from providers.adapter import invoke
 class StudioTests(unittest.TestCase):
     def setUp(self):
         self.c = config("project")
-        self.source = "# Bunyi bambu\nDi hutan bambu, Tini berhenti. Ia berkata, “Tunggu.” Kemudian lampu itu padam."
+        self.source = '# Bamboo sound\nIn the bamboo grove, Nora stops. She says, "Wait." Then the lamp went out.'
         self.story = analyze(self.source, self.c)
         self.shots, self.scenes = plan(screenplay(self.story, self.c), self.c)
 
@@ -27,12 +27,12 @@ class StudioTests(unittest.TestCase):
             timeline(self.shots, self.c)
 
     def test_preserve_story(self):
-        self.assertEqual(self.story["title"], "Bunyi bambu")
-        self.assertIn("Tunggu.", [s["dialogue"] for s in self.shots])
-        self.assertIn("hutan_bambu", [s["location"] for s in self.shots])
+        self.assertEqual(self.story["title"], "Bamboo sound")
+        self.assertIn("Wait.", [s["dialogue"] for s in self.shots])
+        self.assertIn("bamboo_grove", [s["location"] for s in self.shots])
 
     def test_empty(self):
-        for text in ["", "  ", "# Judul"]:
+        for text in ["", "  ", "# Title"]:
             with self.assertRaises(ValueError):
                 analyze(text, self.c)
 
@@ -80,7 +80,7 @@ class StudioTests(unittest.TestCase):
         )
 
     def test_subtitles(self):
-        cues = [dict(start=1.25, end=4.5, text="kata " * 65)]
+        cues = [dict(start=1.25, end=4.5, text="word " * 65)]
         blocks = pages(cues, self.c)
         self.assertEqual(blocks[0][0], 1.25)
         self.assertEqual(blocks[-1][1], 4.5)
@@ -88,9 +88,9 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(stamp(59.9998), "00:01:00.000")
 
     def test_translation(self):
-        c = dict(self.c, subtitle_translation={"Ketuk.": "Knock."})
+        c = dict(self.c, subtitle_translation={"Knock.": "Tap."})
         self.assertEqual(
-            pages([dict(start=0, end=1, text="Ketuk.")], c)[0][2], "Ketuk.\nKnock."
+            pages([dict(start=0, end=1, text="Knock.")], c)[0][2], "Knock.\nTap."
         )
 
     def test_gates(self):

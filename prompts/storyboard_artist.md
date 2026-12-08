@@ -1,3 +1,3 @@
 # storyboard_artist
-Tentukan kontur yang terbaca, skala, posisi kaki dan penghalang tiap bidang.
-Input: cerita, bible dan shot JSON. Keluaran: keputusan yang merujuk ID shot, dapat direvisi tanpa mengubah shot lain.
+Define readable contours, scale, foot placement, and occluders for each depth plane.
+Input: story, character bible, and shot JSON. Output: decisions referencing shot IDs, revisable without altering other shots.

@@ -1,22 +1,22 @@
-# Pengujian distribusi
+# Distribution Testing
 
-| Pengujian | Hasil |
+| Check | Result |
 |---|---|
-| Unit dan komponen | 23 pengujian lulus, mencakup frame budget, JSON schema, parser dialog, binding aksi/lokasi, rasio, kamera, pose, pivot, halaman subtitle, terjemahan, approval dan opt-in provider |
-| Pustaka lingkungan | 18 set masing-masing mempunyai 8 plane. Uji merusak berkas fog lalu memperbaikinya tanpa menulis ulang sky yang valid |
-| Smoke test awal | Produksi lokal 8 detik, 240 frame pada 854 × 480. QC menangkap level −16,98 LUFS. Kompresi sebelum normalisasi menghasilkan −15,73 LUFS |
-| Smoke CLI terisolasi | 10 detik, 120 frame. Dua percobaan memang harus terhenti pada approval. Setelah approval, render dan validate lulus. Resume memakai empat klip berkunci cache tanpa perubahan mtime |
-| Demo | Kentongan Keempat, 42 detik, 10 shot, 1.260 frame pada 1080 × 1920, 30 fps. Takarir bahasa Indonesia dibakar dan diekspor terpisah |
-| Potret HQ tanpa musik / takarir bakar | 8 detik, 1440 × 2560, 8 fps. Sesudah koreksi gain dan limiter pada audio saja, −15,91 LUFS dan −1,75 dBTP |
-| Uji historis sebelum format dikunci, persegi low | 8 detik, 480 × 480, 8 fps. −15,24 LUFS dan −1,57 dBTP |
+| Unit and component tests | 28 tests passed, covering frame budgets, JSON schemas, dialogue parsing, action/location binding, aspect ratios, camera gates, poses, pivots, subtitle pages, translations, approvals, and provider opt-in |
+| Environment library | 18 sets with 8 planes each. Test corrupts a fog file and repairs it without rewriting valid sky plates |
+| Initial smoke test | 8-second local production, 240 frames at 854 × 480. QC caught −16.98 LUFS; pre-normalization compression yielded −15.73 LUFS |
+| Isolated CLI smoke test | 10 seconds, 120 frames. Two runs stop as expected at approval gates; after approval, render and validate pass. Resume reuses four cache-keyed clips with unchanged mtime |
+| Demo | The Fourth Knock, 42 seconds, 10 shots, 1,260 frames at 1080 × 1920, 30 fps (storyboarded and ready to render via CLI) |
+| Portrait HQ without music / burned subtitles | 8 seconds, 1440 × 2560, 8 fps. After audio-only gain adjustment and limiting, −15.91 LUFS and −1.75 dBTP |
+| Historical pre-lock test, square low | 8 seconds, 480 × 480, 8 fps. −15.24 LUFS and −1.57 dBTP |
 
-Pengukuran dilakukan pada stream AAC hasil mux. FFprobe memeriksa codec, resolusi, frame count, FPS, sample rate dan durasi stream. FFmpeg memeriksa loudness, true peak, keheningan panjang dan bidang hitam. Pemeriksaan tambahan meliputi batas cue, urutan subtitle, keberadaan layer, identifier karakter dan preset lampu. Laporan mentah ada di smoke_result.json, portrait_result.json, square_result.json dan quality_report.json episode.
+Measurements run on the muxed AAC stream. FFprobe checks codec, resolution, frame count, FPS, sample rate, and stream duration. FFmpeg checks loudness, true peak, extended silence, and black frames. Additional checks verify cue bounds, subtitle ordering, plane presence, character IDs, and lighting presets. Raw reports live in `smoke_result.json`, `portrait_result.json`, `square_result.json`, and each episode's `quality_report.json`.
 
-## Temuan dan perbaikan
-Pada klip uji awal, normalisasi dua lintasan tanpa pengendalian rentang dinamis belum mencapai target. Ditambahkan kompresi sebelum pengukuran dan normalisasi. Varian uji tanpa musik menyingkap kasus campuran pendek yang masih dibatasi peak. Jika hanya cek audio gagal, pipeline mengukur selisih gain, menerapkan limiter oversampled, melakukan mux ulang tanpa encode ulang video dan mengukur hasil AAC sekali lagi. Kegagalan teknis lain menghentikan ekspor. Rekaman temuan tersimpan pada logs/errors.log selama penggunaan dan audio/mastering_retry.json jika perbaikan audio dijalankan.
+## Findings and fixes
+On early test clips, two-pass normalization without dynamic range control missed the target loudness. Pre-measurement compression was added before normalization. A music-free test variant uncovered short dialogue mixes limited by true peak. When only audio checks fail, the pipeline computes gain delta, applies an oversampled limiter, remuxes without re-encoding video, and re-measures the AAC stream. Any other technical failure halts export. Findings are recorded in `logs/last_error.log` on errors and `audio/mastering_retry.json` when audio repair runs.
 
-## Lingkup verifikasi
-Backend yang diuji adalah CPU lokal. Kontrak provider diuji dengan proses lokal dan masukan tiruan. Layanan eksternal, akselerasi GPU, output 4K, penilaian pengucapan oleh pengisi suara, dan pemeriksaan editorial tiap frame belum diuji. Aset raster demo menggunakan panggung 1080 × 608 dan komposit sebelum upscale. Preset high menaikkan resolusi kerja dan ekspor. Detail sumber tetap bergantung pada resolusi plate. Untuk penilaian rasa takut dan kontinuitas gerak gunakan docs/review.md.
+## Verification scope
+The tested backend is local CPU. Provider contracts were tested with local processes and mock inputs. External services, GPU acceleration, 4K output, voice-actor pronunciation review, and frame-by-frame editorial inspection are not covered. Demo raster assets use a 1080 × 608 stage composited prior to upscaling. The `high` preset raises working and export resolution; source detail remains bounded by plate resolution. For dread pacing and motion continuity review, see `docs/review.md`.
 
-## Pengembangan cerita lintas episode
-Empat tes regresi tambahan mencakup pemilihan sudut sesuai bukti pada tiga premis, pengaruh feedback pada episode berikutnya, snapshot yang stabil, treatment dengan urutan dan staging sendiri, serta reproduksi seluruh shot demo. Uji CLI terpisah merender treatment dua beat selama 12 detik, kemudian mencatat masukan dan merencanakan ulang teks yang sama sebagai episode baru. Pembuka berubah dari profile ke wide. Pengukuran ini memverifikasi variasi keputusan dan integrasi renderer. Penilaian mutu cerita tetap memerlukan pembacaan atau penayangan.
+## Cross-episode story development
+Four additional regression tests cover evidence-based angle selection across three premises, feedback effects on subsequent episodes, stable snapshots, custom-ordered/staged treatments, and deterministic demo replanning. A separate CLI test renders a two-beat 12-second treatment, records feedback, and replans the same text as a new episode, shifting the opening from `profile` to `wide`. Story quality still requires human reading or screening.

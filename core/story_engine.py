@@ -5,11 +5,11 @@ from .common import digest
 def analyze(text, cfg):
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines:
-        raise ValueError("Cerita kosong")
+        raise ValueError("Story is empty")
     heading = lines.pop(0).lstrip("# ") if lines[0].startswith("#") else ""
     prose = " ".join(lines)
     if not prose:
-        raise ValueError("Tambahkan cerita setelah judul")
+        raise ValueError("Add story text after the title")
     sentences = re.split(r"(?<=[.!?])\s+|\s*\|\s*", prose)
     # Short clauses permit recording individual cues and reusing source wording.
     beats = []
@@ -19,9 +19,9 @@ def analyze(text, cfg):
             beats.append(" ".join(words[:15]))
             words = words[15:]
     if not beats:
-        raise ValueError("Cerita memerlukan isi naratif")
+        raise ValueError("Story requires narrative content")
     actor = re.search(
-        r"\b([A-Z][a-z]{2,})\s+(?:membawa|menyapu|berjalan|membuka|duduk|berlari|mendengar|melihat|menunggu|berhenti)\b",
+        r"\b([A-Z][a-z]{2,})\s+(?:carries|carried|sweeps|swept|walks|walked|opens|opened|sits|sat|runs|ran|hears|heard|sees|saw|waits|waited|stops|stopped|lifts|lifted|peeks|peeked|pulls|pulled|turns|turned|brings|brought)\b",
         prose,
     )
     return {

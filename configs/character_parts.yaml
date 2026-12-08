@@ -31,47 +31,47 @@ builds:
     hunch: 0
 
 headgear:
-  - gelung_ikat
-  - peci
-  - hijab
-  - caping
+  - knotted_bun
+  - skullcap
+  - headscarf
+  - conical_hat
   - ponytail
   - short_hair
   - long_hair
-  - blangkon
+  - folded_turban
   - bald
 
 outfits:
-  - sarung_selempang
-  - sarung_kemeja
-  - gamis_rok
-  - celana_jaket
-  - jubah
+  - wrap_sash
+  - wrap_shirt
+  - long_robe
+  - trousers_jacket
+  - cloak
 
 props:
   - lantern
   - broom
-  - kentongan
+  - slit_drum
   - cane
   - flashlight
-  - sarong_bundle
+  - cloth_bundle
   - none
 
 entities:
-  - sosok_berkain
-  - sosok_sarung_kotak
-  - tanpa_wajah
-  - penunggu_sumur
-  - balik_pintu
-  - duduk_diam
-  - bahu_panjang
-  - balik_pohon
-  - pocong
-  - rambut_panjang
-  - bayangan_tinggi
+  - shrouded_figure
+  - plaid_shroud
+  - faceless_figure
+  - well_watcher
+  - behind_door
+  - still_sitter
+  - long_shoulder
+  - behind_tree
+  - bound_shroud
+  - long_haired
+  - tall_shadow
 
 patterns:
   - stitches
   - plaid
-  - lurik
+  - striped
   - plain

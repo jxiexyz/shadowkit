@@ -1,0 +1,42 @@
+[
+  {
+    "id": "SC01_village_road",
+    "act": "First Shadow",
+    "location": "village_road"
+  },
+  {
+    "id": "SC02_village_road",
+    "act": "Title",
+    "location": "village_road"
+  },
+  {
+    "id": "SC03_village_road",
+    "act": "Routine",
+    "location": "village_road"
+  },
+  {
+    "id": "SC04_village_road",
+    "act": "Disturbance",
+    "location": "village_road"
+  },
+  {
+    "id": "SC05_village_road",
+    "act": "Approaching",
+    "location": "village_road"
+  },
+  {
+    "id": "SC06_village_road",
+    "act": "Revelation",
+    "location": "village_road"
+  },
+  {
+    "id": "SC07_village_road",
+    "act": "Aftermath",
+    "location": "village_road"
+  },
+  {
+    "id": "SC08_village_road",
+    "act": "Closing",
+    "location": "village_road"
+  }
+]

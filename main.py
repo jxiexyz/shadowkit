@@ -6,7 +6,7 @@ from core.common import ROOT, load, save
 
 
 def main():
-    p = argparse.ArgumentParser(description="Shadow Folklore Studio • teater bayang")
+    p = argparse.ArgumentParser(description="Shadow Folklore Studio • shadow theater")
     p.add_argument(
         "command",
         choices="doctor init brief learn plan cast storyboard generate-assets animate preview render resume validate approve auto".split(),
@@ -19,23 +19,23 @@ def main():
             "folklore_episode",
             "cinematic_intro",
             "cinematic_outro",
-            "kelir_narrative",
+            "shadow_narrative",
         ],
     )
     p.add_argument(
-        "--draft", action="store_true", help="Buat treatment.yaml awal bila belum ada"
+        "--draft", action="store_true", help="Create an initial treatment.yaml if one does not exist"
     )
     p.add_argument("--name")
     p.add_argument("--episode")
     p.add_argument("--story", type=Path)
-    p.add_argument("--refresh", action="store_true", help="Perbarui riwayat pada brief")
+    p.add_argument("--refresh", action="store_true", help="Refresh history in the creative brief")
     p.add_argument(
         "--avoid-opening",
         action="store_true",
-        help="Kurangi prioritas framing pembuka ini pada cerita berikutnya",
+        help="Lower priority of this opening framing in future stories",
     )
     p.add_argument(
-        "--lesson", help="Observasi shot dan percobaan untuk episode berikutnya"
+        "--lesson", help="Shot observation and next experiment for future episodes"
     )
     p.add_argument("--quality", choices=["low", "standard", "high"])
     p.add_argument("--duration", type=float)
@@ -44,18 +44,18 @@ def main():
     p.add_argument("--clean", action="store_true")
     p.add_argument("--no-music", action="store_true")
     # Modular character builder flags (command: cast)
-    p.add_argument("--presets", action="store_true", help="Tampilkan katalog part karakter")
-    p.add_argument("--list", action="store_true", help="Tampilkan cast episode aktif")
-    p.add_argument("--add", action="store_true", help="Tambahkan/ubah karakter di cast.yaml episode")
-    p.add_argument("--id", dest="char_id", help="ID karakter (mis. PAK_SUKIR)")
-    p.add_argument("--char-name", help="Nama karakter (mis. Pak Sukir)")
-    p.add_argument("--kind", default="human", help="human atau arketipe entitas")
+    p.add_argument("--presets", action="store_true", help="Show character parts catalog")
+    p.add_argument("--list", action="store_true", help="Show active episode cast")
+    p.add_argument("--add", action="store_true", help="Add or update a character in episode cast.yaml")
+    p.add_argument("--id", dest="char_id", help="Character ID (e.g. ELDER_THOMAS)")
+    p.add_argument("--char-name", help="Character name (e.g. Elder Thomas)")
+    p.add_argument("--kind", default="human", help="human or entity archetype")
     p.add_argument("--build", default="adult", help="adult|tall|stout|slim|elder|kid")
-    p.add_argument("--headgear", default="gelung_ikat", help="peci|hijab|caping|ponytail|short_hair|long_hair|blangkon|bald|gelung_ikat")
-    p.add_argument("--outfit", default="sarung_selempang", help="sarung_kemeja|gamis_rok|celana_jaket|jubah|sarung_selempang")
-    p.add_argument("--prop", default="lantern", help="broom|lantern|cane|kentongan|flashlight|sarong_bundle|none")
-    p.add_argument("--pattern", default="stitches", help="stitches|plaid|lurik|plain")
-    p.add_argument("--height", type=float, help="Skala tinggi karakter")
+    p.add_argument("--headgear", default="knotted_bun", help="knotted_bun|skullcap|headscarf|conical_hat|ponytail|short_hair|long_hair|folded_turban|bald")
+    p.add_argument("--outfit", default="wrap_sash", help="wrap_shirt|long_robe|trousers_jacket|cloak|wrap_sash")
+    p.add_argument("--prop", default="lantern", help="broom|lantern|cane|slit_drum|flashlight|cloth_bundle|none")
+    p.add_argument("--pattern", default="stitches", help="stitches|plaid|striped|plain")
+    p.add_argument("--height", type=float, help="Character height scale")
     a = p.parse_args()
     cmd = a.command
     if cmd == "doctor":
@@ -97,7 +97,7 @@ def main():
             cast_file = ep / "cast.yaml"
             if a.add:
                 if not a.char_id or not a.char_name:
-                    raise ValueError("Gunakan --id dan --char-name saat memakai cast --add")
+                    raise ValueError("Use --id and --char-name when using cast --add")
                 existing = (
                     load(cast_file)["characters"]
                     if cast_file.exists() and isinstance(load(cast_file), dict)

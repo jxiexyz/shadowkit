@@ -1,5 +1,5 @@
 {
-  "basis": "Analisis terverifikasi dari berkas video penuh 1920x1080 30fps (250.37 detik) menggunakan deteksi pergantian shot ffmpeg dan pemetaan visual-audio.",
+  "basis": "Verified analysis of the full 1920x1080 30fps video file (250.37 seconds) using ffmpeg shot-change detection and visual-audio mapping.",
   "video_metadata": {
     "resolution": [1920, 1080],
     "fps": 30,

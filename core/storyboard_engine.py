@@ -19,7 +19,7 @@ def board(ep, shots, cfg):
         d.text((22, 15), cfg["title"], font=font(28), fill="#f5dbaf")
         d.text(
             (23, 54),
-            "SHADOW FOLKLORE STUDIO   /   PAPAN ADEGAN",
+            "SHADOW FOLKLORE STUDIO   /   STORYBOARD",
             font=font(12, False),
             fill="#be9767",
         )

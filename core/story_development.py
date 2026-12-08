@@ -127,16 +127,16 @@ def comparison(shots, history):
 
 def record(ep, lesson, shot_id, avoid_opening=False):
     if not lesson.strip():
-        raise ValueError("Tuliskan observasi dan percobaan berikutnya")
+        raise ValueError("Write an observation and next experiment")
     shots = load(ep / "shots.json")
     if shot_id and not any(s["id"] == shot_id for s in shots):
-        raise ValueError("Shot tidak ada: " + shot_id)
+        raise ValueError("Shot not found: " + shot_id)
     path = ep / "lessons.json"
     entries = load(path) if path.exists() else []
     entry = dict(shot=shot_id, lesson=lesson.strip(), plan_hash=digest(shots))
     if avoid_opening:
         if shot_id and shot_id != opening(shots)["id"]:
-            raise ValueError("--avoid-opening berlaku pada shot pembuka")
+            raise ValueError("--avoid-opening applies only to the opening shot")
         entry["avoid_opening"] = opening(shots)["shot_type"]
     if entry not in entries:
         save(path, entries + [entry])

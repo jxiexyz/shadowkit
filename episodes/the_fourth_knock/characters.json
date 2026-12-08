@@ -1,0 +1,26 @@
+[
+  {
+    "id": "MARA",
+    "name": "Mara",
+    "kind": "human",
+    "height": 1.0,
+    "appearance": "adult build, knotted_bun, wrap_sash, lantern prop",
+    "build": "adult",
+    "headgear": "knotted_bun",
+    "outfit": "wrap_sash",
+    "prop": "lantern",
+    "pattern": "stitches"
+  },
+  {
+    "id": "FOLDED",
+    "name": "The Folded One",
+    "kind": "shrouded_figure",
+    "height": 1.08,
+    "appearance": "shrouded_figure entity, stitches pattern",
+    "build": "adult",
+    "headgear": "knotted_bun",
+    "outfit": "wrap_sash",
+    "prop": "none",
+    "pattern": "stitches"
+  }
+]

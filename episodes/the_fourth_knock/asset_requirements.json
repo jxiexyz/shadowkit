@@ -1,0 +1,19 @@
+{
+  "cast": [
+    "FOLDED",
+    "MARA"
+  ],
+  "sets": [
+    "village_road"
+  ],
+  "foley": [
+    "breath",
+    "cloth",
+    "decay",
+    "footsteps",
+    "knock",
+    "slit_drum",
+    "wind",
+    "wood"
+  ]
+}

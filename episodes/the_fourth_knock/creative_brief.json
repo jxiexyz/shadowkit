@@ -1,0 +1,39 @@
+{
+  "key": "260866ed034d1d42fe94f68ecfbe58de4026b4c2dd3d4a88e483b765e64e7646",
+  "source_hash": "b7f747841ec9490db79574f04ae318bdb3f4b18036234585e1c087cb177e7ab0",
+  "selected": "sound",
+  "candidates": [
+    {
+      "avoid_from": [],
+      "angle": "sound",
+      "evidence": [
+        "knock",
+        "drum"
+      ],
+      "question": "What does the character hear before the source of the sound is seen?",
+      "score": 4
+    },
+    {
+      "avoid_from": [],
+      "angle": "witness",
+      "evidence": [],
+      "question": "Who sees something that another character misses?",
+      "score": 0
+    },
+    {
+      "avoid_from": [],
+      "angle": "threshold",
+      "evidence": [],
+      "question": "What changes when the character crosses the boundary of the space?",
+      "score": 0
+    },
+    {
+      "avoid_from": [],
+      "angle": "tracks",
+      "evidence": [],
+      "question": "What trace of an action remains visible after the actor has gone?",
+      "score": 0
+    }
+  ],
+  "history": []
+}

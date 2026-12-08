@@ -1,47 +1,47 @@
-# Dari gagasan ke episode
+# From Idea to Episode
 
-Misalnya seorang perempuan mendengar ibunya memanggil dari dapur, padahal ia sedang menggenggam tangan ibunya. Ada dua titik dengar yang layak dicoba. Ikuti perempuan itu dan biarkan suara datang dari luar frame. Atau mulai dari tangan yang saling menggenggam, lalu dengarkan panggilan bersama penonton. Pilihan itu mengubah informasi yang sudah diketahui penonton ketika panggilan pertama terdengar.
+Suppose a woman hears her mother calling from the kitchen while she is already holding her mother's hand. There are two listening perspectives worth trying. Follow the woman and let the voice arrive from off-screen. Or open on their clasped hands, then hear the call together with the audience. That choice changes what the audience knows when the first call is heard.
 
-## Mulai
+## Getting started
 ```bash
-python main.py init --name suara_dapur
-python main.py brief --episode suara_dapur --story cerita.txt
+python main.py init --name kitchen_voice
+python main.py brief --episode kitchen_voice --story story.txt
 ```
-Brief menimbang bukti kata dalam cerita, pilihan pembuka dari hingga 12 episode lokal yang sudah mempunyai shots.json, serta koreksi pembuka dari review sebelumnya. Angka score adalah hitungan sederhana. Kandidat dengan framing yang diminta dihindari ditempatkan sesudah kandidat lain. Brief menyimpan riwayat saat dibuat supaya replan tetap stabil. Gunakan `brief --refresh` dengan episode dan cerita yang sama untuk mengambil feedback baru.
+`brief` weighs keyword evidence in the story, opening choices from up to 12 local episodes that already have `shots.json`, and opening feedback from prior reviews. The score is a simple tally. Candidates whose opening framing is marked to avoid are ranked after other candidates. `brief` saves its history when created so replanning stays deterministic. Use `brief --refresh` with the same episode and story to pull in newer feedback.
 
-## Tulis treatment
-Tambahkan `--draft` saat menjalankan brief untuk membuat episodes/suara_dapur/treatment.yaml dengan source_hash dan beat awal yang dapat diedit. Jika menulis berkas sendiri, salin source_hash dari brief. Tulis jumlah beat, urutan, kalimat, dialog dan shot sesuai ide. Contoh cuplikan lengkap untuk dua beat:
+## Writing a treatment
+Pass `--draft` when running `brief` to create `episodes/kitchen_voice/treatment.yaml` with `source_hash` and editable starter beats. If authoring the file manually, copy `source_hash` from the brief. Write any beat count, order, narration lines, dialogue, and shot directions needed for your idea. Example snippet for two beats:
 
 ```yaml
-source_hash: "salin source_hash dari creative_brief.json"
-intent: Penonton melihat ibu dan anak bersama sebelum mendengar panggilan.
+source_hash: "copy source_hash from creative_brief.json"
+intent: The audience sees mother and daughter together before hearing the call.
 beats:
   - act: 2
     layout: routine
-    line: Tangan ibu masih di tanganku.
+    line: Mother's hand is still in mine.
     direction:
-      location: ruang_tamu
+      location: living_room
       shot_type: insert
       movement: static
   - act: 4
     layout: reaction
-    line: Dari dapur terdengar suara ibu.
-    dialogue: Kemari sebentar.
+    line: From the kitchen comes Mother's voice.
+    dialogue: Come here a moment.
     direction:
       shot_type: profile
-      sound: bisik
+      sound: whisper
       action: look_back
 ```
-Layout yang tersedia ialah omen, title, routine, encounter, reaction, empty, aftermath dan end. Gunakan kembali layout pada posisi mana pun. Act (0–7) memberi label babak. Untuk memberi satu beat waktu tahan lebih panjang, isi weight positif. Dua beat berbobot 3 dan 1 mendapat kira-kira tiga perempat dan seperempat durasi total, dibulatkan ke frame. Field direction mengikuti schemas/treatment.schema.json. Gerak rig dan jumlah karakter mengikuti kemampuan aset. Tambahkan aset atau plate jika detail yang diperlukan belum tersedia. Untuk cerita kesaksian, pastikan dialog tambahan mendapat dasar dari sumber.
+Available layouts are `omen`, `title`, `routine`, `encounter`, `reaction`, `empty`, `aftermath`, and `end`. Reuse layouts at any position. `act` (0–7) labels the story phase. To give a beat a longer hold, set a positive `weight`. Two beats weighted 3 and 1 receive roughly three-quarters and one-quarter of total duration, rounded to whole frames. The `direction` fields follow `schemas/treatment.schema.json`. Rig motion and character counts follow asset capabilities. Add assets or plates if a required detail is not yet available. For testimony-based stories, keep added dialogue grounded in the source.
 
 ```bash
-python main.py plan --episode suara_dapur --story cerita.txt
-python main.py storyboard --episode suara_dapur
-python main.py learn --episode suara_dapur --shot SH001 --lesson "Pada still pertama, profil ibu menutup tangan anak. Coba insert tangan sebelum profil."
+python main.py plan --episode kitchen_voice --story story.txt
+python main.py storyboard --episode kitchen_voice
+python main.py learn --episode kitchen_voice --shot SH001 --lesson "In the first still, the mother's profile blocks the child's hand. Try a hand insert before the profile."
 ```
-Tinjau story_comparison.json untuk pembuka, urutan layout, dan kalimat penutup yang sama persis. Kesamaan bisa disengaja. Periksa sendiri kemiripan makna atau twist. Data itu berada di workspace lokal. Commit lessons.json yang memang ingin dibagi ke agen lain. Flag --avoid-opening pada learn membuat planner menurunkan prioritas framing pembuka itu pada brief baru. Teks lesson diteruskan ke brief untuk dibaca agen.
+Check `story_comparison.json` for identical openings, layout sequences, or closing lines. Similarity may be intentional. Check independently for thematic or twist overlap. That data stays in the local workspace. Commit `lessons.json` entries you want shared with other agents. The `--avoid-opening` flag on `learn` tells the planner to deprioritize that opening framing in new briefs. Lesson text is passed into `brief` for agents to read.
 
-Tanpa treatment, planner lokal mempertahankan kalimat sumber dan menyusun framing menurut petunjuk cerita. Untuk mengembangkan premis pendek menjadi naskah panjang, agen menulis beat baru dalam treatment. Treatment yang valid didahulukan atas draft provider dan draft lokal. Perubahan pada teks input memerlukan pemeriksaan source_hash. direction.json tetap memiliki prioritas akhir untuk shot tertentu. Demo Kentongan Keempat menyertakan treatment untuk mereproduksi struktur aslinya.
+Without a treatment, the local planner preserves source sentences and infers framing from story cues. To expand a short premise into a full script, agents write new beats in `treatment.yaml`. A valid treatment takes precedence over provider drafts and local drafts. Changes to the input text require checking `source_hash`. `direction.json` still retains final override priority per shot. The *The Fourth Knock* demo includes a treatment to reproduce its authored structure.
 
-## Asal pendekatan
-Pemisahan mesin dari arahan shot per cerita, kajian still, dan pencatatan koreksi terinspirasi oleh kit/example/soldier/story.js, RULEBOOK.md, dan docs/05_LESSONS_AND_FEEDBACK.md dari [ricksclips-style-kit, revisi 9bad86a](https://github.com/Xbruza/ricksclips-style-kit/tree/9bad86a). Implementasi di sini memakai rig, renderer dan tempo horor Shadowkit.
+## Origin of the approach
+Separating the engine from per-story shot direction, still reviews, and recorded lessons was inspired by `kit/example/soldier/story.js`, `RULEBOOK.md`, and `docs/05_LESSONS_AND_FEEDBACK.md` from [ricksclips-style-kit, revision 9bad86a](https://github.com/Xbruza/ricksclips-style-kit/tree/9bad86a). This implementation uses Shadowkit's rig, renderer, and horror pacing.

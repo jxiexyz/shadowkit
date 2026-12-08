@@ -1,2 +1,2 @@
-# Lingkungan uji
-Debian 13, Python 3.12.14, kuota CPU 2 core (3 tersedia pada affinity), batas RAM cgroup 8 GiB, disk bebas awal 7,5 GiB. Tidak ada perangkat NVIDIA atau DRI terekspos. FFmpeg dan FFprobe, libx264, AAC, libass, NumPy, Pillow, PyYAML dan jsonschema tersedia. Tidak ada provider eksternal terkonfigurasi. Backend lokal memakai komposit CPU, klip per shot, thread encoder terbatas. Linux lain dapat diperiksa lewat doctor. GPU belum diuji.
+# Test Environment
+Debian 13, Python 3.12.14, 2-core CPU quota (3 available on affinity), 8 GiB cgroup RAM limit, 7.5 GiB initial free disk. No NVIDIA or DRI devices exposed. FFmpeg and FFprobe, libx264, AAC, libass, NumPy, Pillow, PyYAML, and jsonschema are available. No external provider is configured. The local backend uses CPU compositing, per-shot clips, and bounded encoder threads. Other Linux hosts can be checked via `doctor`. GPU acceleration is untested.

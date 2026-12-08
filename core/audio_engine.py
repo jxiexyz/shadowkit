@@ -45,36 +45,36 @@ def effect(name, t, rng):
         np.arange(0, t[-1] + 0.11, 0.1),
         rng.normal(size=len(np.arange(0, t[-1] + 0.11, 0.1))),
     )
-    if name in ("ketuk", "kentongan", "kayu", "pintu"):
+    if name in ("knock", "slit_drum", "wood", "door"):
         return (
             0.65
             * np.exp(-t * 6)
             * (np.sin(2 * np.pi * 187 * t) + 0.35 * np.sin(2 * np.pi * 432 * t))
             * np.minimum(1, t * 140)
         )
-    if name == "langkah":
+    if name == "footsteps":
         return (
             0.30
             * np.exp(-t * 13)
             * (np.sin(2 * np.pi * (85 * t - 12 * t * t)) + 0.22 * noise)
         )
-    if name == "jangkrik":
+    if name == "crickets":
         return (
             0.12
             * np.sin(2 * np.pi * 3120 * t)
             * np.maximum(0, np.sin(t * 9)) ** 8
             * (0.4 + 0.6 * np.sin(t * 131) ** 2)
         )
-    if name in ("drone", "gaib"):
+    if name in ("drone", "eerie"):
         return 0.13 * (np.sin(2 * np.pi * 55 * t) + 0.55 * np.sin(2 * np.pi * 56.3 * t))
     rate = {
-        "sapu": 8,
-        "kain": 4,
-        "daun": 14,
-        "lampu": 17,
-        "nafas": 1.5,
-        "bisik": 2.7,
-        "angin": 0.7,
+        "broom": 8,
+        "cloth": 4,
+        "leaves": 14,
+        "lamp": 17,
+        "breath": 1.5,
+        "whisper": 2.7,
+        "wind": 0.7,
     }.get(name, 3)
     return (
         0.12
@@ -121,7 +121,7 @@ def produce(ep, shots, cfg):
             tracks = {k: np.zeros(n) for k in TRACKS}
             fade = np.minimum(1, t * 4) * np.minimum(1, (t[-1] - t) * 4)
             tracks["ambience"] = (
-                effect("angin", t, rng) * 0.18 + effect("jangkrik", t, rng) * 0.12
+                effect("wind", t, rng) * 0.18 + effect("crickets", t, rng) * 0.12
             ) * fade
             tracks["music"] = (
                 effect("drone", t + s["start"], rng) * cfg["music_intensity"] * fade
@@ -135,7 +135,7 @@ def produce(ep, shots, cfg):
                 tracks["ambience"][:bridge] += effect(
                     shots[idx - 1]["sound"], np.arange(bridge) / sr, rng
                 ) * np.linspace(0.30, 0, bridge)
-            tracks["environment"] = effect("lampu", t, rng) * 0.045 * fade
+            tracks["environment"] = effect("lamp", t, rng) * 0.045 * fade
             override = ep / "overrides" / (s["id"] + ".environment.wav")
             if override.is_file():
                 supplied = readwav(override, sr)
@@ -144,16 +144,16 @@ def produce(ep, shots, cfg):
                 tracks["environment"][:count] = supplied[:count] * 0.45 * fade[:count]
             if s["layout"] in ("encounter", "reaction", "empty"):
                 tracks["horror"] = (
-                    effect("gaib", t, rng) * 0.43 * cfg["horror_intensity"] * fade
+                    effect("eerie", t, rng) * 0.43 * cfg["horror_intensity"] * fade
                 )
             offsets = (
                 np.arange(0.55, s["duration"] - 0.1, 0.96)
                 if s["action"] == "walk"
                 else [0.18]
             )
-            if "tiga kali" in s["narration"].lower():
+            if "three times" in s["narration"].lower():
                 offsets = [s["duration"] * k for k in (0.40, 0.56, 0.72)]
-            if "keempat" in s["narration"].lower():
+            if "fourth" in s["narration"].lower():
                 offsets = [s["duration"] * 0.83]
             for off in offsets:
                 at = int(off * sr)
@@ -161,10 +161,10 @@ def produce(ep, shots, cfg):
                 if m > 1:
                     tracks["foley"][at : at + m] += (
                         effect(
-                            "kentongan"
+                            "slit_drum"
                             if any(
                                 k in s["narration"].lower()
-                                for k in ("ketukan", "tiga kali")
+                                for k in ("knock", "three times", "watch drum", "slit drum")
                             )
                             else s["sound"],
                             np.arange(m) / sr,
@@ -199,7 +199,7 @@ def produce(ep, shots, cfg):
                         voice = resample(voice, old, sr)
                     except (ImportError, OSError):
                         voice = np.zeros(max(1, round(limit * sr)))
-                        line = "[Narasi panduan] " + line
+                        line = "[Guide narration] " + line
                 active = np.where(np.abs(voice) > 0.003)[0]
                 if len(active):
                     voice = voice[

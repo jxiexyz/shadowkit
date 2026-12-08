@@ -21,7 +21,7 @@ def plan(rows, cfg):
     ]
     weights = [r.get("weight", default) for r, default in zip(rows, weights)]
     if total < len(rows):
-        raise ValueError("Durasi terlalu pendek untuk jumlah beat")
+        raise ValueError("Duration is too short for the number of beats")
     frames = []
     acc = 0
     for w in weights:
@@ -30,20 +30,20 @@ def plan(rows, cfg):
     shots = []
     scenes = {}
     camera = config("camera_presets")
-    place = "jalan_desa"
+    place = "village_road"
     for i, (r, end) in enumerate(zip(rows, frames)):
         start = frames[i - 1] if i else 0
         layout = r["layout"]
         framing, move, x, action, sfx = {
-            "teaser": ("medium_close", "slow_push", 0.52, "motionless", "bisik"),
-            "omen": ("insert", "dolly_in", 0.78, "motionless", "kentongan"),
-            "title": ("wide", "static", 0.5, "stand", "kain"),
-            "routine": ("establishing", "track", 0.49, "walk", "langkah"),
-            "encounter": ("negative_space", "parallax", 0.55, "freeze", "angin"),
-            "reaction": ("close_up", "dolly_in", 0.39, "look_back", "nafas"),
-            "empty": ("reveal", "dolly_in", 0.73, "absence", "ketuk"),
-            "aftermath": ("medium_wide", "drift", 0.46, "fear", "kayu"),
-            "host_outro": ("medium", "slow_push", 0.5, "talk_gesture", "lampu"),
+            "teaser": ("medium_close", "slow_push", 0.52, "motionless", "whisper"),
+            "omen": ("insert", "dolly_in", 0.78, "motionless", "slit_drum"),
+            "title": ("wide", "static", 0.5, "stand", "cloth"),
+            "routine": ("establishing", "track", 0.49, "walk", "footsteps"),
+            "encounter": ("negative_space", "parallax", 0.55, "freeze", "wind"),
+            "reaction": ("close_up", "dolly_in", 0.39, "look_back", "breath"),
+            "empty": ("reveal", "dolly_in", 0.73, "absence", "knock"),
+            "aftermath": ("medium_wide", "drift", 0.46, "fear", "wood"),
+            "host_outro": ("medium", "slow_push", 0.5, "talk_gesture", "lamp"),
             "end": ("wide", "static", 0.5, "stand", "decay"),
         }[layout]
         line = r["line"].lower()
@@ -52,37 +52,51 @@ def plan(rows, cfg):
             (
                 p
                 for k, p in [
-                    ("rumah kosong", "rumah_kosong"),
-                    ("persimpangan", "persimpangan"),
-                    ("jalan desa", "jalan_desa"),
-                    ("tunggul", "tunggul"),
-                    ("ruang tamu", "ruang_tamu"),
-                    ("jendela", "jendela"),
-                    ("bambu", "hutan_bambu"),
-                    ("dapur", "dapur"),
-                    ("kamar", "kamar_tidur"),
-                    ("kubur", "pemakaman"),
-                    ("kebun", "kebun"),
-                    ("teras", "teras"),
-                    ("lorong", "lorong"),
+                    ("empty house", "empty_house"),
+                    ("crossroads", "crossroads"),
+                    ("village road", "village_road"),
+                    ("tree stump", "tree_stump"),
+                    ("stump", "tree_stump"),
+                    ("living room", "living_room"),
+                    ("window", "window"),
+                    ("bamboo", "bamboo_grove"),
+                    ("kitchen", "kitchen"),
+                    ("bedroom", "bedroom"),
+                    ("graveyard", "graveyard"),
+                    ("garden", "garden"),
+                    ("porch", "porch"),
+                    ("hallway", "hallway"),
                 ]
                 if k in location_hint
             ),
             place,
         )
         for verb, motion in [
-            ("menyapu", "sweep"),
-            ("mengintip", "peek"),
-            ("menarik", "pull_cloth"),
-            ("terduduk", "sit_shock"),
-            ("berlari", "run"),
-            ("berlutut", "kneel"),
-            ("duduk", "sit"),
-            ("menunjuk", "point"),
-            ("membuka pintu", "open_door"),
-            ("menutup pintu", "close_door"),
-            ("mundur", "backstep"),
-            ("menoleh", "turn_head"),
+            ("sweep", "sweep"),
+            ("swept", "sweep"),
+            ("peek", "peek"),
+            ("pull", "pull_cloth"),
+            ("slump", "sit_shock"),
+            ("collaps", "sit_shock"),
+            ("run", "run"),
+            ("ran", "run"),
+            ("kneel", "kneel"),
+            ("knelt", "kneel"),
+            ("sit", "sit"),
+            ("sat", "sit"),
+            ("point", "point"),
+            ("open the door", "open_door"),
+            ("opens the door", "open_door"),
+            ("opened the door", "open_door"),
+            ("close the door", "close_door"),
+            ("closes the door", "close_door"),
+            ("closed the door", "close_door"),
+            ("step back", "backstep"),
+            ("steps back", "backstep"),
+            ("stepped back", "backstep"),
+            ("backstep", "backstep"),
+            ("turn", "turn_head"),
+            ("look back", "turn_head"),
         ]:
             if verb in line:
                 action = motion
@@ -94,7 +108,7 @@ def plan(rows, cfg):
             framing, move = "two_shot", "slow_push"
         elif action == "sit_shock":
             framing, move = "medium_wide", "static"
-        if any(k in line for k in ("celah pintu", "bawah pintu")):
+        if any(k in line for k in ("door crack", "under the door", "doorway gap")):
             framing, move = "low_insert", "slow_push"
             extra_bg = " door_spill shadow_sweep"
         direction = r.get("direction", {})
@@ -118,7 +132,7 @@ def plan(rows, cfg):
             background_action="fog dust lamp tree_sway"
             + (" door" if action in ("open_door", "close_door") else "")
             + extra_bg,
-            foreground="rumpun daun dan tiang kayu",
+            foreground="foliage cluster and wooden posts",
             lighting="reveal"
             if layout == "empty"
             else "night"
@@ -132,7 +146,7 @@ def plan(rows, cfg):
             else "fade_black"
             if layout == "end"
             else "hard_cut",
-            continuity="Pendar dari kanan. Ikat kepala dan selempang tetap. Rumah di kanan lintasan.",
+            continuity="Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
             narration=r["line"],
             dialogue=r.get("dialogue", ""),
             characters=[]

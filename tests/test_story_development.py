@@ -22,9 +22,9 @@ class StoryDevelopmentTest(unittest.TestCase):
 
     def test_distinct_scripts_for_different_evidence(self):
         cases = [
-            ("Dina mendengar bunyi ketukan.", "suara"),
-            ("Pintu kamar terbuka di ujung lorong.", "ambang"),
-            ("Sari menyapu jejak di tanah kebun.", "jejak"),
+            ("Dina hears the sound of knocking.", "sound"),
+            ("The bedroom door opens at the end of the hallway.", "threshold"),
+            ("Clara sweeps tracks across the garden ground.", "tracks"),
         ]
         openings = set()
         for i, (source, angle) in enumerate(cases):
@@ -38,12 +38,12 @@ class StoryDevelopmentTest(unittest.TestCase):
         self.assertEqual(len(openings), 3)
 
     def test_feedback_changes_next_plan_and_snapshot_is_stable(self):
-        source = "Lina mendengar ketukan."
+        source = "Lina hears a knock."
         first = self.episode("first", source)
         first_shots = load(first / "shots.json")
         opening = development.opening(first_shots)
         development.record(
-            first, "Profil menyembunyikan sumber suara.", opening["id"], True
+            first, "Profile hides the source of the sound.", opening["id"], True
         )
         second = self.episode("second", source)
         brief = load(second / "creative_brief.json")
@@ -55,14 +55,14 @@ class StoryDevelopmentTest(unittest.TestCase):
         self.assertEqual(
             load(second / "story_comparison.json")["matching_last_line"], ["first"]
         )
-        self.episode("third", "Ada jejak di kebun.")
+        self.episode("third", "There are tracks in the garden.")
         studio.plan(second, source, self.cfg)
         self.assertEqual(brief, load(second / "creative_brief.json"))
 
     def test_authored_treatment_controls_duration_order_and_location(self):
         ep = self.root / "authored"
         ep.mkdir()
-        source = "Ibu berbisik dari dapur."
+        source = "Mother whispers from the kitchen."
         story = studio.story_engine.analyze(source, self.cfg)
         treatment = {
             "source_hash": story["source_hash"],
@@ -70,11 +70,11 @@ class StoryDevelopmentTest(unittest.TestCase):
                 {
                     "act": 4,
                     "line": "",
-                    "dialogue": "Di sini.",
+                    "dialogue": "Over here.",
                     "weight": 3,
                     "layout": "reaction",
                     "direction": {
-                        "location": "dapur",
+                        "location": "kitchen",
                         "shot_type": "profile",
                         "movement": "static",
                     },
@@ -87,17 +87,17 @@ class StoryDevelopmentTest(unittest.TestCase):
         a, b = load(ep / "shots.json")
         self.assertEqual(
             (a["dialogue"], a["shot_type"], a["location"], b["location"]),
-            ("Di sini.", "profile", "dapur", "dapur"),
+            ("Over here.", "profile", "kitchen", "kitchen"),
         )
         self.assertGreater(a["frames"], 2 * b["frames"])
         self.assertEqual(
             a["frames"] + b["frames"], round(self.cfg["duration"] * self.cfg["fps"])
         )
-        with self.assertRaisesRegex(ValueError, "versi cerita"):
-            studio.plan(ep, "Cerita berbeda.", self.cfg)
+        with self.assertRaisesRegex(ValueError, "story version"):
+            studio.plan(ep, "A different story.", self.cfg)
 
     def test_original_demo_replans_identically(self):
-        origin = ROOT / "episodes/kentongan_keempat"
+        origin = ROOT / "episodes/the_fourth_knock"
         ep = self.root / "demo"
         ep.mkdir()
         for name in ["treatment.yaml", "direction.json"]:

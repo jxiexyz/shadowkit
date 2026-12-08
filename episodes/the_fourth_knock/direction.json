@@ -1,0 +1,55 @@
+{
+  "SH001": {
+    "characters": [],
+    "focus_x": 0.799,
+    "shot_type": "extreme_close",
+    "sound": "slit_drum"
+  },
+  "SH004": {
+    "layout": "encounter",
+    "characters": [
+      "MARA",
+      "FOLDED"
+    ],
+    "action": "freeze",
+    "shot_type": "wide",
+    "movement": "static",
+    "scale_end": 1,
+    "focus_x": 0.55
+  },
+  "SH005": {
+    "layout": "encounter",
+    "shot_type": "medium_wide",
+    "characters": [
+      "FOLDED"
+    ],
+    "focus_x": 0.75
+  },
+  "SH006": {
+    "shot_type": "close_up",
+    "focus_x": 0.39
+  },
+  "SH007": {
+    "layout": "reaction",
+    "action": "reach",
+    "shot_type": "medium_close",
+    "focus_x": 0.4
+  },
+  "SH008": {
+    "layout": "empty",
+    "characters": [],
+    "focus_x": 0.76,
+    "shot_type": "medium_wide",
+    "movement": "static",
+    "scale_end": 1,
+    "lighting": "reveal"
+  },
+  "SH009": {
+    "layout": "lantern",
+    "action": "freeze",
+    "shot_type": "extreme_close",
+    "focus_x": 0.4,
+    "movement": "dolly_in",
+    "scale_end": 1.13
+  }
+}

@@ -1,3 +1,3 @@
 # screenwriter
-Pertahankan fakta cerita. Pisahkan kalimat narator, dialog dan jeda. Hitung anggaran kata per beat.
-Input: cerita, bible dan shot JSON. Keluaran: keputusan yang merujuk ID shot, dapat direvisi tanpa mengubah shot lain.
+Preserve story facts. Separate narrator lines, dialogue, and pauses. Budget word count per beat.
+Input: story, character bible, and shot JSON. Output: decisions referencing shot IDs, revisable without altering other shots.
