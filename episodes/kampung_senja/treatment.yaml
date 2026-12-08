@@ -1,0 +1,29 @@
+source_hash: c2c420bbb746a9ee6b92a32496c8781ced0346691094475e60e77d37fd1f2ab7
+intent: Demo of the kelir_malam style - curtain title, foggy village at dusk with a
+  porch lamp, a walking villager, a bicycle rider, a hard cut to a close-up on a new
+  subtitle line, a flat eased pan, and a curtain close.
+beats:
+- act: 1
+  line: ''
+  layout: title
+  weight: 2.5
+- act: 2
+  line: Di depan rumah Pak Darmo ada tunggul pohon, setinggi lutut.
+  layout: routine
+  weight: 4
+- act: 3
+  line: Dari sisi mana pun orang lewat, yang kelihatan selalu punggungnya.
+  layout: encounter
+  weight: 3.5
+- act: 4
+  line: Tiap senja ada yang duduk di situ, bersarung sampai kepala.
+  layout: reaction
+  weight: 2.5
+- act: 6
+  line: Kata orang, penunggunya tidak ikut pergi bersama pohonnya.
+  layout: aftermath
+  weight: 4
+- act: 7
+  line: ''
+  layout: end
+  weight: 1.5

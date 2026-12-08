@@ -1,0 +1,58 @@
+{
+  "key": "10a204543c21ec1c5921b837e951045b8b0da1770ffb4f5de62b26487d17e0ba",
+  "source_hash": "c2c420bbb746a9ee6b92a32496c8781ced0346691094475e60e77d37fd1f2ab7",
+  "selected": "witness",
+  "candidates": [
+    {
+      "avoid_from": [],
+      "angle": "witness",
+      "evidence": [],
+      "question": "Who sees something that another character misses?",
+      "score": 0
+    },
+    {
+      "avoid_from": [],
+      "angle": "tracks",
+      "evidence": [],
+      "question": "What trace of an action remains visible after the actor has gone?",
+      "score": 0
+    },
+    {
+      "avoid_from": [],
+      "angle": "threshold",
+      "evidence": [],
+      "question": "What changes when the character crosses the boundary of the space?",
+      "score": 0
+    },
+    {
+      "avoid_from": [],
+      "angle": "sound",
+      "evidence": [],
+      "question": "What does the character hear before the source of the sound is seen?",
+      "score": -1
+    }
+  ],
+  "history": [
+    {
+      "episode": "the_fourth_knock",
+      "synopsis": "Mara carries a lantern to the watchpost, as she does every dusk. By the right post, someone is waiting. The wooden watch drum strikes three times. Both of the figure's hands are folded. Mara lifts her lamp. The folded cloth is empty. From inside the lantern comes a fourth knock.",
+      "intent": "Preserve the timing and beat order of the demo edition.",
+      "angle": "sound",
+      "opening": "extreme_close",
+      "sequence": [
+        "omen",
+        "title",
+        "routine",
+        "encounter",
+        "encounter",
+        "reaction",
+        "reaction",
+        "empty",
+        "lantern",
+        "end"
+      ],
+      "last_line": "From inside the lantern comes a fourth knock.",
+      "lessons": []
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+characters:
+  - id: DARMO
+    name: Pak Darmo
+    kind: human
+    build: adult
+    headgear: skullcap
+    outfit: wrap_shirt
+    prop: none
+  - id: PENUNGGU
+    name: Yang Duduk
+    kind: plaid_shroud
+    pattern: plaid
+    prop: none
+    height: 1.0
+  - id: PESEPEDA
+    name: Pesepeda
+    kind: human
+    build: slim
+    headgear: skullcap
+    outfit: wrap_shirt
+    prop: none
+  - id: WARGA_A
+    name: Warga A
+    kind: human
+    build: slim
+    headgear: skullcap
+    outfit: trousers_jacket
+    prop: none
+  - id: WARGA_B
+    name: Warga B
+    kind: human
+    build: adult
+    headgear: short_hair
+    outfit: wrap_sash
+    prop: none
+  - id: WARGA_C
+    name: Warga C
+    kind: human
+    build: tall
+    headgear: skullcap
+    outfit: trousers_jacket
+    prop: none

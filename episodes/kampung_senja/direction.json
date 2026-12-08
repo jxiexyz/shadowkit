@@ -1,0 +1,271 @@
+{
+  "SH001": {
+    "location": "dusk_village",
+    "characters": []
+  },
+  "SH002": {
+    "location": "dusk_village",
+    "lighting": "dusk",
+    "characters": [
+      "PENUNGGU",
+      "DARMO"
+    ],
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": {
+        "x": 0.72,
+        "lamp": true
+      },
+      "stump": null,
+      "actors": [
+        {
+          "id": "PENUNGGU",
+          "action": "motionless",
+          "x": 0.3,
+          "height": 0.4,
+          "facing": -1
+        },
+        {
+          "id": "DARMO",
+          "action": "walk",
+          "x": [
+            [
+              0,
+              0.4
+            ],
+            [
+              4.0,
+              0.66
+            ]
+          ],
+          "height": 0.33
+        }
+      ],
+      "camera": {
+        "x": 0.5,
+        "zoom": [
+          [
+            0,
+            1.0
+          ],
+          [
+            4.0,
+            1.05
+          ]
+        ],
+        "ease": "sine"
+      }
+    }
+  },
+  "SH003": {
+    "location": "dusk_village",
+    "lighting": "dusk",
+    "characters": [
+      "PENUNGGU",
+      "PESEPEDA"
+    ],
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": {
+        "x": 0.72,
+        "lamp": true
+      },
+      "stump": null,
+      "actors": [
+        {
+          "id": "PENUNGGU",
+          "action": "motionless",
+          "x": 0.3,
+          "height": 0.4,
+          "facing": -1
+        },
+        {
+          "id": "PESEPEDA",
+          "action": "bike",
+          "x": [
+            [
+              0,
+              0.98
+            ],
+            [
+              3.5,
+              0.02
+            ]
+          ],
+          "ease": "linear",
+          "height": 0.33
+        }
+      ],
+      "camera": {
+        "x": 0.5,
+        "zoom": 0.94
+      }
+    }
+  },
+  "SH004": {
+    "location": "dusk_village",
+    "lighting": "dusk",
+    "shot_type": "close_up",
+    "movement": "static",
+    "characters": [
+      "PENUNGGU"
+    ],
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": {
+        "x": 0.72,
+        "lamp": true
+      },
+      "stump": null,
+      "actors": [
+        {
+          "id": "PENUNGGU",
+          "action": "motionless",
+          "x": 0.3,
+          "height": 0.4,
+          "facing": -1
+        }
+      ],
+      "camera": {
+        "x": 0.33,
+        "zoom": 2.05,
+        "anchor_y": 0.8
+      }
+    }
+  },
+  "SH005": {
+    "location": "dusk_village",
+    "lighting": "reveal",
+    "movement": "pan",
+    "characters": [
+      "WARGA_A",
+      "WARGA_B",
+      "WARGA_C"
+    ],
+    "kelir": {
+      "set": "village",
+      "time": "reveal",
+      "porch": {
+        "x": 0.95,
+        "lamp": false
+      },
+      "stump": null,
+      "actors": [
+        {
+          "id": "WARGA_A",
+          "action": "pull",
+          "x": [
+            [
+              0,
+              0.62
+            ],
+            [
+              4.0,
+              0.36
+            ]
+          ],
+          "height": 0.3,
+          "ease": "sine"
+        },
+        {
+          "id": "WARGA_B",
+          "action": "pull",
+          "x": [
+            [
+              0,
+              0.68
+            ],
+            [
+              4.0,
+              0.42
+            ]
+          ],
+          "height": 0.3,
+          "ease": "sine",
+          "phase": 2.1
+        },
+        {
+          "id": "WARGA_C",
+          "action": "pull",
+          "x": [
+            [
+              0,
+              0.74
+            ],
+            [
+              4.0,
+              0.48
+            ]
+          ],
+          "height": 0.3,
+          "ease": "sine",
+          "phase": 4.0,
+          "rope_to": [
+            0.09,
+            0.885
+          ]
+        }
+      ],
+      "props": [
+        {
+          "kind": "log",
+          "x": [
+            [
+              0,
+              0.83
+            ],
+            [
+              4.0,
+              0.57
+            ]
+          ],
+          "w": 0.26,
+          "h": 0.035,
+          "ease": "sine"
+        }
+      ],
+      "camera": {
+        "x": [
+          [
+            0,
+            0.66
+          ],
+          [
+            4.0,
+            0.42
+          ]
+        ],
+        "zoom": 1.0,
+        "ease": "ease_in_out"
+      },
+      "fog": 0.35,
+      "house_scale": 0.72,
+      "palms": false
+    }
+  },
+  "SH006": {
+    "location": "dusk_village",
+    "transition": "curtain_close",
+    "characters": [],
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": {
+        "x": 0.72,
+        "lamp": true
+      },
+      "stump": {
+        "x": 0.3,
+        "scale": 0.9
+      },
+      "actors": [],
+      "camera": {
+        "x": 0.5,
+        "zoom": 1.0
+      }
+    }
+  }
+}
