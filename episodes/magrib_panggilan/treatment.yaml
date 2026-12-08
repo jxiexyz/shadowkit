@@ -1,0 +1,14 @@
+source_hash: 0bf01a3767912ba108c33db2b4947643bba49ce8dcc54c5a485241533b49f6e8
+intent: 9:16 maghrib folk horror - curtain title, kids running home under the azan, mosque, rice field and kite, a voice calling from the field, mother praying at the mosque, kite in the randu tree at dawn, curtain close.
+beats:
+- {act: 1, layout: title, line: '', weight: 3}
+- {act: 2, layout: routine, line: 'Di kampung kami, setiap azan magrib berkumandang, semua anak harus sudah berada di rumah.'}
+- {act: 2, layout: routine, line: 'Kata para tetua, saat magrib, batas antara dunia kita dan dunia mereka menjadi sangat tipis.'}
+- {act: 3, layout: routine, line: 'Sore itu, Dimas masih berada di pematang sawah, mencari layangannya yang putus.'}
+- {act: 4, layout: encounter, line: 'Azan sudah lama selesai, ketika dari tengah sawah terdengar suara ibunya memanggil.'}
+- {act: 5, layout: encounter, line: '"Dimas... pulang, Nak."'}
+- {act: 5, layout: reaction, line: Dimas pun melangkah ke arah suara itu.}
+- {act: 6, layout: aftermath, line: 'Padahal saat itu, ibunya sedang salat berjamaah di masjid.'}
+- {act: 7, layout: aftermath, line: 'Keesokan paginya, warga hanya menemukan layangannya, tersangkut di pohon randu.'}
+- {act: 7, layout: aftermath, line: Dimas tidak pernah pulang.}
+- {act: 7, layout: end, line: '', weight: 3}

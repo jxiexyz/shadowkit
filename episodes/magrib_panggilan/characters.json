@@ -1,0 +1,86 @@
+[
+  {
+    "id": "DIMAS",
+    "name": "Dimas",
+    "kind": "human",
+    "height": 0.74,
+    "appearance": "kid build, short_hair, wrap_shirt, none prop",
+    "build": "kid",
+    "headgear": "short_hair",
+    "outfit": "wrap_shirt",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "ANAK_A",
+    "name": "Anak A",
+    "kind": "human",
+    "height": 0.74,
+    "appearance": "kid build, skullcap, wrap_shirt, none prop",
+    "build": "kid",
+    "headgear": "skullcap",
+    "outfit": "wrap_shirt",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "ANAK_B",
+    "name": "Anak B",
+    "kind": "human",
+    "height": 0.74,
+    "appearance": "kid build, ponytail, long_robe, none prop",
+    "build": "kid",
+    "headgear": "ponytail",
+    "outfit": "long_robe",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "JAMAAH_A",
+    "name": "Jamaah A",
+    "kind": "human",
+    "height": 1.0,
+    "appearance": "adult build, skullcap, wrap_sash, none prop",
+    "build": "adult",
+    "headgear": "skullcap",
+    "outfit": "wrap_sash",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "JAMAAH_B",
+    "name": "Jamaah B",
+    "kind": "human",
+    "height": 0.92,
+    "appearance": "elder build, skullcap, wrap_sash, cane prop",
+    "build": "elder",
+    "headgear": "skullcap",
+    "outfit": "wrap_sash",
+    "prop": "cane",
+    "pattern": "stitches"
+  },
+  {
+    "id": "IBU",
+    "name": "Ibu",
+    "kind": "human",
+    "height": 0.98,
+    "appearance": "slim build, headscarf, long_robe, none prop",
+    "build": "slim",
+    "headgear": "headscarf",
+    "outfit": "long_robe",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "SOSOK",
+    "name": "Sosok",
+    "kind": "human",
+    "height": 1.12,
+    "appearance": "tall build, long_hair, long_robe, none prop",
+    "build": "tall",
+    "headgear": "long_hair",
+    "outfit": "long_robe",
+    "prop": "none",
+    "pattern": "stitches"
+  }
+]

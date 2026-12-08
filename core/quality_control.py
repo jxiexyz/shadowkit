@@ -77,7 +77,8 @@ def inspect(ep, path, shots, c, cues):
         for s in shots
         for t in black
         if s["start"] <= t < s["start"] + s["duration"]
-        and s["transition"] != "fade_black"
+        and s["transition"] not in ("fade_black", "fade_in")
+        and s.get("layout") != "title"  # title cards sit on black now that curtains are gone
     ]
     checks = {
         "size": [v["width"], v["height"]] == list(dimensions(c)),
@@ -150,10 +151,10 @@ def inspect(ep, path, shots, c, cues):
         suspect_shots=sorted(set(bad + missing)),
         silence_intervals_seconds=quiet,
         review="docs/review.md",
-        source="procedural plates / local guide voice or supplied recordings",
+        source="procedural plates / supplied voice recordings (silent where none)",
     )
     save(ep / "quality_report.json", report)
     (ep / "production_report.md").write_text(
-        f"# {c['title']}\n\n{len(shots)} shots, {v['nb_frames']} frames. Output {v['width']} × {v['height']}, {v['avg_frame_rate']} fps, H.264 + AAC.\n\nLayered procedural assets. Local synthetic narration or per-shot recordings. Loudness {report['lufs']} LUFS, true peak {report['true_peak_dbtp']} dBTP.\n\nTechnical check results: {checks}. Artistic review uses docs/review.md.\n"
+        f"# {c['title']}\n\n{len(shots)} shots, {v['nb_frames']} frames. Output {v['width']} × {v['height']}, {v['avg_frame_rate']} fps, H.264 + AAC.\n\nLayered procedural assets. Narration from supplied recordings (silence where none). Loudness {report['lufs']} LUFS, true peak {report['true_peak_dbtp']} dBTP.\n\nTechnical check results: {checks}. Artistic review uses docs/review.md.\n"
     )
     return report

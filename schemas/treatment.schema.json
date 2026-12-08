@@ -213,6 +213,10 @@
                   "transform",
                   "disappear"
                 ]
+              },
+              "kelir": {
+                "type": "object",
+                "description": "kelir_malam scene block (actors, camera, set); see docs/kelir_style.md"
               }
             }
           },

@@ -1,18 +1,19 @@
 from PIL import Image, ImageDraw
 from .common import font
-from .render_engine import Stage
+from .render_engine import make_stage, preview_size
 
 
 def board(ep, shots, cfg):
     folder = ep / "storyboard"
     folder.mkdir(exist_ok=True)
-    cols = 3
-    cell = (290, 520)
+    frame = preview_size(cfg, 480)
+    cols = 3 if frame[0] <= frame[1] else 2
+    cell = (frame[0] + 20, frame[1] + 40)
     for start in range(0, len(shots), 18):
         section = shots[start : start + 18]
         sheet = Image.new(
             "RGB",
-            (cols * cell[0] + 40, 88 + ((len(section) + 2) // 3) * cell[1]),
+            (cols * cell[0] + 40, 88 + ((len(section) + cols - 1) // cols) * cell[1]),
             "#221912",
         )
         d = ImageDraw.Draw(sheet)
@@ -24,13 +25,13 @@ def board(ep, shots, cfg):
             fill="#be9767",
         )
         for i, s in enumerate(section):
-            img = Stage(ep, s, cfg, (270, 480)).frame(s["duration"] * 0.62)
+            img = make_stage(ep, s, cfg, frame).frame(s["duration"] * 0.62)
             img.save(folder / (s["id"] + ".jpg"), quality=90)
-            x = 20 + (i % 3) * cell[0]
-            y = 85 + (i // 3) * cell[1]
+            x = 20 + (i % cols) * cell[0]
+            y = 85 + (i // cols) * cell[1]
             sheet.paste(img, (x, y))
             d.text(
-                (x, y + 486),
+                (x, y + frame[1] + 6),
                 f"{s['id']}   {s['emotion']}   ·   {s['duration']:.1f} s",
                 font=font(15),
                 fill="#e4c69d",

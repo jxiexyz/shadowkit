@@ -1,0 +1,25 @@
+{
+  "cast": [
+    "ANAK_A",
+    "ANAK_B",
+    "DIMAS",
+    "IBU",
+    "JAMAAH_A",
+    "JAMAAH_B",
+    "SOSOK"
+  ],
+  "sets": [
+    "bedroom",
+    "footpath",
+    "great_tree",
+    "village_road"
+  ],
+  "foley": [
+    "breath",
+    "cloth",
+    "decay",
+    "footsteps",
+    "wind",
+    "wood"
+  ]
+}

@@ -9,13 +9,46 @@ from .environment_engine import NAMES, W, H
 from .subtitle_engine import pages, styled_pages
 
 
+def style(cfg):
+    """Active style preset (configs/style_presets.yaml)."""
+    return config("style_presets")[cfg.get("style_preset", "classic")]
+
+
 def dimensions(cfg):
-    w, h = cfg.get("resolution") or config("render_presets")[cfg["quality"]]
-    if cfg["aspect"] != "9:16" or w * 16 != h * 9:
-        raise ValueError("Shadowkit requires 9:16 portrait resolution [width, height], e.g. [1080, 1920]")
+    st = style(cfg)
+    aspect = cfg["aspect"]
+    if aspect not in st["aspects"]:
+        raise ValueError(
+            f"Style preset {cfg.get('style_preset', 'classic')!r} supports aspects {st['aspects']}; got {aspect!r}"
+        )
+    pw, ph = config("render_presets")[cfg["quality"]]
+    if aspect == "16:9":
+        pw, ph = ph, pw
+    w, h = cfg.get("resolution") or (pw, ph)
+    num, den = (9, 16) if aspect == "9:16" else (16, 9)
+    if w * den != h * num:
+        if aspect == "9:16":
+            raise ValueError("Shadowkit requires 9:16 portrait resolution [width, height], e.g. [1080, 1920]")
+        raise ValueError("16:9 output needs a landscape resolution [width, height], e.g. [1920, 1080]")
     if min(w, h) < 64 or w % 2 or h % 2:
         raise ValueError("Dimensions must be even and >=64")
     return w, h
+
+
+def preview_size(cfg, longest):
+    """Even-sized frame with the project's aspect whose longest side is `longest`."""
+    w, h = dimensions(cfg)
+    k = longest / max(w, h)
+    return max(2, round(w * k / 2) * 2), max(2, round(h * k / 2) * 2)
+
+
+def make_stage(ep, shot, cfg, size, cues=()):
+    """Pick the renderer for the project's style preset."""
+    if style(cfg).get("renderer") == "kelir":
+        from .kelir_stage import KelirStage
+
+        return KelirStage(ep, shot, cfg, size, cues)
+    return Stage(ep, shot, cfg, size, cues)
 
 
 def fittext(d, text, width, size):
@@ -313,7 +346,9 @@ class Stage:
 
 def shot_clip(ep, s, c, cues):
     w, h = dimensions(c)
-    factor = min(1, (960 if c["quality"] != "high" else 1440) / max(w, h))
+    st = style(c)
+    work = st.get("work_size", {}).get(c["quality"]) or (960 if c["quality"] != "high" else 1440)
+    factor = min(1, work / max(w, h))
     size = (max(2, round(w * factor / 2) * 2), max(2, round(h * factor / 2) * 2))
     folder = ep / "cache"
     folder.mkdir(exist_ok=True)
@@ -339,10 +374,14 @@ def shot_clip(ep, s, c, cues):
                 "animation_engine",
                 "camera_engine",
                 "subtitle_engine",
+                "kelir_stage",
+                "silhouette_rig",
+                "easing",
             )
         ],
         ROOT / "configs/camera_presets.yaml",
         ROOT / "configs/visual_style.yaml",
+        ROOT / "configs/style_presets.yaml",
     )
     target = folder / (s["id"] + "-" + key[:16] + ".mp4")
     if target.exists():
@@ -365,7 +404,7 @@ def shot_clip(ep, s, c, cues):
                 return target
         except (ValueError, subprocess.CalledProcessError):
             pass
-    stage = Stage(ep, s, c, size, local_cues)
+    stage = make_stage(ep, s, c, size, local_cues)
     tmp = target.with_suffix(".partial.mp4")
     cmd = [
         "ffmpeg",
@@ -448,6 +487,8 @@ def shot_clip(ep, s, c, cues):
                                 stroke_width=1,
                                 stroke_fill="#21170e",
                             )
+            elif hasattr(stage, "picture"):
+                frame = stage.frame(sec, n)
             else:
                 frame = stage.frame(sec)
             proc.stdin.write(frame.tobytes())

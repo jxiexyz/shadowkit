@@ -1,0 +1,44 @@
+[
+  {
+    "act": 1,
+    "layout": "title",
+    "line": "",
+    "weight": 2.0
+  },
+  {
+    "act": 2,
+    "layout": "routine",
+    "line": "Di ujung sawah Pak Rasimin, ada pematang yang lebarnya cuma sejengkal.",
+    "weight": 6.095
+  },
+  {
+    "act": 3,
+    "layout": "encounter",
+    "line": "Setiap azan magrib, ada yang berdiri di situ, membelakangi masjid.",
+    "weight": 5.845
+  },
+  {
+    "act": 4,
+    "layout": "encounter",
+    "line": "Anak-anak yang belum pulang... dia hitung satu per satu.",
+    "weight": 5.822
+  },
+  {
+    "act": 6,
+    "layout": "aftermath",
+    "line": "Dulu, pematang itu tempat anak-anak main layangan sampai lewat magrib.",
+    "weight": 6.244
+  },
+  {
+    "act": 7,
+    "layout": "aftermath",
+    "line": "Kata orang kampung, hitungannya belum pernah genap.",
+    "weight": 4.871
+  },
+  {
+    "act": 7,
+    "layout": "end",
+    "line": "",
+    "weight": 2.4
+  }
+]

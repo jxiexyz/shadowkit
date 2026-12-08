@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checks": {
+    "size": true,
+    "fps": true,
+    "video_codec": true,
+    "audio_codec": true,
+    "frames": true,
+    "audio_sync": true,
+    "cue_bounds": true,
+    "cue_order": true,
+    "true_peak": true,
+    "integrated_lufs": true,
+    "black_frames": true,
+    "assets": true,
+    "cast_ids": true,
+    "lighting_presets": true,
+    "ambient_continuity": true,
+    "subtitle_files": true
+  },
+  "lufs": "-15.17",
+  "true_peak_dbtp": "-1.55",
+  "duration": "42.733333",
+  "frames": "1282",
+  "size": [
+    1080,
+    1920
+  ],
+  "suspect_shots": [],
+  "silence_intervals_seconds": [],
+  "review": "docs/review.md",
+  "source": "procedural plates / supplied voice recordings (silent where none)"
+}

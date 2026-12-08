@@ -1,0 +1,6 @@
+characters:
+  - {id: RASIMIN, name: Pak Rasimin, kind: human, build: elder, headgear: conical_hat, outfit: wrap_sash, prop: none}
+  - {id: SOSOK, name: Sosok, kind: human, build: tall, headgear: long_hair, outfit: long_robe, prop: none}
+  - {id: ANAK_A, name: Anak A, kind: human, build: kid, headgear: skullcap, outfit: wrap_shirt, prop: none}
+  - {id: ANAK_B, name: Anak B, kind: human, build: kid, headgear: ponytail, outfit: long_robe, prop: none}
+  - {id: ANAK_C, name: Anak C, kind: human, build: kid, headgear: short_hair, outfit: wrap_shirt, prop: none}

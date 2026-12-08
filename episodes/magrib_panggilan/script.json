@@ -1,0 +1,68 @@
+[
+  {
+    "act": 1,
+    "layout": "title",
+    "line": "",
+    "weight": 3.0
+  },
+  {
+    "act": 2,
+    "layout": "routine",
+    "line": "Di kampung kami, setiap azan magrib berkumandang, semua anak harus sudah berada di rumah.",
+    "weight": 5.012625
+  },
+  {
+    "act": 2,
+    "layout": "routine",
+    "line": "Kata para tetua, saat magrib, batas antara dunia kita dan dunia mereka menjadi sangat tipis.",
+    "weight": 5.5256875
+  },
+  {
+    "act": 3,
+    "layout": "routine",
+    "line": "Sore itu, Dimas masih berada di pematang sawah, mencari layangannya yang putus.",
+    "weight": 4.5448125
+  },
+  {
+    "act": 4,
+    "layout": "encounter",
+    "line": "Azan sudah lama selesai, ketika dari tengah sawah terdengar suara ibunya memanggil.",
+    "weight": 5.1766875
+  },
+  {
+    "act": 5,
+    "layout": "encounter",
+    "line": "\"Dimas... pulang, Nak.\"",
+    "weight": 2.9429375
+  },
+  {
+    "act": 5,
+    "layout": "reaction",
+    "line": "Dimas pun melangkah ke arah suara itu.",
+    "weight": 2.56575
+  },
+  {
+    "act": 6,
+    "layout": "aftermath",
+    "line": "Padahal saat itu, ibunya sedang salat berjamaah di masjid.",
+    "weight": 3.6349375
+  },
+  {
+    "act": 7,
+    "layout": "aftermath",
+    "line": "Keesokan paginya, warga hanya menemukan layangannya, tersangkut di pohon randu.",
+    "weight": 5.1080625
+  },
+  {
+    "act": 7,
+    "layout": "aftermath",
+    "line": "Dimas tidak pernah pulang.",
+    "weight": 2.2106874999999997
+  },
+  {
+    "act": 7,
+    "layout": "end",
+    "line": "",
+    "weight": 3.0
+  }
+]

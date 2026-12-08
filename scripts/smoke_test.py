@@ -17,6 +17,7 @@ def main():
                 root / folder,
                 ignore=shutil.ignore_patterns("__pycache__"),
             )
+        shutil.copytree(ROOT / "assets/fonts", root / "assets/fonts")
         for folder in ["episodes", "assets/environments", "logs"]:
             (root / folder).mkdir(parents=True)
         shutil.copy(
@@ -66,12 +67,28 @@ def main():
         with Image.open(ep / "final/thumbnail.jpg") as thumbnail:
             assert thumbnail.width * 16 == thumbnail.height * 9
         assert checks["passed"] and checks["frames"] == "120"
+
+        # kelir_malam (default `init` template): 16:9 letterboxed silhouette renderer
+        cli("init", "--name", "kelir")
+        kp = root / "episodes/kelir"
+        kcfg = yaml.safe_load((kp / "project.yaml").read_text())
+        assert kcfg["style_preset"] == "kelir_malam" and kcfg["aspect"] == "16:9"
+        kcfg.update(resolution=[256, 144], duration=8, fps=12, quality="low")
+        (kp / "project.yaml").write_text(yaml.safe_dump(kcfg))
+        cli("plan", "--episode", "kelir", "--story", "templates/horror_short/demo.txt")
+        cli("render", "--episode", "kelir")
+        cli("validate", "--episode", "kelir")
+        kchecks = json.loads((kp / "quality_report.json").read_text())
+        assert kchecks["passed"] and kchecks["size"] == [256, 144]
+        with Image.open(kp / "final/thumbnail.jpg") as thumbnail:
+            assert thumbnail.width * 9 == thumbnail.height * 16
         print(
             json.dumps(
                 {
                     "commands": "doctor init plan generate-assets storyboard approve animate preview render resume validate",
                     "approval_blocks": 2,
                     "cache_reused": len(clips),
+                    "kelir_malam": kchecks["checks"],
                     "quality": checks,
                 },
                 indent=2,

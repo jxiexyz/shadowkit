@@ -8,4 +8,4 @@ python -m pip install -r requirements.txt
 python main.py doctor
 python -m unittest discover -s tests -v
 ```
-Linux x86-64 uses the local eSpeak NG wheel. Other systems can use the `espeak-ng` executable with the configured `voice` (default `en`). Without either, the engine inserts timed silence with text labeled `[Guide narration]`. For natural voices, place mono PCM16 WAV recordings in `recordings/`. FFmpeg is provided by the user's system. Actual environment checks are recorded in `hardware.md` and `testing.md`. Once dependencies are installed, local production runs completely offline.
+The kit does not synthesise speech and needs no TTS engine. Export narration from ElevenLabs (or record it) and drop the MP3/WAV files into the episode's `recordings/` folder; see [Voice audio](voice_audio.md). Without audio files, narration is silent and subtitles are timed from the text. FFmpeg (system) decodes the audio. Actual environment checks are recorded in `hardware.md` and `testing.md`. Once dependencies are installed, local production runs completely offline.

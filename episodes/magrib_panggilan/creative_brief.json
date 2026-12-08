@@ -1,0 +1,94 @@
+{
+  "key": "3c3238ac820b5a7ae0b3e15fdefd06a1eae1fdaa08b118b26eb839d4bc8066dc",
+  "source_hash": "0bf01a3767912ba108c33db2b4947643bba49ce8dcc54c5a485241533b49f6e8",
+  "selected": "tracks",
+  "candidates": [
+    {
+      "avoid_from": [],
+      "angle": "tracks",
+      "evidence": [],
+      "question": "What trace of an action remains visible after the actor has gone?",
+      "score": 0
+    },
+    {
+      "avoid_from": [],
+      "angle": "sound",
+      "evidence": [],
+      "question": "What does the character hear before the source of the sound is seen?",
+      "score": -1
+    },
+    {
+      "avoid_from": [],
+      "angle": "threshold",
+      "evidence": [],
+      "question": "What changes when the character crosses the boundary of the space?",
+      "score": -1
+    },
+    {
+      "avoid_from": [],
+      "angle": "witness",
+      "evidence": [],
+      "question": "Who sees something that another character misses?",
+      "score": -1
+    }
+  ],
+  "history": [
+    {
+      "episode": "pohon_randu",
+      "synopsis": "Di depan rumah Pak Darmo ada tunggul pohon randu, setinggi pinggang. Dari sisi mana pun orang lewat... yang kelihatan selalu punggungnya. Dulu randu itu setinggi langit, dan ia duduk di bawahnya. Pohonnya roboh pelan, lalu cepat, tanpa angin. Kata orang, penunggunya tidak ikut pergi bersama pohonnya.",
+      "intent": "30 s test mirroring the reference clip - curtain title, dusk village with porch lamp, veiled figure and walker, bicycle, hard cut to close-up, flat pan to a tall tree, ease-in tree fall, morning log pull, curtain close.",
+      "angle": "threshold",
+      "opening": "establishing",
+      "sequence": [
+        "title",
+        "routine",
+        "encounter",
+        "reaction",
+        "empty",
+        "empty",
+        "aftermath",
+        "end"
+      ],
+      "last_line": "Kata orang, penunggunya tidak ikut pergi bersama pohonnya.",
+      "lessons": []
+    },
+    {
+      "episode": "kampung_senja",
+      "synopsis": "Di depan rumah Pak Darmo ada tunggul pohon, setinggi lutut. Tiap senja ada yang duduk di situ, bersarung sampai kepala. Dari sisi mana pun orang lewat, yang kelihatan selalu punggungnya. Kata orang, penunggunya tidak ikut pergi bersama pohonnya.",
+      "intent": "Demo of the kelir_malam style - curtain title, foggy village at dusk with a porch lamp, a walking villager, a bicycle rider, a hard cut to a close-up on a new subtitle line, a flat eased pan, and a curtain close.",
+      "angle": "witness",
+      "opening": "establishing",
+      "sequence": [
+        "title",
+        "routine",
+        "encounter",
+        "reaction",
+        "aftermath",
+        "end"
+      ],
+      "last_line": "Kata orang, penunggunya tidak ikut pergi bersama pohonnya.",
+      "lessons": []
+    },
+    {
+      "episode": "the_fourth_knock",
+      "synopsis": "Mara carries a lantern to the watchpost, as she does every dusk. By the right post, someone is waiting. The wooden watch drum strikes three times. Both of the figure's hands are folded. Mara lifts her lamp. The folded cloth is empty. From inside the lantern comes a fourth knock.",
+      "intent": "Preserve the timing and beat order of the demo edition.",
+      "angle": "sound",
+      "opening": "extreme_close",
+      "sequence": [
+        "omen",
+        "title",
+        "routine",
+        "encounter",
+        "encounter",
+        "reaction",
+        "reaction",
+        "empty",
+        "lantern",
+        "end"
+      ],
+      "last_line": "From inside the lantern comes a fourth knock.",
+      "lessons": []
+    }
+  ]
+}

@@ -12,3 +12,5 @@ cache/*
 logs/*.log
 .active.json
 
+episodes/*/audio/*.wav
+episodes/*/final/*.mp4

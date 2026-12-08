@@ -1,0 +1,32 @@
+source_hash: ee143f519040e47f5dcc03d9f84f9d20336fd19cf5f520a57fd169f5f25ca790
+intent: 9:16 maghrib micro-story in the @kelirmalam narration style - five short deadpan lines, each its own literal held shot (rice-field pematang, a figure with its back to the mosque during the azan,
+  children hurrying home, kites in the old days, empty pematang). No curtains, no music; insects and a faint distant azan only.
+beats:
+- act: 1
+  layout: title
+  line: ''
+  weight: 2.0
+- act: 2
+  layout: routine
+  line: Di ujung sawah Pak Rasimin, ada pematang yang lebarnya cuma sejengkal.
+  weight: 6.095
+- act: 3
+  layout: encounter
+  line: Setiap azan magrib, ada yang berdiri di situ, membelakangi masjid.
+  weight: 5.845
+- act: 4
+  layout: encounter
+  line: Anak-anak yang belum pulang... dia hitung satu per satu.
+  weight: 5.822
+- act: 6
+  layout: aftermath
+  line: Dulu, pematang itu tempat anak-anak main layangan sampai lewat magrib.
+  weight: 6.244
+- act: 7
+  layout: aftermath
+  line: Kata orang kampung, hitungannya belum pernah genap.
+  weight: 4.871
+- act: 7
+  layout: end
+  line: ''
+  weight: 2.4

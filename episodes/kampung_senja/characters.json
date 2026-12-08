@@ -1,0 +1,74 @@
+[
+  {
+    "id": "DARMO",
+    "name": "Pak Darmo",
+    "kind": "human",
+    "height": 1.0,
+    "appearance": "adult build, skullcap, wrap_shirt, none prop",
+    "build": "adult",
+    "headgear": "skullcap",
+    "outfit": "wrap_shirt",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "PENUNGGU",
+    "name": "Yang Duduk",
+    "kind": "plaid_shroud",
+    "height": 1.0,
+    "appearance": "plaid_shroud entity, plaid pattern",
+    "build": "adult",
+    "headgear": "knotted_bun",
+    "outfit": "wrap_sash",
+    "prop": "none",
+    "pattern": "plaid"
+  },
+  {
+    "id": "PESEPEDA",
+    "name": "Pesepeda",
+    "kind": "human",
+    "height": 0.98,
+    "appearance": "slim build, skullcap, wrap_shirt, none prop",
+    "build": "slim",
+    "headgear": "skullcap",
+    "outfit": "wrap_shirt",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "WARGA_A",
+    "name": "Warga A",
+    "kind": "human",
+    "height": 0.98,
+    "appearance": "slim build, skullcap, trousers_jacket, none prop",
+    "build": "slim",
+    "headgear": "skullcap",
+    "outfit": "trousers_jacket",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "WARGA_B",
+    "name": "Warga B",
+    "kind": "human",
+    "height": 1.0,
+    "appearance": "adult build, short_hair, wrap_sash, none prop",
+    "build": "adult",
+    "headgear": "short_hair",
+    "outfit": "wrap_sash",
+    "prop": "none",
+    "pattern": "stitches"
+  },
+  {
+    "id": "WARGA_C",
+    "name": "Warga C",
+    "kind": "human",
+    "height": 1.12,
+    "appearance": "tall build, skullcap, trousers_jacket, none prop",
+    "build": "tall",
+    "headgear": "skullcap",
+    "outfit": "trousers_jacket",
+    "prop": "none",
+    "pattern": "stitches"
+  }
+]

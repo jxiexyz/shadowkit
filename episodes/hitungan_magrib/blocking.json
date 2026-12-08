@@ -1,0 +1,102 @@
+{
+  "SH001": [],
+  "SH002": [
+    {
+      "start": 0.1499999999999999,
+      "end": 2.37501893939394,
+      "text": "Di ujung sawah Pak Rasimin",
+      "actor": "RASIMIN",
+      "action": "walk",
+      "accent": "push"
+    },
+    {
+      "start": 2.37501893939394,
+      "end": 5.045041666666668,
+      "text": "ada pematang yang lebarnya cuma sejengkal",
+      "actor": "RASIMIN",
+      "action": "walk",
+      "accent": "push"
+    }
+  ],
+  "SH003": [
+    {
+      "start": 0.15000000000000036,
+      "end": 1.5438500000000002,
+      "text": "Setiap azan magrib",
+      "actor": "SOSOK",
+      "action": "sit",
+      "accent": "push"
+    },
+    {
+      "start": 1.5438500000000002,
+      "end": 3.866933333333333,
+      "text": "ada yang berdiri di situ",
+      "actor": "SOSOK",
+      "action": "sit",
+      "accent": "push"
+    },
+    {
+      "start": 3.866933333333333,
+      "end": 4.796166666666666,
+      "text": "membelakangi masjid",
+      "actor": "SOSOK",
+      "action": "sit",
+      "accent": "push"
+    }
+  ],
+  "SH004": [
+    {
+      "start": 0.15000000000000036,
+      "end": 2.2044629629629626,
+      "text": "Anak-anak yang belum pulang",
+      "actor": "ANAK_A",
+      "action": "sit",
+      "accent": "push"
+    },
+    {
+      "start": 2.2044629629629626,
+      "end": 4.772541666666665,
+      "text": "dia hitung satu per satu",
+      "actor": "ANAK_A",
+      "action": "sit",
+      "accent": "push"
+    }
+  ],
+  "SH005": [
+    {
+      "start": 0.15000000000000213,
+      "end": 0.6543541666666688,
+      "text": "Dulu",
+      "actor": "ANAK_A",
+      "action": "fear",
+      "accent": "push"
+    },
+    {
+      "start": 0.6543541666666688,
+      "end": 5.193541666666668,
+      "text": "pematang itu tempat anak-anak main layangan sampai lewat magrib",
+      "actor": "ANAK_A",
+      "action": "fear",
+      "accent": "push"
+    }
+  ],
+  "SH006": [
+    {
+      "start": 0.15000000000000213,
+      "end": 1.7234285714285735,
+      "text": "Kata orang kampung",
+      "actor": "SOSOK",
+      "action": "run",
+      "accent": "push"
+    },
+    {
+      "start": 1.7234285714285735,
+      "end": 3.8213333333333352,
+      "text": "hitungannya belum pernah genap",
+      "actor": "SOSOK",
+      "action": "run",
+      "accent": "push"
+    }
+  ],
+  "SH007": []
+}

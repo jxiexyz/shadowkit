@@ -1,0 +1,99 @@
+# Render style presets. `style_preset` in project.yaml picks one.
+# classic      -> the original paper-cut portrait renderer (core/render_engine.Stage)
+# kelir_malam  -> flat silhouette shadow-theatre look (core/kelir_stage.KelirStage):
+#                 letterboxed 16:9, warm monochrome sepia, hazy distant layers,
+#                 scrolling ground fog, true #170F0A silhouettes, eased 2D pivot rigs,
+#                 glow only on practical lamps, heavy vignette, film grain.
+classic:
+  renderer: classic
+  aspects: ["9:16"]
+
+kelir_malam:
+  renderer: kelir
+  aspects: ["16:9", "9:16"]
+  default_aspect: "16:9"
+  # Working resolution (longest side) before the final bicubic upscale.
+  work_size: {low: 960, standard: 1280, high: 1920}
+  # Picture area inside the frame. 2.35 gives the black top/bottom bars of the reference.
+  letterbox_ratio: 2.35
+  portrait_content_ratio: 0.8
+  silhouette: "#170F0A"
+  ground: "#1E130B"
+  # Sky: radial gradient, bright lower-centre to dark edges. One entry per lighting key.
+  sky:
+    # dusk/night match the lamp-lit village frames, reveal/dawn the bright morning frames
+    dusk:   {center: "#B9763A", edge: "#4A2A14", center_y: 0.5, gain: 1.0}
+    maghrib: {center: "#D0602C", edge: "#3E1C16", center_y: 0.58, gain: 1.0}   # red-orange afterglow at the call to prayer
+    night:  {center: "#8E552A", edge: "#2A170B", center_y: 0.5, gain: 1.0}
+    interior: {center: "#A9692F", edge: "#3A2111", center_y: 0.5, gain: 1.0}
+    reveal: {center: "#F9BE6C", edge: "#8A4F20", center_y: 0.45, gain: 1.0}
+    dawn:   {center: "#E6B472", edge: "#6A4325", center_y: 0.45, gain: 1.0}
+  # Atmospheric haze: each distant plane is a flat colour = sky-centre colour x this
+  # brightness (0 = black silhouette, 1 = same as the sky), with a saturation boost so
+  # hazy shapes stay warm instead of turning grey.
+  haze:
+    far: 0.66
+    mid: 0.46
+    saturation: 1.35
+  fog:
+    color: auto         # auto = sky centre colour, slightly lifted; or a hex colour
+    speed: 0.035        # picture-widths per second, right -> left
+    band_center: 0.80   # in picture height (0 top, 1 bottom)
+    band_width: 0.16
+    back_opacity: 0.55
+    front_opacity: 0.22
+  glow:
+    color: "#FFEBAA"
+    core: "#FFEBAA"
+    radius: 0.2         # bloom radius in picture heights
+    flicker_min: 0.7
+    flicker_max: 1.0
+    flicker_hz: 7.0
+    radius_wobble: 0.05
+  vignette: 0.82        # 0 = none, 1 = edges fully black
+  grain: 0.012         # grain amplitude (0..1 of full scale)
+  hard_cuts: true       # dissolves/wipes become theatrical hard cuts
+  continuous_motion: true  # rigs are evaluated every frame (no pose_fps stepping)
+  camera:
+    zoom:
+      extreme_wide: 0.92
+      establishing: 1.0
+      wide: 1.0
+      full_body: 1.15
+      negative_space: 1.0
+      reveal: 1.05
+      medium_wide: 1.3
+      two_shot: 1.3
+      doorway_frame: 1.3
+      point_of_view: 1.2
+      medium: 1.55
+      over_shoulder: 1.55
+      profile: 1.7
+      medium_close: 1.85
+      close_up: 2.1
+      insert: 2.2
+      low_insert: 2.2
+      extreme_close: 2.6
+    pan_moves: [pan, track, parallax, foreground_reveal, doorway_reveal, drift]
+    push_moves: [slow_push, dolly_in, zoom, reverse_focus]
+    pan_distance: 0.22   # picture widths for a default pan
+    push_amount: 0.06
+  subtitle:
+    font: assets/fonts/AlegreyaSans-Medium.ttf
+    color: "#F4EEE4"
+    size: 0.03           # of frame height
+    y: 0.94              # centre of the bottom bar (fraction of frame height)
+  title:
+    font: assets/fonts/Creepster-Regular.ttf          # horror display face (per-episode override: title_font)
+    subtitle_font: assets/fonts/IMFellEnglishSC-Regular.ttf   # small-caps second line (override: subtitle_line_font)
+    color: "#B3121B"                                  # blood red (override: title_color)
+    glow: "#3A0306"                                   # soft dark-red halo/shadow so red text stays readable on black
+    glow_radius: 0.018                                # fraction of picture height
+    size: 0.20                                        # title text height (fraction of picture height)
+    subtitle_color: "#E3C9A0"                         # muted beige (override: subtitle_line_color)
+    line_color: "#7A0C12"
+
+  watermark:
+    text: ""             # e.g. "@yourhandle"; empty disables it
+    opacity: 0.6
+    size: 0.03

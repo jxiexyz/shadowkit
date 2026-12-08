@@ -11,7 +11,7 @@ from providers.video.command import clip
 from providers.audio.command import stem
 
 p = argparse.ArgumentParser()
-p.add_argument("kind", choices=["image", "video", "audio", "tts", "screenplay"])
+p.add_argument("kind", choices=["image", "video", "audio", "screenplay"])
 p.add_argument("config", type=Path)
 p.add_argument("request", type=Path)
 p.add_argument("output", type=Path)

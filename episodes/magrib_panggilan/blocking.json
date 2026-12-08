@@ -1,0 +1,198 @@
+{
+  "SH001": [],
+  "SH002": [
+    {
+      "start": 0.1499999999999999,
+      "end": 1.0902142857142856,
+      "text": "Di kampung kami",
+      "actor": "ANAK_A",
+      "action": "walk",
+      "accent": "push"
+    },
+    {
+      "start": 1.0902142857142856,
+      "end": 2.343833333333333,
+      "text": "setiap azan magrib berkumandang",
+      "actor": "ANAK_A",
+      "action": "walk",
+      "accent": "push"
+    },
+    {
+      "start": 2.343833333333333,
+      "end": 4.5376666666666665,
+      "text": "semua anak harus sudah berada di rumah",
+      "actor": "ANAK_A",
+      "action": "walk",
+      "accent": "push"
+    }
+  ],
+  "SH003": [
+    {
+      "start": 0.15000000000000036,
+      "end": 1.1301416666666668,
+      "text": "Kata para tetua",
+      "actor": "JAMAAH_B",
+      "action": "walk",
+      "accent": "push"
+    },
+    {
+      "start": 1.1301416666666668,
+      "end": 1.7835694444444445,
+      "text": "saat magrib",
+      "actor": "JAMAAH_B",
+      "action": "walk",
+      "accent": "push"
+    },
+    {
+      "start": 1.7835694444444445,
+      "end": 5.050708333333333,
+      "text": "batas antara dunia kita dan dunia mereka menjadi sangat tipis",
+      "actor": "JAMAAH_B",
+      "action": "walk",
+      "accent": "push"
+    }
+  ],
+  "SH004": [
+    {
+      "start": 0.15000000000000036,
+      "end": 0.8032986111111112,
+      "text": "Sore itu",
+      "actor": "DIMAS",
+      "action": "walk",
+      "accent": "push"
+    },
+    {
+      "start": 0.8032986111111112,
+      "end": 2.763194444444444,
+      "text": "Dimas masih berada di pematang sawah",
+      "actor": "DIMAS",
+      "action": "walk",
+      "accent": "push"
+    },
+    {
+      "start": 2.763194444444444,
+      "end": 4.069791666666665,
+      "text": "mencari layangannya yang putus",
+      "actor": "DIMAS",
+      "action": "walk",
+      "accent": "push"
+    }
+  ],
+  "SH005": [
+    {
+      "start": 0.14999999999999858,
+      "end": 1.6672638888888887,
+      "text": "Azan sudah lama selesai",
+      "actor": "DIMAS",
+      "action": "freeze",
+      "accent": "push"
+    },
+    {
+      "start": 1.6672638888888887,
+      "end": 4.701791666666669,
+      "text": "ketika dari tengah sawah terdengar suara ibunya memanggil",
+      "actor": "DIMAS",
+      "action": "freeze",
+      "accent": "push"
+    }
+  ],
+  "SH006": [
+    {
+      "start": 0.14999999999999858,
+      "end": 0.7294791666666658,
+      "text": "\"Dimas",
+      "actor": "DIMAS",
+      "action": "freeze",
+      "accent": "push"
+    },
+    {
+      "start": 0.7294791666666658,
+      "end": 1.308958333333333,
+      "text": "pulang",
+      "actor": "DIMAS",
+      "action": "freeze",
+      "accent": "push"
+    },
+    {
+      "start": 1.308958333333333,
+      "end": 1.8884375000000002,
+      "text": "Nak",
+      "actor": "DIMAS",
+      "action": "freeze",
+      "accent": "push"
+    },
+    {
+      "start": 1.8884375000000002,
+      "end": 2.4679166666666674,
+      "text": "\"",
+      "actor": "DIMAS",
+      "action": "freeze",
+      "accent": "push"
+    }
+  ],
+  "SH007": [
+    {
+      "start": 0.15000000000000213,
+      "end": 2.0907083333333354,
+      "text": "Dimas pun melangkah ke arah suara itu",
+      "actor": "DIMAS",
+      "action": "look_back",
+      "accent": "push"
+    }
+  ],
+  "SH008": [
+    {
+      "start": 0.15000000000000213,
+      "end": 1.1533194444444466,
+      "text": "Padahal saat itu",
+      "actor": "IBU",
+      "action": "fear",
+      "accent": "push"
+    },
+    {
+      "start": 1.1533194444444466,
+      "end": 3.1599583333333356,
+      "text": "ibunya sedang salat berjamaah di masjid",
+      "actor": "IBU",
+      "action": "fear",
+      "accent": "push"
+    }
+  ],
+  "SH009": [
+    {
+      "start": 0.14999999999999858,
+      "end": 1.0466166666666652,
+      "text": "Keesokan paginya",
+      "actor": "IBU",
+      "action": "run",
+      "accent": "push"
+    },
+    {
+      "start": 1.0466166666666652,
+      "end": 2.8398499999999984,
+      "text": "warga hanya menemukan layangannya",
+      "actor": "IBU",
+      "action": "run",
+      "accent": "push"
+    },
+    {
+      "start": 2.8398499999999984,
+      "end": 4.633083333333332,
+      "text": "tersangkut di pohon randu",
+      "actor": "IBU",
+      "action": "run",
+      "accent": "push"
+    }
+  ],
+  "SH010": [
+    {
+      "start": 0.14999999999999858,
+      "end": 1.735708333333335,
+      "text": "Dimas tidak pernah pulang",
+      "actor": null,
+      "action": "fear",
+      "accent": "push"
+    }
+  ],
+  "SH011": []
+}

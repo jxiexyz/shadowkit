@@ -1,0 +1,42 @@
+title: Randu di Ujung Kampung
+genre: Kelir malam silhouette folk horror
+duration: 30
+fps: 30
+aspect: '16:9'
+style_preset: kelir_malam
+quality: standard
+seed: 73
+language: id
+provider: local
+budget_limit: 0
+approval_mode: autonomous
+concurrency: 1
+camera_intensity: 1
+animation_intensity: 1
+horror_intensity: 0.8
+fog_density: 0.6
+film_grain: 0.7
+music_intensity: 0.45
+subtitles: true
+subtitle_color: '#f8e4bd'
+subtitle_size: 0.046
+subtitle_translation: {}
+pose_fps: 10
+actor_name: Mara
+actor_id: MARA
+entity_id: FOLDED
+external_command: []
+allow_external: false
+style: flat 2D silhouette shadow theatre, warm monochrome sepia, letterboxed, hazy
+  village, ground fog, porch lamp glow
+resolution:
+- 1280
+- 720
+media_providers: []
+allowed_silence: 4
+infer_actor_name: true
+max_cost_per_call: 0
+currency: USD
+template: kelir_malam
+subtitle_wrap: 72
+watermark: '@shadowkit'

@@ -1,0 +1,401 @@
+[
+  {
+    "id": "SH001",
+    "scene_id": "SC02_village_road",
+    "frames": 75,
+    "start": 0.0,
+    "duration": 2.5,
+    "location": "dusk_village",
+    "shot_type": "wide",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "stand",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Title",
+    "suspense": 1,
+    "sound": "cloth",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "",
+    "dialogue": "",
+    "characters": [],
+    "focus_x": 0.5,
+    "layout": "title"
+  },
+  {
+    "id": "SH002",
+    "scene_id": "SC03_village_road",
+    "frames": 120,
+    "start": 2.5,
+    "duration": 4.0,
+    "location": "dusk_village",
+    "shot_type": "establishing",
+    "movement": "track",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "walk",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Routine",
+    "suspense": 2,
+    "sound": "footsteps",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Di depan rumah Pak Darmo ada tunggul pohon, setinggi lutut.",
+    "dialogue": "",
+    "characters": [
+      "PENUNGGU",
+      "DARMO"
+    ],
+    "focus_x": 0.49,
+    "layout": "routine",
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": {
+        "x": 0.72,
+        "lamp": true
+      },
+      "stump": null,
+      "actors": [
+        {
+          "id": "PENUNGGU",
+          "action": "motionless",
+          "x": 0.3,
+          "height": 0.4,
+          "facing": -1
+        },
+        {
+          "id": "DARMO",
+          "action": "walk",
+          "x": [
+            [
+              0,
+              0.4
+            ],
+            [
+              4.0,
+              0.66
+            ]
+          ],
+          "height": 0.33
+        }
+      ],
+      "camera": {
+        "x": 0.5,
+        "zoom": [
+          [
+            0,
+            1.0
+          ],
+          [
+            4.0,
+            1.05
+          ]
+        ],
+        "ease": "sine"
+      }
+    }
+  },
+  {
+    "id": "SH003",
+    "scene_id": "SC04_village_road",
+    "frames": 105,
+    "start": 6.5,
+    "duration": 3.5,
+    "location": "dusk_village",
+    "shot_type": "negative_space",
+    "movement": "parallax",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "run",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Disturbance",
+    "suspense": 4,
+    "sound": "wind",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Dari sisi mana pun orang lewat, yang kelihatan selalu punggungnya.",
+    "dialogue": "",
+    "characters": [
+      "PENUNGGU",
+      "PESEPEDA"
+    ],
+    "focus_x": 0.55,
+    "layout": "encounter",
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": {
+        "x": 0.72,
+        "lamp": true
+      },
+      "stump": null,
+      "actors": [
+        {
+          "id": "PENUNGGU",
+          "action": "motionless",
+          "x": 0.3,
+          "height": 0.4,
+          "facing": -1
+        },
+        {
+          "id": "PESEPEDA",
+          "action": "bike",
+          "x": [
+            [
+              0,
+              0.98
+            ],
+            [
+              3.5,
+              0.02
+            ]
+          ],
+          "ease": "linear",
+          "height": 0.33
+        }
+      ],
+      "camera": {
+        "x": 0.5,
+        "zoom": 0.94
+      }
+    }
+  },
+  {
+    "id": "SH004",
+    "scene_id": "SC05_village_road",
+    "frames": 75,
+    "start": 10.0,
+    "duration": 2.5,
+    "location": "dusk_village",
+    "shot_type": "close_up",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1.12,
+    "action": "run",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Approaching",
+    "suspense": 7,
+    "sound": "breath",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Tiap senja ada yang duduk di situ, bersarung sampai kepala.",
+    "dialogue": "",
+    "characters": [
+      "PENUNGGU"
+    ],
+    "focus_x": 0.39,
+    "layout": "reaction",
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": {
+        "x": 0.72,
+        "lamp": true
+      },
+      "stump": null,
+      "actors": [
+        {
+          "id": "PENUNGGU",
+          "action": "motionless",
+          "x": 0.3,
+          "height": 0.4,
+          "facing": -1
+        }
+      ],
+      "camera": {
+        "x": 0.33,
+        "zoom": 2.05,
+        "anchor_y": 0.8
+      }
+    }
+  },
+  {
+    "id": "SH005",
+    "scene_id": "SC07_village_road",
+    "frames": 120,
+    "start": 12.5,
+    "duration": 4.0,
+    "location": "dusk_village",
+    "shot_type": "medium_wide",
+    "movement": "pan",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "run",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "reveal",
+    "emotion": "Aftermath",
+    "suspense": 6,
+    "sound": "wood",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Kata orang, penunggunya tidak ikut pergi bersama pohonnya.",
+    "dialogue": "",
+    "characters": [
+      "WARGA_A",
+      "WARGA_B",
+      "WARGA_C"
+    ],
+    "focus_x": 0.46,
+    "layout": "aftermath",
+    "kelir": {
+      "set": "village",
+      "time": "reveal",
+      "porch": {
+        "x": 0.95,
+        "lamp": false
+      },
+      "stump": null,
+      "actors": [
+        {
+          "id": "WARGA_A",
+          "action": "pull",
+          "x": [
+            [
+              0,
+              0.62
+            ],
+            [
+              4.0,
+              0.36
+            ]
+          ],
+          "height": 0.3,
+          "ease": "sine"
+        },
+        {
+          "id": "WARGA_B",
+          "action": "pull",
+          "x": [
+            [
+              0,
+              0.68
+            ],
+            [
+              4.0,
+              0.42
+            ]
+          ],
+          "height": 0.3,
+          "ease": "sine",
+          "phase": 2.1
+        },
+        {
+          "id": "WARGA_C",
+          "action": "pull",
+          "x": [
+            [
+              0,
+              0.74
+            ],
+            [
+              4.0,
+              0.48
+            ]
+          ],
+          "height": 0.3,
+          "ease": "sine",
+          "phase": 4.0,
+          "rope_to": [
+            0.09,
+            0.885
+          ]
+        }
+      ],
+      "props": [
+        {
+          "kind": "log",
+          "x": [
+            [
+              0,
+              0.83
+            ],
+            [
+              4.0,
+              0.57
+            ]
+          ],
+          "w": 0.26,
+          "h": 0.035,
+          "ease": "sine"
+        }
+      ],
+      "camera": {
+        "x": [
+          [
+            0,
+            0.66
+          ],
+          [
+            4.0,
+            0.42
+          ]
+        ],
+        "zoom": 1.0,
+        "ease": "ease_in_out"
+      },
+      "fog": 0.35,
+      "house_scale": 0.72,
+      "palms": false
+    }
+  },
+  {
+    "id": "SH006",
+    "scene_id": "SC08_village_road",
+    "frames": 45,
+    "start": 16.5,
+    "duration": 1.5,
+    "location": "dusk_village",
+    "shot_type": "wide",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "stand",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Closing",
+    "suspense": 4,
+    "sound": "decay",
+    "transition": "fade_black",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "",
+    "dialogue": "",
+    "characters": [],
+    "focus_x": 0.5,
+    "layout": "end",
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": {
+        "x": 0.72,
+        "lamp": true
+      },
+      "stump": {
+        "x": 0.3,
+        "scale": 0.9
+      },
+      "actors": [],
+      "camera": {
+        "x": 0.5,
+        "zoom": 1.0
+      }
+    }
+  }
+]

@@ -5,7 +5,6 @@ fps: 30
 aspect: '9:16'
 quality: standard
 seed: 73
-voice: en
 language: en
 provider: local
 budget_limit: 0

@@ -1,0 +1,47 @@
+{
+ "bed": [
+  {
+   "file": "sfx/maghrib_field_bed.wav",
+   "gain": 0.2,
+   "loop": true,
+   "start": 0,
+   "fade_in": 1.2,
+   "end": 30.711,
+   "fade_out": 0.8
+  }
+ ],
+ "cues": [
+  {
+   "file": "sfx/azan_distant.wav",
+   "shot": "SH003",
+   "at": 0.44,
+   "gain": 0.1,
+   "fade_in": 0.6,
+   "fade_out": 3.5
+  },
+  {
+   "file": "sfx/steps_rasimin.wav",
+   "shot": "SH002",
+   "at": 0,
+   "gain": 0.35,
+   "fade_in": 0.0,
+   "fade_out": 0.3
+  },
+  {
+   "file": "sfx/steps_children.wav",
+   "shot": "SH004",
+   "at": 0,
+   "gain": 0.2,
+   "fade_in": 0.0,
+   "fade_out": 0.4
+  },
+  {
+   "file": "sfx/kite_gust.wav",
+   "shot": "SH005",
+   "at": 3.06,
+   "gain": 0.16,
+   "fade_in": 0.3,
+   "fade_out": 0.6
+  }
+ ]
+}

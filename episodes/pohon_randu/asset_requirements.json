@@ -1,0 +1,22 @@
+{
+  "cast": [
+    "DARMO",
+    "PENUNGGU",
+    "PESEPEDA",
+    "WARGA_A",
+    "WARGA_B",
+    "WARGA_C"
+  ],
+  "sets": [
+    "dusk_village"
+  ],
+  "foley": [
+    "breath",
+    "cloth",
+    "decay",
+    "footsteps",
+    "knock",
+    "wind",
+    "wood"
+  ]
+}

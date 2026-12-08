@@ -1,0 +1,20 @@
+{
+  "cast": [
+    "ANAK_A",
+    "ANAK_B",
+    "ANAK_C",
+    "RASIMIN",
+    "SOSOK"
+  ],
+  "sets": [
+    "footpath",
+    "village_road"
+  ],
+  "foley": [
+    "cloth",
+    "decay",
+    "footsteps",
+    "wind",
+    "wood"
+  ]
+}

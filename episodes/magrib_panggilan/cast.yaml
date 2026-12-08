@@ -1,0 +1,8 @@
+characters:
+  - {id: DIMAS, name: Dimas, kind: human, build: kid, headgear: short_hair, outfit: wrap_shirt, prop: none}
+  - {id: ANAK_A, name: Anak A, kind: human, build: kid, headgear: skullcap, outfit: wrap_shirt, prop: none}
+  - {id: ANAK_B, name: Anak B, kind: human, build: kid, headgear: ponytail, outfit: long_robe, prop: none}
+  - {id: JAMAAH_A, name: Jamaah A, kind: human, build: adult, headgear: skullcap, outfit: wrap_sash, prop: none}
+  - {id: JAMAAH_B, name: Jamaah B, kind: human, build: elder, headgear: skullcap, outfit: wrap_sash, prop: cane}
+  - {id: IBU, name: Ibu, kind: human, build: slim, headgear: headscarf, outfit: long_robe, prop: none}
+  - {id: SOSOK, name: Sosok, kind: human, build: tall, headgear: long_hair, outfit: long_robe, prop: none}

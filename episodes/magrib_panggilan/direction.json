@@ -1,0 +1,548 @@
+{
+ "SH001": {
+  "location": "village_road",
+  "lighting": "dusk",
+  "characters": []
+ },
+ "SH002": {
+  "location": "village_road",
+  "lighting": "dusk",
+  "movement": "static",
+  "characters": [
+   "ANAK_A",
+   "ANAK_B",
+   "JAMAAH_A"
+  ],
+  "kelir": {
+   "set": "village",
+   "time": "maghrib",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.5,
+   "fog": 0.8,
+   "mosques": [
+    {
+     "x": 0.55,
+     "plane": "mid",
+     "scale": 0.42
+    }
+   ],
+   "actors": [
+    {
+     "id": "JAMAAH_A",
+     "action": "walk",
+     "x": [
+      [
+       0,
+       0.4
+      ],
+      [
+       5.0,
+       0.5
+      ]
+     ],
+     "height": 0.33,
+     "ease": "linear"
+    },
+    {
+     "id": "ANAK_A",
+     "action": "run",
+     "x": [
+      [
+       0,
+       0.72
+      ],
+      [
+       3.4,
+       0.28
+      ]
+     ],
+     "height": 0.42,
+     "ease": "linear"
+    },
+    {
+     "id": "ANAK_B",
+     "action": "run",
+     "x": [
+      [
+       0.5,
+       0.76
+      ],
+      [
+       4.3,
+       0.3
+      ]
+     ],
+     "height": 0.42,
+     "ease": "linear",
+     "phase": 1.7,
+     "enter": 0.5
+    }
+   ],
+   "camera": {
+    "x": 0.5,
+    "zoom": [
+     [
+      0,
+      0.86
+     ],
+     [
+      5.0,
+      0.9
+     ]
+    ],
+    "ease": "sine"
+   }
+  }
+ },
+ "SH003": {
+  "location": "village_road",
+  "lighting": "dusk",
+  "movement": "slow_push",
+  "characters": [
+   "JAMAAH_B"
+  ],
+  "kelir": {
+   "set": "village",
+   "time": "maghrib",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.42,
+   "fog": 1.1,
+   "mosques": [
+    {
+     "x": 0.5,
+     "plane": "fg",
+     "scale": 0.34
+    }
+   ],
+   "actors": [
+    {
+     "id": "JAMAAH_B",
+     "action": "walk",
+     "x": [
+      [
+       0,
+       0.32
+      ],
+      [
+       5.533333333333333,
+       0.385
+      ]
+     ],
+     "height": 0.34,
+     "ease": "linear"
+    }
+   ],
+   "camera": {
+    "x": 0.5,
+    "zoom": [
+     [
+      0,
+      0.86
+     ],
+     [
+      5.533333333333333,
+      0.95
+     ]
+    ],
+    "ease": "sine"
+   }
+  }
+ },
+ "SH004": {
+  "location": "footpath",
+  "lighting": "dusk",
+  "movement": "pan",
+  "characters": [
+   "DIMAS"
+  ],
+  "kelir": {
+   "set": "village",
+   "time": "maghrib",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.2,
+   "paddy": true,
+   "fog": 0.9,
+   "mosques": [
+    {
+     "x": 0.42,
+     "plane": "far",
+     "scale": 0.3
+    }
+   ],
+   "props": [
+    {
+     "kind": "tree",
+     "x": 0.6,
+     "height": 0.78,
+     "angle": 0
+    }
+   ],
+   "actors": [
+    {
+     "id": "DIMAS",
+     "action": "walk",
+     "x": [
+      [
+       0,
+       0.36
+      ],
+      [
+       4.533333333333333,
+       0.5
+      ]
+     ],
+     "height": 0.42,
+     "ease": "linear"
+    }
+   ],
+   "camera": {
+    "x": [
+     [
+      0,
+      0.42
+     ],
+     [
+      4.533333333333333,
+      0.5
+     ]
+    ],
+    "zoom": 0.92,
+    "ease": "sine"
+   }
+  }
+ },
+ "SH005": {
+  "location": "footpath",
+  "lighting": "night",
+  "movement": "slow_push",
+  "characters": [
+   "DIMAS"
+  ],
+  "kelir": {
+   "set": "village",
+   "time": "dusk",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.2,
+   "paddy": true,
+   "fog": 1.3,
+   "mosques": [
+    {
+     "x": 0.42,
+     "plane": "far",
+     "scale": 0.3
+    }
+   ],
+   "actors": [
+    {
+     "id": "DIMAS",
+     "action": "stand",
+     "x": 0.47,
+     "height": 0.45,
+     "facing": 1
+    }
+   ],
+   "camera": {
+    "x": 0.5,
+    "zoom": [
+     [
+      0,
+      0.95
+     ],
+     [
+      5.166666666666667,
+      1.15
+     ]
+    ],
+    "ease": "sine"
+   }
+  }
+ },
+ "SH006": {
+  "location": "footpath",
+  "lighting": "night",
+  "movement": "static",
+  "characters": [
+   "DIMAS",
+   "SOSOK"
+  ],
+  "kelir": {
+   "set": "village",
+   "time": "dusk",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.2,
+   "paddy": true,
+   "fog": 1.6,
+   "mosques": [],
+   "actors": [
+    {
+     "id": "DIMAS",
+     "action": "stand",
+     "x": 0.4,
+     "height": 0.45,
+     "facing": 1
+    },
+    {
+     "id": "SOSOK",
+     "action": "apparition",
+     "x": 0.6,
+     "height": 0.24,
+     "ground": 0.87,
+     "facing": -1
+    }
+   ],
+   "camera": {
+    "x": 0.5,
+    "zoom": 0.95
+   }
+  }
+ },
+ "SH007": {
+  "location": "footpath",
+  "lighting": "night",
+  "movement": "static",
+  "characters": [
+   "DIMAS",
+   "SOSOK"
+  ],
+  "kelir": {
+   "set": "village",
+   "time": "dusk",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.2,
+   "paddy": true,
+   "fog": 1.8,
+   "mosques": [],
+   "actors": [
+    {
+     "id": "DIMAS",
+     "action": "walk",
+     "x": [
+      [
+       0,
+       0.42
+      ],
+      [
+       2.566666666666667,
+       0.53
+      ]
+     ],
+     "height": 0.45,
+     "ease": "linear"
+    },
+    {
+     "id": "SOSOK",
+     "action": "motionless",
+     "x": 0.6,
+     "height": 0.24,
+     "ground": 0.87,
+     "facing": -1
+    }
+   ],
+   "camera": {
+    "x": 0.52,
+    "zoom": 0.95
+   }
+  }
+ },
+ "SH008": {
+  "location": "bedroom",
+  "lighting": "night",
+  "movement": "static",
+  "characters": [
+   "IBU",
+   "JAMAAH_A",
+   "JAMAAH_B"
+  ],
+  "kelir": {
+   "set": "interior",
+   "time": "maghrib",
+   "window_x": 0.5,
+   "fog": 0.25,
+   "porch": null,
+   "lamps": [
+    {
+     "x": 0.5,
+     "y": 0.16
+    }
+   ],
+   "actors": [
+    {
+     "id": "IBU",
+     "action": "kneel",
+     "x": 0.45,
+     "height": 0.42,
+     "ground": 0.66,
+     "facing": 1
+    },
+    {
+     "id": "JAMAAH_A",
+     "action": "kneel",
+     "x": 0.53,
+     "height": 0.42,
+     "ground": 0.66,
+     "facing": 1
+    },
+    {
+     "id": "JAMAAH_B",
+     "action": "kneel",
+     "x": 0.61,
+     "height": 0.42,
+     "ground": 0.66,
+     "facing": 1
+    }
+   ],
+   "camera": {
+    "x": 0.53,
+    "zoom": [
+     [
+      0,
+      1.0
+     ],
+     [
+      3.6333333333333333,
+      1.05
+     ]
+    ],
+    "ease": "sine"
+   }
+  }
+ },
+ "SH009": {
+  "location": "great_tree",
+  "lighting": "reveal",
+  "movement": "static",
+  "characters": [
+   "IBU",
+   "JAMAAH_A"
+  ],
+  "kelir": {
+   "set": "village",
+   "time": "reveal",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.2,
+   "paddy": true,
+   "fog": 0.5,
+   "mosques": [
+    {
+     "x": 0.42,
+     "plane": "far",
+     "scale": 0.3
+    }
+   ],
+   "props": [
+    {
+     "kind": "tree",
+     "x": 0.6,
+     "height": 0.78,
+     "angle": 0
+    },
+    {
+     "kind": "kite",
+     "x": 0.585,
+     "y": 0.36,
+     "size": 0.045
+    }
+   ],
+   "actors": [
+    {
+     "id": "JAMAAH_A",
+     "action": "point",
+     "x": 0.45,
+     "height": 0.33,
+     "facing": 1
+    },
+    {
+     "id": "IBU",
+     "action": "stand",
+     "x": 0.4,
+     "height": 0.31,
+     "facing": 1
+    }
+   ],
+   "camera": {
+    "x": 0.52,
+    "zoom": [
+     [
+      0,
+      0.9
+     ],
+     [
+      5.1,
+      0.96
+     ]
+    ],
+    "ease": "sine"
+   }
+  }
+ },
+ "SH010": {
+  "location": "footpath",
+  "lighting": "dusk",
+  "movement": "static",
+  "characters": [],
+  "kelir": {
+   "set": "village",
+   "time": "maghrib",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.2,
+   "paddy": true,
+   "fog": 1.2,
+   "mosques": [
+    {
+     "x": 0.42,
+     "plane": "far",
+     "scale": 0.3
+    }
+   ],
+   "actors": [],
+   "camera": {
+    "x": 0.5,
+    "zoom": 0.92
+   }
+  }
+ },
+ "SH011": {
+  "location": "footpath",
+  "lighting": "dusk",
+  "transition": "curtain_close",
+  "characters": [],
+  "kelir": {
+   "set": "village",
+   "time": "maghrib",
+   "porch": null,
+   "stump": null,
+   "palms": true,
+   "house_scale": 0.2,
+   "paddy": true,
+   "fog": 1.2,
+   "mosques": [
+    {
+     "x": 0.42,
+     "plane": "far",
+     "scale": 0.3
+    }
+   ],
+   "actors": [],
+   "camera": {
+    "x": 0.5,
+    "zoom": 0.92
+   }
+  }
+ }
+}

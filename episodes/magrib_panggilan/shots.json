@@ -1,0 +1,780 @@
+[
+  {
+    "id": "SH001",
+    "scene_id": "SC02_village_road",
+    "frames": 90,
+    "start": 0.0,
+    "duration": 3.0,
+    "location": "village_road",
+    "shot_type": "wide",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "stand",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Title",
+    "suspense": 1,
+    "sound": "cloth",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "",
+    "dialogue": "",
+    "characters": [],
+    "focus_x": 0.5,
+    "layout": "title"
+  },
+  {
+    "id": "SH002",
+    "scene_id": "SC03_village_road",
+    "frames": 150,
+    "start": 3.0,
+    "duration": 5.0,
+    "location": "village_road",
+    "shot_type": "establishing",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "walk",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Routine",
+    "suspense": 2,
+    "sound": "footsteps",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Di kampung kami, setiap azan magrib berkumandang, semua anak harus sudah berada di rumah.",
+    "dialogue": "",
+    "characters": [
+      "ANAK_A",
+      "ANAK_B",
+      "JAMAAH_A"
+    ],
+    "focus_x": 0.49,
+    "layout": "routine",
+    "kelir": {
+      "set": "village",
+      "time": "maghrib",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.5,
+      "fog": 0.8,
+      "mosques": [
+        {
+          "x": 0.55,
+          "plane": "mid",
+          "scale": 0.42
+        }
+      ],
+      "actors": [
+        {
+          "id": "JAMAAH_A",
+          "action": "walk",
+          "x": [
+            [
+              0,
+              0.4
+            ],
+            [
+              5.0,
+              0.5
+            ]
+          ],
+          "height": 0.33,
+          "ease": "linear"
+        },
+        {
+          "id": "ANAK_A",
+          "action": "run",
+          "x": [
+            [
+              0,
+              0.72
+            ],
+            [
+              3.4,
+              0.28
+            ]
+          ],
+          "height": 0.42,
+          "ease": "linear"
+        },
+        {
+          "id": "ANAK_B",
+          "action": "run",
+          "x": [
+            [
+              0.5,
+              0.76
+            ],
+            [
+              4.3,
+              0.3
+            ]
+          ],
+          "height": 0.42,
+          "ease": "linear",
+          "phase": 1.7,
+          "enter": 0.5
+        }
+      ],
+      "camera": {
+        "x": 0.5,
+        "zoom": [
+          [
+            0,
+            0.86
+          ],
+          [
+            5.0,
+            0.9
+          ]
+        ],
+        "ease": "sine"
+      }
+    }
+  },
+  {
+    "id": "SH003",
+    "scene_id": "SC03_village_road",
+    "frames": 166,
+    "start": 8.0,
+    "duration": 5.533333333333333,
+    "location": "village_road",
+    "shot_type": "establishing",
+    "movement": "slow_push",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "walk",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Routine",
+    "suspense": 2,
+    "sound": "footsteps",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Kata para tetua, saat magrib, batas antara dunia kita dan dunia mereka menjadi sangat tipis.",
+    "dialogue": "",
+    "characters": [
+      "JAMAAH_B"
+    ],
+    "focus_x": 0.49,
+    "layout": "routine",
+    "kelir": {
+      "set": "village",
+      "time": "maghrib",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.42,
+      "fog": 1.1,
+      "mosques": [
+        {
+          "x": 0.5,
+          "plane": "fg",
+          "scale": 0.34
+        }
+      ],
+      "actors": [
+        {
+          "id": "JAMAAH_B",
+          "action": "walk",
+          "x": [
+            [
+              0,
+              0.32
+            ],
+            [
+              5.533333333333333,
+              0.385
+            ]
+          ],
+          "height": 0.34,
+          "ease": "linear"
+        }
+      ],
+      "camera": {
+        "x": 0.5,
+        "zoom": [
+          [
+            0,
+            0.86
+          ],
+          [
+            5.533333333333333,
+            0.95
+          ]
+        ],
+        "ease": "sine"
+      }
+    }
+  },
+  {
+    "id": "SH004",
+    "scene_id": "SC04_village_road",
+    "frames": 136,
+    "start": 13.533333333333333,
+    "duration": 4.533333333333333,
+    "location": "footpath",
+    "shot_type": "establishing",
+    "movement": "pan",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "walk",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Disturbance",
+    "suspense": 4,
+    "sound": "footsteps",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Sore itu, Dimas masih berada di pematang sawah, mencari layangannya yang putus.",
+    "dialogue": "",
+    "characters": [
+      "DIMAS"
+    ],
+    "focus_x": 0.49,
+    "layout": "routine",
+    "kelir": {
+      "set": "village",
+      "time": "maghrib",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.2,
+      "paddy": true,
+      "fog": 0.9,
+      "mosques": [
+        {
+          "x": 0.42,
+          "plane": "far",
+          "scale": 0.3
+        }
+      ],
+      "props": [
+        {
+          "kind": "tree",
+          "x": 0.6,
+          "height": 0.78,
+          "angle": 0
+        }
+      ],
+      "actors": [
+        {
+          "id": "DIMAS",
+          "action": "walk",
+          "x": [
+            [
+              0,
+              0.36
+            ],
+            [
+              4.533333333333333,
+              0.5
+            ]
+          ],
+          "height": 0.42,
+          "ease": "linear"
+        }
+      ],
+      "camera": {
+        "x": [
+          [
+            0,
+            0.42
+          ],
+          [
+            4.533333333333333,
+            0.5
+          ]
+        ],
+        "zoom": 0.92,
+        "ease": "sine"
+      }
+    }
+  },
+  {
+    "id": "SH005",
+    "scene_id": "SC05_village_road",
+    "frames": 155,
+    "start": 18.066666666666666,
+    "duration": 5.166666666666667,
+    "location": "footpath",
+    "shot_type": "negative_space",
+    "movement": "slow_push",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "freeze",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "night",
+    "emotion": "Approaching",
+    "suspense": 7,
+    "sound": "wind",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Azan sudah lama selesai, ketika dari tengah sawah terdengar suara ibunya memanggil.",
+    "dialogue": "",
+    "characters": [
+      "DIMAS"
+    ],
+    "focus_x": 0.55,
+    "layout": "encounter",
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.2,
+      "paddy": true,
+      "fog": 1.3,
+      "mosques": [
+        {
+          "x": 0.42,
+          "plane": "far",
+          "scale": 0.3
+        }
+      ],
+      "actors": [
+        {
+          "id": "DIMAS",
+          "action": "stand",
+          "x": 0.47,
+          "height": 0.45,
+          "facing": 1
+        }
+      ],
+      "camera": {
+        "x": 0.5,
+        "zoom": [
+          [
+            0,
+            0.95
+          ],
+          [
+            5.166666666666667,
+            1.15
+          ]
+        ],
+        "ease": "sine"
+      }
+    }
+  },
+  {
+    "id": "SH006",
+    "scene_id": "SC06_village_road",
+    "frames": 89,
+    "start": 23.233333333333334,
+    "duration": 2.966666666666667,
+    "location": "footpath",
+    "shot_type": "negative_space",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "freeze",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "night",
+    "emotion": "Revelation",
+    "suspense": 9,
+    "sound": "wind",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "\"Dimas... pulang, Nak.\"",
+    "dialogue": "",
+    "characters": [
+      "DIMAS",
+      "SOSOK"
+    ],
+    "focus_x": 0.55,
+    "layout": "encounter",
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.2,
+      "paddy": true,
+      "fog": 1.6,
+      "mosques": [],
+      "actors": [
+        {
+          "id": "DIMAS",
+          "action": "stand",
+          "x": 0.4,
+          "height": 0.45,
+          "facing": 1
+        },
+        {
+          "id": "SOSOK",
+          "action": "apparition",
+          "x": 0.6,
+          "height": 0.24,
+          "ground": 0.87,
+          "facing": -1
+        }
+      ],
+      "camera": {
+        "x": 0.5,
+        "zoom": 0.95
+      }
+    }
+  },
+  {
+    "id": "SH007",
+    "scene_id": "SC06_village_road",
+    "frames": 77,
+    "start": 26.2,
+    "duration": 2.566666666666667,
+    "location": "footpath",
+    "shot_type": "close_up",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1.12,
+    "action": "look_back",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "night",
+    "emotion": "Revelation",
+    "suspense": 9,
+    "sound": "breath",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Dimas pun melangkah ke arah suara itu.",
+    "dialogue": "",
+    "characters": [
+      "DIMAS",
+      "SOSOK"
+    ],
+    "focus_x": 0.39,
+    "layout": "reaction",
+    "kelir": {
+      "set": "village",
+      "time": "dusk",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.2,
+      "paddy": true,
+      "fog": 1.8,
+      "mosques": [],
+      "actors": [
+        {
+          "id": "DIMAS",
+          "action": "walk",
+          "x": [
+            [
+              0,
+              0.42
+            ],
+            [
+              2.566666666666667,
+              0.53
+            ]
+          ],
+          "height": 0.45,
+          "ease": "linear"
+        },
+        {
+          "id": "SOSOK",
+          "action": "motionless",
+          "x": 0.6,
+          "height": 0.24,
+          "ground": 0.87,
+          "facing": -1
+        }
+      ],
+      "camera": {
+        "x": 0.52,
+        "zoom": 0.95
+      }
+    }
+  },
+  {
+    "id": "SH008",
+    "scene_id": "SC07_village_road",
+    "frames": 109,
+    "start": 28.766666666666666,
+    "duration": 3.6333333333333333,
+    "location": "bedroom",
+    "shot_type": "medium_wide",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "fear",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "night",
+    "emotion": "Aftermath",
+    "suspense": 6,
+    "sound": "wood",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Padahal saat itu, ibunya sedang salat berjamaah di masjid.",
+    "dialogue": "",
+    "characters": [
+      "IBU",
+      "JAMAAH_A",
+      "JAMAAH_B"
+    ],
+    "focus_x": 0.46,
+    "layout": "aftermath",
+    "kelir": {
+      "set": "interior",
+      "time": "maghrib",
+      "window_x": 0.5,
+      "fog": 0.25,
+      "porch": null,
+      "lamps": [
+        {
+          "x": 0.5,
+          "y": 0.16
+        }
+      ],
+      "actors": [
+        {
+          "id": "IBU",
+          "action": "kneel",
+          "x": 0.45,
+          "height": 0.42,
+          "ground": 0.66,
+          "facing": 1
+        },
+        {
+          "id": "JAMAAH_A",
+          "action": "kneel",
+          "x": 0.53,
+          "height": 0.42,
+          "ground": 0.66,
+          "facing": 1
+        },
+        {
+          "id": "JAMAAH_B",
+          "action": "kneel",
+          "x": 0.61,
+          "height": 0.42,
+          "ground": 0.66,
+          "facing": 1
+        }
+      ],
+      "camera": {
+        "x": 0.53,
+        "zoom": [
+          [
+            0,
+            1.0
+          ],
+          [
+            3.6333333333333333,
+            1.05
+          ]
+        ],
+        "ease": "sine"
+      }
+    }
+  },
+  {
+    "id": "SH009",
+    "scene_id": "SC08_village_road",
+    "frames": 153,
+    "start": 32.4,
+    "duration": 5.1,
+    "location": "great_tree",
+    "shot_type": "medium_wide",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "run",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "reveal",
+    "emotion": "Closing",
+    "suspense": 4,
+    "sound": "wood",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Keesokan paginya, warga hanya menemukan layangannya, tersangkut di pohon randu.",
+    "dialogue": "",
+    "characters": [
+      "IBU",
+      "JAMAAH_A"
+    ],
+    "focus_x": 0.46,
+    "layout": "aftermath",
+    "kelir": {
+      "set": "village",
+      "time": "reveal",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.2,
+      "paddy": true,
+      "fog": 0.5,
+      "mosques": [
+        {
+          "x": 0.42,
+          "plane": "far",
+          "scale": 0.3
+        }
+      ],
+      "props": [
+        {
+          "kind": "tree",
+          "x": 0.6,
+          "height": 0.78,
+          "angle": 0
+        },
+        {
+          "kind": "kite",
+          "x": 0.585,
+          "y": 0.36,
+          "size": 0.045
+        }
+      ],
+      "actors": [
+        {
+          "id": "JAMAAH_A",
+          "action": "point",
+          "x": 0.45,
+          "height": 0.33,
+          "facing": 1
+        },
+        {
+          "id": "IBU",
+          "action": "stand",
+          "x": 0.4,
+          "height": 0.31,
+          "facing": 1
+        }
+      ],
+      "camera": {
+        "x": 0.52,
+        "zoom": [
+          [
+            0,
+            0.9
+          ],
+          [
+            5.1,
+            0.96
+          ]
+        ],
+        "ease": "sine"
+      }
+    }
+  },
+  {
+    "id": "SH010",
+    "scene_id": "SC08_village_road",
+    "frames": 67,
+    "start": 37.5,
+    "duration": 2.2333333333333334,
+    "location": "footpath",
+    "shot_type": "medium_wide",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "fear",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Closing",
+    "suspense": 4,
+    "sound": "wood",
+    "transition": "hard_cut",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "Dimas tidak pernah pulang.",
+    "dialogue": "",
+    "characters": [],
+    "focus_x": 0.46,
+    "layout": "aftermath",
+    "kelir": {
+      "set": "village",
+      "time": "maghrib",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.2,
+      "paddy": true,
+      "fog": 1.2,
+      "mosques": [
+        {
+          "x": 0.42,
+          "plane": "far",
+          "scale": 0.3
+        }
+      ],
+      "actors": [],
+      "camera": {
+        "x": 0.5,
+        "zoom": 0.92
+      }
+    }
+  },
+  {
+    "id": "SH011",
+    "scene_id": "SC08_village_road",
+    "frames": 90,
+    "start": 39.733333333333334,
+    "duration": 3.0,
+    "location": "footpath",
+    "shot_type": "wide",
+    "movement": "static",
+    "angle": "eye-level side profile",
+    "scale_start": 1,
+    "scale_end": 1,
+    "action": "stand",
+    "background_action": "fog dust lamp tree_sway",
+    "foreground": "foliage cluster and wooden posts",
+    "lighting": "dusk",
+    "emotion": "Closing",
+    "suspense": 4,
+    "sound": "decay",
+    "transition": "curtain_close",
+    "continuity": "Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
+    "narration": "",
+    "dialogue": "",
+    "characters": [],
+    "focus_x": 0.5,
+    "layout": "end",
+    "kelir": {
+      "set": "village",
+      "time": "maghrib",
+      "porch": null,
+      "stump": null,
+      "palms": true,
+      "house_scale": 0.2,
+      "paddy": true,
+      "fog": 1.2,
+      "mosques": [
+        {
+          "x": 0.42,
+          "plane": "far",
+          "scale": 0.3
+        }
+      ],
+      "actors": [],
+      "camera": {
+        "x": 0.5,
+        "zoom": 0.92
+      }
+    }
+  }
+]

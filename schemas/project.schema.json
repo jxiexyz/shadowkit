@@ -15,7 +15,54 @@
       "maximum": 3600
     },
     "aspect": {
-      "const": "9:16"
+      "enum": [
+        "9:16",
+        "16:9"
+      ]
+    },
+    "style_preset": {
+      "enum": [
+        "classic",
+        "kelir_malam"
+      ]
+    },
+    "audio_timing": {
+      "type": "boolean"
+    },
+    "procedural_ambience": {
+      "type": "boolean"
+    },
+    "auto_foley": {
+      "type": "boolean"
+    },
+    "byline": {
+      "type": "string",
+      "description": "Deprecated alias for subtitle_line."
+    },
+    "subtitle_line": {
+      "type": "string",
+      "description": "Second line on the title card, under the rule (empty = none)."
+    },
+    "title_font": {
+      "type": "string",
+      "description": "Title-card font path relative to the repo root; empty = preset default."
+    },
+    "title_color": {
+      "type": "string"
+    },
+    "subtitle_line_font": {
+      "type": "string"
+    },
+    "subtitle_line_color": {
+      "type": "string"
+    },
+    "watermark": {
+      "type": "string"
+    },
+    "subtitle_wrap": {
+      "type": "integer",
+      "minimum": 12,
+      "maximum": 120
     },
     "quality": {
       "enum": [
@@ -83,7 +130,6 @@
         "enum": [
           "image",
           "video",
-          "tts",
           "audio"
         ]
       }

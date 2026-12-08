@@ -17,6 +17,7 @@ from . import (
     subtitle_engine,
     render_engine,
     quality_control,
+    voice_audio,
 )
 
 
@@ -46,14 +47,12 @@ def doctor():
         else None,
         free_gib=round(shutil.disk_usage(ROOT).free / 2**30, 2),
         gpu=list(map(str, Path("/dev").glob("nvidia[0-9]*"))),
-        tools={n: shutil.which(n) for n in ["ffmpeg", "ffprobe", "espeak-ng"]},
-        tts_wheel=__import__("importlib.util").util.find_spec("espeakng_loader")
-        is not None,
+        tools={n: shutil.which(n) for n in ["ffmpeg", "ffprobe"]},
         provider="local CPU",
     )
 
 
-def init(name, template=None):
+def init(name, template=None, style=None):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
         raise ValueError("Invalid episode name")
     ep = ROOT / "episodes" / name
@@ -73,6 +72,10 @@ def init(name, template=None):
     base = config("project")
     if template:
         base.update(load(ROOT / "templates" / template / "project.yaml"))
+    if style:
+        base["style_preset"] = style
+        if style == "classic":
+            base["aspect"] = "9:16"
     (ep / "project.yaml").write_text(
         yaml.safe_dump(base, allow_unicode=True, sort_keys=False)
     )
@@ -90,6 +93,38 @@ def settings(ep):
     if (ep / "story.json").exists() and not c["title"]:
         c["title"] = load(ep / "story.json")["title"]
     return c
+
+
+def audio_timing(ep, rows, c):
+    """Let supplied voice files (recordings/SHxxx-narration.mp3|wav ...) set shot lengths.
+
+    Beat i becomes shot SH{i+1:03}. When at least one line has audio, every beat gets a
+    weight in seconds (audio length + lead/tail; estimates for lines without audio; `weight`
+    from the treatment, or 3 s title / 2 s end / 2 s omen otherwise) and the project
+    duration becomes their sum. Set `audio_timing: false` to keep the written duration.
+    """
+    if c.get("audio_timing", True) is False or not (ep / "recordings").is_dir():
+        return c, rows
+    fixed = {"title": 3.0, "end": 2.0, "omen": 2.0, "teaser": 1.5}
+    lengths, any_audio = [], False
+    for i, r in enumerate(rows):
+        sec, supplied = voice_audio.shot_length(ep, f"SH{i + 1:03}", r)
+        any_audio |= supplied
+        if not supplied:
+            sec = r.get("weight") or (
+                fixed[r["layout"]] if r["layout"] in fixed and not r["line"] else sec
+            )
+        lengths.append(float(sec))
+    if not any_audio:
+        return c, rows
+    fps = c["fps"]
+    total = max(8.0, round(sum(lengths) * fps) / fps)
+    rows = [dict(r, weight=sec) for r, sec in zip(rows, lengths)]
+    c = dict(c, duration=total)
+    base = load(ep / "project.yaml")
+    base["duration"] = total
+    (ep / "project.yaml").write_text(yaml.safe_dump(base, allow_unicode=True, sort_keys=False))
+    return c, rows
 
 
 def plan(ep, text, c):
@@ -120,6 +155,7 @@ def plan(ep, text, c):
         )
         rows = load(ep / "provider-script.json")
     validate("treatment", {"source_hash": story["source_hash"], "beats": rows})
+    c, rows = audio_timing(ep, rows, c)
     shots, scenes = shot_planner.plan(rows, c)
     if (ep / "direction.json").exists():
         edits = load(ep / "direction.json")
@@ -161,6 +197,7 @@ def plan(ep, text, c):
             for s in shots
         ],
     )
+    voice_audio.write_script(ep, shots)
     save(ep / "state.json", {"step": "plan", "source_hash": story["source_hash"]})
 
 
@@ -367,11 +404,11 @@ def render(ep, c, mode, one=None):
     if not report["passed"]:
         raise ValueError("QC failed; see quality_report.json")
     os.replace(tmp, out)
-    render_engine.Stage(
+    render_engine.make_stage(
         ep,
         next((s for s in shots if s["layout"] == "encounter"), shots[0]),
         c,
-        (540, 960),
+        render_engine.preview_size(c, 960),
     ).frame(0.4).save(ep / "final/thumbnail.jpg", quality=92)
     save(
         ep / "state.json",
