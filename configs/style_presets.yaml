@@ -25,7 +25,7 @@ kelir_malam:
     dusk:   {center: "#B9763A", edge: "#4A2A14", center_y: 0.5, gain: 1.0}
     night:  {center: "#8E552A", edge: "#2A170B", center_y: 0.5, gain: 1.0}
     interior: {center: "#A9692F", edge: "#3A2111", center_y: 0.5, gain: 1.0}
-    reveal: {center: "#F7C47C", edge: "#8A5526", center_y: 0.45, gain: 1.0}
+    reveal: {center: "#F9BE6C", edge: "#8A4F20", center_y: 0.45, gain: 1.0}
     dawn:   {center: "#E6B472", edge: "#6A4325", center_y: 0.45, gain: 1.0}
   # Atmospheric haze: each distant plane is a flat colour = sky-centre colour x this
   # brightness (0 = black silhouette, 1 = same as the sky), with a saturation boost so
@@ -43,7 +43,7 @@ kelir_malam:
     front_opacity: 0.22
   glow:
     color: "#FFEBAA"
-    core: "#FFEFC4"
+    core: "#FFEBAA"
     radius: 0.2         # bloom radius in picture heights
     flicker_min: 0.7
     flicker_max: 1.0

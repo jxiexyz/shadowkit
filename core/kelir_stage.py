@@ -149,6 +149,39 @@ def gravestone(d, M, x, fill):
     d.polygon([M(x, GROUND_Y), M(x, GROUND_Y - 0.06), M(x + 0.008, GROUND_Y - 0.075), M(x + 0.016, GROUND_Y - 0.06), M(x + 0.016, GROUND_Y)], fill=fill)
 
 
+@lru_cache(maxsize=8)
+def _tree_sprite(H, fill, seed):
+    """Upright tall randu-style tree (square canvas, base at the centre), drawn at 2x then reduced."""
+    ss = 2
+    S = int(H * 2.3) * ss
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    rng = random.Random(seed)
+    cx, cy, h = S / 2, S / 2, H * ss
+    wb, wt = h * 0.034, h * 0.011
+    d.polygon([(cx - wb, cy + h * 0.01), (cx + wb, cy + h * 0.01), (cx + wt, cy - h), (cx - wt, cy - h)], fill=fill)
+    d.polygon([(cx - wb * 1.9, cy + h * 0.01), (cx - wb * 0.6, cy - h * 0.05), (cx + wb * 0.6, cy - h * 0.05), (cx + wb * 1.9, cy + h * 0.01)], fill=fill)
+
+    def clump(x, y, r):
+        d.ellipse((x - r * 1.5, y - r * 0.55, x + r * 1.5, y + r * 0.55), fill=fill)
+        for k in range(7):
+            a = math.radians(-160 + k * 22 + rng.uniform(-6, 6))
+            d.line([(x, y), (x + math.cos(a) * r * 1.9, y + math.sin(a) * r * 1.0)], fill=fill, width=max(1, int(h * 0.006)))
+
+    level, side = 0.34, 1
+    while level < 0.97:
+        y = cy - h * level
+        blen = h * 0.15 * (1.05 - level * 0.45)
+        x_end = cx + side * blen
+        y_end = y - h * 0.035
+        d.line([(cx, y), (x_end, y_end)], fill=fill, width=max(2, int(h * 0.009)))
+        clump(x_end, y_end - h * 0.008, h * 0.035)
+        level += rng.uniform(0.07, 0.1)
+        side = -side
+    clump(cx, cy - h * 1.005, h * 0.045)
+    return img.resize((S // ss, S // ss), Image.Resampling.LANCZOS)
+
+
 # --------------------------------------------------------------------------- scene spec
 def derive_scene(shot, cfg, people):
     """Default scene for a planner shot (used when the shot has no `kelir` block)."""
@@ -493,6 +526,20 @@ class KelirStage:
             if p.get("kind", "log") == "log":
                 a, b = self.to_screen(t, x, GROUND_Y - h), self.to_screen(t, x + w, GROUND_Y + 0.002)
                 d.rectangle([a, b], fill=sil)
+            elif p["kind"] == "tree":
+                self._tree(canvas, t, p, x)
+
+    def _tree(self, canvas, t, p, x):
+        """Tall tree pivoting about its base. `angle` keyframes (degrees, clockwise = falls
+        toward +x) default to ease-in, so the fall starts slowly and accelerates."""
+        cx, cy, cw, ch = self.rect
+        _, z, _ = self.camera(t)
+        H = int(p.get("height", 0.8) * ch * z)
+        sprite = _tree_sprite(H, rgb(self.st["silhouette"]) + (255,), self.scene.get("seed", 7))
+        ang = float(_val(p.get("angle", 0.0), t, p.get("angle_ease", "ease_in")))
+        rot = sprite.rotate(-ang, resample=Image.Resampling.BICUBIC, center=(sprite.width / 2, sprite.height / 2))
+        sx, sy = self.to_screen(t, x, p.get("ground", GROUND_Y) - p.get("sink", 0.0))
+        canvas.alpha_composite(rot, (round(sx - sprite.width / 2), round(sy - sprite.height / 2)))
 
     # ---- glow
     def glow(self, arr, t):
@@ -513,11 +560,11 @@ class KelirStage:
                 continue
             yy, xx = np.mgrid[y0:y1, x0:x1]
             d2 = ((xx - sx) ** 2 + (yy - sy) ** 2) / (R * R)
-            bloom = (np.exp(-d2 * 2.0) * 0.75 + np.exp(-d2 * 10) * 0.8 + np.exp(-d2 * 60) * 1.0) * inten
-            rc = max(1.5, R * 0.075)
-            bulb = np.clip(1.6 - np.sqrt(d2) * R / rc, 0, 1)
+            bloom = (np.exp(-d2 * 1.6) * 0.8 + np.exp(-d2 * 7) * 0.75 + np.exp(-d2 * 40) * 0.6) * inten
+            rc = max(1.5, R * 0.085)
+            bulb = np.clip(1.8 - np.sqrt(d2) * R / rc, 0, 1)
             sub = arr[y0:y1, x0:x1]
-            sub += bloom[..., None] * col * 0.6
+            sub += bloom[..., None] * col * 0.62
             sub[:] = sub * (1 - bulb[..., None]) + core * bulb[..., None]
 
     # ---- frame

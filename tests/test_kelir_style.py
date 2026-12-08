@@ -221,6 +221,24 @@ class KelirStageTests(unittest.TestCase):
         opened = np.asarray(st.frame(1.99), int)
         self.assertGreater(np.abs(closed - opened).mean(), 5)
 
+    def test_tree_falls_with_ease_in(self):
+        sc = dict(self.shots[2])
+        sc["kelir"] = dict(
+            sc["kelir"], actors=[], camera={"x": 0.2, "zoom": 1.0},
+            props=[{"kind": "tree", "x": 0.0, "height": 0.8, "angle": [[0, 0], [0.4, 0], [2.0, 90]]}],
+        )
+        st = KelirStage(self.ep, sc, self.c, (320, 180))
+        base = np.asarray(st.frame(0.2, 0), int)
+        mid = np.asarray(st.frame(1.2, 0), int)
+        late = np.asarray(st.frame(1.9, 0), int)
+        # slow start, fast finish: the picture changes more in the last stretch than the middle
+        from core import easing
+        a = lambda t: easing.keyframes([[0, 0], [0.4, 0], [2.0, 90]], t, "ease_in")
+        self.assertLess(a(1.2), 45)
+        self.assertGreater(a(1.9) - a(1.6), a(1.2) - a(0.9))
+        self.assertGreater(np.abs(mid - base).sum(), 0)
+        self.assertGreater(np.abs(late - mid).sum(), 0)
+
     def test_portrait_option(self):
         c = dict(self.c, aspect="9:16")
         img = KelirStage(self.ep, self.shots[1], c, (180, 320)).frame(0.3)
