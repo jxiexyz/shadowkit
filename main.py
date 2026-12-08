@@ -9,7 +9,7 @@ def main():
     p = argparse.ArgumentParser(description="Shadow Folklore Studio • teater bayang")
     p.add_argument(
         "command",
-        choices="doctor init brief learn plan storyboard generate-assets animate preview render resume validate approve auto".split(),
+        choices="doctor init brief learn plan cast storyboard generate-assets animate preview render resume validate approve auto".split(),
     )
     p.add_argument("gate", nargs="?", choices=["script", "storyboard", "preview"])
     p.add_argument(
@@ -19,6 +19,7 @@ def main():
             "folklore_episode",
             "cinematic_intro",
             "cinematic_outro",
+            "kelir_narrative",
         ],
     )
     p.add_argument(
@@ -42,10 +43,26 @@ def main():
     p.add_argument("--aspect", choices=["9:16"])
     p.add_argument("--clean", action="store_true")
     p.add_argument("--no-music", action="store_true")
+    # Modular character builder flags (command: cast)
+    p.add_argument("--presets", action="store_true", help="Tampilkan katalog part karakter")
+    p.add_argument("--list", action="store_true", help="Tampilkan cast episode aktif")
+    p.add_argument("--add", action="store_true", help="Tambahkan/ubah karakter di cast.yaml episode")
+    p.add_argument("--id", dest="char_id", help="ID karakter (mis. PAK_SUKIR)")
+    p.add_argument("--char-name", help="Nama karakter (mis. Pak Sukir)")
+    p.add_argument("--kind", default="human", help="human atau arketipe entitas")
+    p.add_argument("--build", default="adult", help="adult|tall|stout|slim|elder|kid")
+    p.add_argument("--headgear", default="gelung_ikat", help="peci|hijab|caping|ponytail|short_hair|long_hair|blangkon|bald|gelung_ikat")
+    p.add_argument("--outfit", default="sarung_selempang", help="sarung_kemeja|gamis_rok|celana_jaket|jubah|sarung_selempang")
+    p.add_argument("--prop", default="lantern", help="broom|lantern|cane|kentongan|flashlight|sarong_bundle|none")
+    p.add_argument("--pattern", default="stitches", help="stitches|plaid|lurik|plain")
+    p.add_argument("--height", type=float, help="Skala tinggi karakter")
     a = p.parse_args()
     cmd = a.command
     if cmd == "doctor":
         print(json.dumps(studio.doctor(), indent=2))
+        return
+    if cmd == "cast" and a.presets:
+        print(json.dumps(studio.character_engine.parts_catalog(), indent=2, ensure_ascii=False))
         return
     if cmd == "init":
         print(studio.init(a.name or "episode_001", a.template))
@@ -74,6 +91,44 @@ def main():
         from core.common import validate
 
         validate("project", c)
+        if cmd == "cast":
+            import yaml
+
+            cast_file = ep / "cast.yaml"
+            if a.add:
+                if not a.char_id or not a.char_name:
+                    raise ValueError("Gunakan --id dan --char-name saat memakai cast --add")
+                existing = (
+                    load(cast_file)["characters"]
+                    if cast_file.exists() and isinstance(load(cast_file), dict)
+                    else (load(cast_file) if cast_file.exists() else studio.character_engine.bible(c, ep=ep))
+                )
+                person = studio.character_engine.make_character(
+                    char_id=a.char_id,
+                    name=a.char_name,
+                    kind=a.kind,
+                    build=a.build,
+                    headgear=a.headgear,
+                    outfit=a.outfit,
+                    prop=a.prop,
+                    pattern=a.pattern,
+                    height=a.height,
+                )
+                existing = [row for row in existing if row["id"] != person["id"]]
+                existing.append(person)
+                cast_file.write_text(
+                    yaml.safe_dump({"characters": existing}, allow_unicode=True, sort_keys=False)
+                )
+                save(ep / "characters.json", existing)
+                print(json.dumps(person, indent=2, ensure_ascii=False))
+                return
+            current = (
+                load(ep / "characters.json")
+                if (ep / "characters.json").exists()
+                else studio.character_engine.bible(c, ep=ep)
+            )
+            print(json.dumps(current, indent=2, ensure_ascii=False))
+            return
         if cmd == "brief":
             if not a.story:
                 raise ValueError("Missing --story")
@@ -165,16 +220,11 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
-        import subprocess
-
-        message = traceback.format_exc()
-        err = sys.exc_info()[1]
-        if isinstance(err, subprocess.CalledProcessError):
-            message += "\n" + str(err.stderr)
-        (ROOT / "logs").mkdir(exist_ok=True)
-        with (ROOT / "logs/errors.log").open("a") as f:
-            f.write(
-                str(datetime.datetime.now(datetime.timezone.utc)) + " " + message + "\n"
-            )
-        sys.exit(message)
+    except Exception as exc:
+        log = ROOT / "logs" / "last_error.log"
+        log.parent.mkdir(exist_ok=True)
+        log.write_text(
+            f"{datetime.datetime.now().isoformat()}\n{traceback.format_exc()}"
+        )
+        print("Error:", exc, file=sys.stderr)
+        sys.exit(1)

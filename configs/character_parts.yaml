@@ -1,0 +1,77 @@
+builds:
+  adult:
+    height: 1.0
+    torso_w: 1.0
+    head_scale: 1.0
+    hunch: 0
+  tall:
+    height: 1.12
+    torso_w: 0.94
+    head_scale: 0.95
+    hunch: 0
+  stout:
+    height: 1.02
+    torso_w: 1.24
+    head_scale: 1.02
+    hunch: 0
+  slim:
+    height: 0.98
+    torso_w: 0.84
+    head_scale: 0.98
+    hunch: 0
+  elder:
+    height: 0.92
+    torso_w: 0.92
+    head_scale: 0.98
+    hunch: 7
+  kid:
+    height: 0.74
+    torso_w: 0.8
+    head_scale: 1.12
+    hunch: 0
+
+headgear:
+  - gelung_ikat
+  - peci
+  - hijab
+  - caping
+  - ponytail
+  - short_hair
+  - long_hair
+  - blangkon
+  - bald
+
+outfits:
+  - sarung_selempang
+  - sarung_kemeja
+  - gamis_rok
+  - celana_jaket
+  - jubah
+
+props:
+  - lantern
+  - broom
+  - kentongan
+  - cane
+  - flashlight
+  - sarong_bundle
+  - none
+
+entities:
+  - sosok_berkain
+  - sosok_sarung_kotak
+  - tanpa_wajah
+  - penunggu_sumur
+  - balik_pintu
+  - duduk_diam
+  - bahu_panjang
+  - balik_pohon
+  - pocong
+  - rambut_panjang
+  - bayangan_tinggi
+
+patterns:
+  - stitches
+  - plaid
+  - lurik
+  - plain

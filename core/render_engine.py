@@ -50,6 +50,7 @@ class Stage:
         self.size = size
         self.ep = ep
         self.people = load(ep / "characters.json")
+        self.people_by_id = {p["id"]: idx for idx, p in enumerate(self.people)}
         self.subs = pages(cues, cfg)
         self.styled_subs = styled_pages(cues, cfg)
         self.depth = config("visual_style")["depth"]
@@ -119,45 +120,49 @@ class Stage:
             if i == 5:
                 l, t, r, b = box
                 tick = math.floor(seconds * c["pose_fps"]) / c["pose_fps"]
+                positions = s.get("positions", {})
+                actions_map = s.get("character_actions", {})
+                entities = []
+                humans = []
+                for cid in s["characters"]:
+                    idx = self.people_by_id.get(cid)
+                    if idx is None:
+                        continue
+                    person = self.people[idx]
+                    if person["kind"] != "human":
+                        entities.append((idx, cid))
+                    else:
+                        humans.append((idx, cid))
                 people = []
-                if c["entity_id"] in s["characters"]:
-                    people.append(
-                        (
-                            1,
-                            s.get("entity_action", "motionless"),
-                            s.get("entity_x", 0.755),
-                            454,
-                            118,
+                for e_slot, (idx, cid) in enumerate(entities):
+                    ex = positions.get(cid, s.get("entity_x", 0.755) - e_slot * 0.14)
+                    e_act = actions_map.get(cid, s.get("entity_action", "motionless"))
+                    people.append((idx, e_act, ex, 454, 118, True))
+                if s["shot_type"] != "point_of_view":
+                    for h_slot, (idx, cid) in enumerate(humans):
+                        default_x = s.get("actor_x", 0.39) + h_slot * 0.17
+                        if h_slot == 0 and s["action"] == "walk" and cid not in positions:
+                            default_x = 0.32 + min(0.16, seconds * 0.025)
+                        hx = positions.get(cid, default_x)
+                        h_act = actions_map.get(
+                            cid,
+                            (s["action"] if s["action"] != "absence" else "freeze")
+                            if h_slot == 0
+                            else "idle",
                         )
-                    )
-                if (
-                    c["actor_id"] in s["characters"]
-                    and s["shot_type"] != "point_of_view"
-                ):
-                    x = s.get("actor_x", 0.39)
-                    if s["action"] == "walk":
-                        x = 0.32 + min(0.16, seconds * 0.025)
-                    people.append(
-                        (
-                            0,
-                            s["action"] if s["action"] != "absence" else "freeze",
-                            x,
-                            486,
-                            212,
-                        )
-                    )
-                for actor, act, x, base, height in people:
+                        people.append((idx, h_act, hx, 486, 212, False))
+                for actor, act, x, base, height, is_entity in people:
                     spr = self.actor(actor, act, tick if act != "motionless" else 0)
                     ht = round(
                         height
                         / (b - t)
                         * h
                         * self.people[actor]["height"]
-                        / (1.08 if actor else 1)
+                        / (1.08 if is_entity else 1)
                     )
                     sw = round(ht * spr.width / spr.height)
                     spr = spr.resize((max(1, sw), max(1, ht)), Image.Resampling.BICUBIC)
-                    if s["movement"] == "reverse_focus" and actor == 0:
+                    if s["movement"] == "reverse_focus" and not is_entity:
                         spr = spr.filter(ImageFilter.GaussianBlur(2.2))
                     img.alpha_composite(
                         spr,
@@ -184,8 +189,11 @@ class Stage:
                 self.static[key] = tile
             img.alpha_composite(tile)
         if s["shot_type"] == "over_shoulder":
+            lead_idx = next(
+                (idx for idx, p in enumerate(self.people) if p["kind"] == "human"), 0
+            )
             profile = (
-                self.actor(0, "freeze", 0)
+                self.actor(lead_idx, "freeze", 0)
                 .crop((50, 34, 136, 132))
                 .resize((round(h * 0.73), h), Image.Resampling.BICUBIC)
             )

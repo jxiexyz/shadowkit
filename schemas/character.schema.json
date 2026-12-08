@@ -16,6 +16,27 @@
     },
     "kind": {
       "type": "string"
+    },
+    "build": {
+      "type": "string"
+    },
+    "headgear": {
+      "type": "string"
+    },
+    "outfit": {
+      "type": "string"
+    },
+    "prop": {
+      "type": "string"
+    },
+    "pattern": {
+      "type": "string"
+    },
+    "accent_color": {
+      "type": "string"
+    },
+    "sash_color": {
+      "type": "string"
     }
   },
   "required": [

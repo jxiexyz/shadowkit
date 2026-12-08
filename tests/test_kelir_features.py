@@ -1,14 +1,17 @@
 import tempfile
 import unittest
 from pathlib import Path
+import yaml
 from PIL import Image
-from core.common import config, save
+from core import orchestrator as studio
+from core.common import config, load, save
 from core.animation_engine import pose
 from core.camera_engine import gate
-from core.character_engine import bible, puppet
+from core.character_engine import bible, make_character, parts_catalog, puppet
 from core.environment_engine import build
 from core.render_engine import Stage
 from core.shot_planner import plan
+from core.story_engine import analyze
 from core.subtitle_engine import styled_pages
 
 
@@ -25,6 +28,94 @@ class KelirNarrativeFeaturesTest(unittest.TestCase):
             img = puppet(actor, act, 0.5)
             self.assertEqual(img.mode, "RGBA")
             self.assertIsNotNone(img.getbbox())
+
+    def test_modular_character_parts_produce_distinct_silhouettes(self):
+        cat = parts_catalog()
+        pak = make_character(
+            "PAK_SUKIR",
+            "Pak Sukir",
+            kind="human",
+            build="adult",
+            headgear="peci",
+            outfit="sarung_kemeja",
+            prop="broom",
+        )
+        bu = make_character(
+            "BU_PARMI",
+            "Bu Parmi",
+            kind="human",
+            build="slim",
+            headgear="hijab",
+            outfit="gamis_rok",
+            prop="none",
+        )
+        pocong = make_character("POCONG", "Pocong", kind="pocong", prop="none")
+        tanpa_wajah = make_character(
+            "TANPA_WAJAH", "Tanpa Wajah", kind="tanpa_wajah", pattern="plaid", prop="none"
+        )
+        img_pak = puppet(pak, "sweep", 0.3)
+        img_bu = puppet(bu, "peek", 0.3)
+        img_pocong = puppet(pocong, "motionless", 0.0)
+        img_tw = puppet(tanpa_wajah, "motionless", 0.0)
+        self.assertNotEqual(img_pak.tobytes(), img_bu.tobytes())
+        self.assertNotEqual(img_pocong.tobytes(), img_tw.tobytes())
+        for h in cat["headgear"]:
+            c = make_character("TEST_" + h.upper(), "Test", headgear=h, prop="none")
+            self.assertIsNotNone(puppet(c, "stand", 0).getbbox())
+        for prop in cat["props"]:
+            c = make_character("PROP_" + prop.upper(), "Test", prop=prop)
+            self.assertIsNotNone(puppet(c, "stand", 0).getbbox())
+
+    def test_auto_cast_and_custom_cast_yaml_multi_character(self):
+        source = (
+            "# Yang Duduk di Tunggul\n"
+            "Pak Sukir menyapu halaman di depan tunggul. "
+            "Sosok bersarung kotak tanpa wajah duduk diam. "
+            "Bu Parmi mengintip dari balik pintu."
+        )
+        story = analyze(source, self.cfg)
+        cast = bible(dict(self.cfg, actor_name="Pak Sukir"), story=story)
+        ids = {p["id"] for p in cast}
+        self.assertIn("BU_PARMI", ids)
+        lead = next(p for p in cast if p["id"] == self.cfg["actor_id"])
+        entity = next(p for p in cast if p["id"] == self.cfg["entity_id"])
+        bu = next(p for p in cast if p["id"] == "BU_PARMI")
+        self.assertEqual(lead["headgear"], "peci")
+        self.assertEqual(lead["prop"], "broom")
+        self.assertEqual(bu["headgear"], "hijab")
+        self.assertEqual(entity["kind"], "tanpa_wajah")
+
+        # Verify custom cast.yaml with 3+ characters plans and renders cleanly
+        with tempfile.TemporaryDirectory() as tmp:
+            ep = Path(tmp) / "custom_ep"
+            ep.mkdir()
+            custom_cast = [
+                make_character("PAK_SUKIR", "Pak Sukir", headgear="peci", outfit="sarung_kemeja", prop="broom"),
+                make_character("BU_PARMI", "Bu Parmi", headgear="hijab", outfit="gamis_rok", prop="none"),
+                make_character("PENUNGGU", "Penunggu Tunggul", kind="sosok_sarung_kotak", pattern="plaid", prop="none"),
+            ]
+            (ep / "cast.yaml").write_text(yaml.safe_dump({"characters": custom_cast}))
+            treatment = {
+                "source_hash": story["source_hash"],
+                "beats": [
+                    {
+                        "act": 2,
+                        "line": "Pak Sukir menyapu sementara Bu Parmi mengintip.",
+                        "layout": "routine",
+                        "direction": {
+                            "characters": ["PAK_SUKIR", "BU_PARMI", "PENUNGGU"],
+                            "location": "tunggul",
+                        },
+                    }
+                ],
+            }
+            (ep / "treatment.yaml").write_text(yaml.safe_dump(treatment))
+            studio.plan(ep, source, self.cfg)
+            shots = load(ep / "shots.json")
+            self.assertEqual(shots[0]["characters"], ["PAK_SUKIR", "BU_PARMI", "PENUNGGU"])
+            build(ep / "assets/tunggul/dusk", "tunggul", self.cfg, "dusk")
+            frame = Stage(ep, shots[0], self.cfg, (180, 320)).frame(0.5)
+            self.assertEqual(frame.size, (180, 320))
 
     def test_vo_to_view_rules_and_new_layouts(self):
         rows = [

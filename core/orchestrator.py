@@ -126,7 +126,8 @@ def plan(ep, text, c):
         for shot in shots:
             shot.update(edits.get(shot["id"], {}))
     quality_control.timeline(shots, c)
-    cast = {c["actor_id"], c["entity_id"]}
+    characters = character_engine.bible(c, story=story, ep=ep)
+    cast = {p["id"] for p in characters}
     if any(set(s["characters"]) - cast for s in shots):
         raise ValueError("ID karakter di treatment/direction tidak ada pada bible")
     save(
@@ -140,7 +141,7 @@ def plan(ep, text, c):
         validate("scene", scene)
     save(ep / "scenes.json", scenes)
     save(ep / "shots.json", shots)
-    save(ep / "characters.json", character_engine.bible(c))
+    save(ep / "characters.json", characters)
     env = load(ROOT / "assets/environments/catalog.json")
     save(ep / "environments.json", {s["location"]: env[s["location"]] for s in scenes})
     save(
@@ -155,7 +156,7 @@ def plan(ep, text, c):
         ep / "prompts.json",
         [
             prompt_engine.compile_prompt(
-                s, c, character_engine.bible(c), env[s["location"]]
+                s, c, characters, env[s["location"]]
             )
             for s in shots
         ],

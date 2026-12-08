@@ -1,7 +1,8 @@
+import re
 from math import sin, cos, radians
 from PIL import Image, ImageDraw, ImageOps
 from .animation_engine import pose
-from .common import save, validate
+from .common import config, load, save, validate
 
 ARCHETYPES = [
     "sosok_berkain",
@@ -11,10 +12,233 @@ ARCHETYPES = [
     "duduk_diam",
     "bahu_panjang",
     "balik_pohon",
+    "sosok_sarung_kotak",
+    "pocong",
+    "rambut_panjang",
+    "bayangan_tinggi",
 ]
 
 
-def bible(cfg):
+def parts_catalog():
+    return config("character_parts")
+
+
+def infer_human_traits(name, text=""):
+    low = (name + " " + text).casefold()
+    build = "adult"
+    headgear = "gelung_ikat"
+    outfit = "sarung_selempang"
+    prop = "lantern"
+
+    if any(w in low for w in ("kakek", "mbah", "nenek", "orang tua", "lansia")):
+        build = "elder"
+    elif any(w in low for w in ("anak", "bocah", "adik", "kecil")):
+        build = "kid"
+    elif any(w in low for w in ("besar", "kekar", "gemuk", "mandor")):
+        build = "stout"
+    elif any(w in low for w in ("tinggi", "jangkung")):
+        build = "tall"
+
+    if any(w in low for w in ("pak ", "bapak", "mas ", "kang ", "kakek", "paman", "ronda")):
+        headgear = "peci"
+        outfit = "sarung_kemeja"
+    elif any(w in low for w in ("petani", "sawah", "ladang", "caping")):
+        headgear = "caping"
+        outfit = "sarung_kemeja"
+    elif any(w in low for w in ("bu ", "ibu", "mbak ", "nenek", "istri", "kerudung", "hijab")):
+        headgear = "hijab"
+        outfit = "gamis_rok"
+    elif any(w in low for w in ("penyiar", "host", "radio", "kuncir")):
+        headgear = "ponytail"
+        outfit = "gamis_rok"
+    elif any(w in low for w in ("blangkon", "dalang", "kyai")):
+        headgear = "blangkon"
+        outfit = "sarung_kemeja"
+    elif any(w in low for w in ("pemuda", "pria", "laki", "satpam", "penjaga malam")):
+        headgear = "short_hair"
+        outfit = "celana_jaket"
+
+    if any(w in low for w in ("sapu", "menyapu", "halaman")):
+        prop = "broom"
+    elif any(w in low for w in ("senter", "sorot")):
+        prop = "flashlight"
+    elif any(w in low for w in ("tongkat", "kakek", "nenek", "mbah")):
+        prop = "cane"
+    elif any(w in low for w in ("kentongan", "ronda", "gardu")):
+        prop = "kentongan"
+    elif any(w in low for w in ("lentera", "lampu minyak", "obor")):
+        prop = "lantern"
+    elif any(w in low for w in ("penyiar", "radio", "mengintip", "di kamar", "di pintu")):
+        prop = "none"
+
+    return {
+        "build": build,
+        "headgear": headgear,
+        "outfit": outfit,
+        "prop": prop,
+    }
+
+
+def infer_entity_traits(text=""):
+    low = text.casefold()
+    kind = "sosok_berkain"
+    name = "Si Lipat"
+    pattern = "stitches"
+    height = 1.08
+
+    if any(w in low for w in ("muka rata", "tanpa wajah", "wajah rata", "tak bermata")):
+        kind = "tanpa_wajah"
+        name = "Sosok Tanpa Wajah"
+        pattern = "plaid" if "sarung" in low else "plain"
+    elif any(w in low for w in ("pocong", "kafan", "terikat")):
+        kind = "pocong"
+        name = "Sosok Berkafan"
+        pattern = "stitches"
+        height = 1.12
+    elif any(w in low for w in ("sarung kotak", "bersarung", "tunggul")):
+        kind = "sosok_sarung_kotak"
+        name = "Sosok Bersarung"
+        pattern = "plaid"
+        height = 1.06
+    elif any(w in low for w in ("rambut panjang", "kuntilanak", "menangis di pohon")):
+        kind = "rambut_panjang"
+        name = "Sosok Berambut Panjang"
+        pattern = "plain"
+        height = 1.05
+    elif any(w in low for w in ("sumur", "timba")):
+        kind = "penunggu_sumur"
+        name = "Penunggu Sumur"
+    elif any(w in low for w in ("balik pintu", "celah pintu")):
+        kind = "balik_pintu"
+        name = "Sosok Balik Pintu"
+    elif any(w in low for w in ("duduk", "bangku", "kursi")):
+        kind = "duduk_diam"
+        name = "Sosok Duduk"
+    elif any(w in low for w in ("tinggi besar", "raksasa", "bayangan tinggi", "genderuwo")):
+        kind = "bayangan_tinggi"
+        name = "Bayangan Tinggi"
+        pattern = "plain"
+        height = 1.24
+
+    return {
+        "name": name,
+        "kind": kind,
+        "height": height,
+        "pattern": pattern,
+    }
+
+
+def make_character(
+    char_id,
+    name,
+    kind="human",
+    build="adult",
+    headgear="gelung_ikat",
+    outfit="sarung_selempang",
+    prop="lantern",
+    pattern="stitches",
+    height=None,
+    appearance="",
+    accent_color="",
+):
+    cat = parts_catalog()
+    build_info = cat["builds"].get(build, cat["builds"]["adult"])
+    h = float(height if height is not None else build_info["height"])
+    if not appearance:
+        if kind == "human":
+            appearance = f"postur {build}, {headgear}, {outfit}, properti {prop}"
+        else:
+            appearance = f"entitas {kind}, pola {pattern}"
+    person = dict(
+        id=char_id,
+        name=name,
+        kind=kind,
+        height=h,
+        appearance=appearance,
+        build=build,
+        headgear=headgear,
+        outfit=outfit,
+        prop=prop,
+        pattern=pattern,
+    )
+    if accent_color:
+        person["accent_color"] = accent_color
+    validate("character", person)
+    return person
+
+
+def bible(cfg, story=None, ep=None):
+    if ep is not None:
+        custom = ep / "cast.yaml"
+        if custom.exists():
+            raw = load(custom)
+            entries = raw["characters"] if isinstance(raw, dict) and "characters" in raw else raw
+            cast = []
+            for entry in entries:
+                person = make_character(
+                    char_id=entry["id"],
+                    name=entry["name"],
+                    kind=entry.get("kind", "human"),
+                    build=entry.get("build", "adult"),
+                    headgear=entry.get("headgear", "gelung_ikat"),
+                    outfit=entry.get("outfit", "sarung_selempang"),
+                    prop=entry.get("prop", "none" if entry.get("kind", "human") != "human" else "lantern"),
+                    pattern=entry.get("pattern", "stitches"),
+                    height=entry.get("height"),
+                    appearance=entry.get("appearance", ""),
+                    accent_color=entry.get("accent_color", ""),
+                )
+                cast.append(person)
+            if cast:
+                return cast
+
+    if story is not None and cfg.get("auto_cast", True):
+        raw_text = story.get("raw", "") or " ".join(story.get("beats", []))
+        human_traits = infer_human_traits(cfg["actor_name"], raw_text)
+        entity_traits = infer_entity_traits(raw_text)
+        people = [
+            make_character(
+                char_id=cfg["actor_id"],
+                name=cfg["actor_name"],
+                kind="human",
+                build=human_traits["build"],
+                headgear=human_traits["headgear"],
+                outfit=human_traits["outfit"],
+                prop=human_traits["prop"],
+            ),
+            make_character(
+                char_id=cfg["entity_id"],
+                name=entity_traits["name"],
+                kind=entity_traits["kind"],
+                height=entity_traits["height"],
+                pattern=entity_traits["pattern"],
+                prop="none",
+            ),
+        ]
+        # Auto-discover secondary titled human characters (e.g., "Bu Parmi", "Pak RT")
+        seen_names = {cfg["actor_name"].casefold(), entity_traits["name"].casefold()}
+        for match in re.finditer(r"\b(Pak|Bu|Ibu|Mbak|Mas|Kakek|Nenek|Mbah)\s+([A-Z][a-z]+)\b", raw_text):
+            full = f"{match.group(1)} {match.group(2)}"
+            if full.casefold() in seen_names:
+                continue
+            seen_names.add(full.casefold())
+            cid = re.sub(r"[^A-Za-z0-9]+", "_", full).upper().strip("_")
+            if cid in {p["id"] for p in people}:
+                continue
+            traits = infer_human_traits(full, "")
+            people.append(
+                make_character(
+                    char_id=cid,
+                    name=full,
+                    kind="human",
+                    build=traits["build"],
+                    headgear=traits["headgear"],
+                    outfit=traits["outfit"],
+                    prop="none",
+                )
+            )
+        return people
+
     people = [
         dict(
             id=cfg["actor_id"],
@@ -36,6 +260,148 @@ def bible(cfg):
     return people
 
 
+def _draw_entity_pattern(d, pattern, length=0):
+    if pattern == "plaid":
+        for i in range(5):
+            x = 72 + i * 8
+            d.line([(x, 42), (x, 212 - length)], fill="#5c432d", width=1)
+        for y in range(52, 208 - length, 14):
+            d.line([(69, y), (111, y)], fill="#5c432d", width=1)
+    elif pattern == "lurik":
+        for i in range(6):
+            x = 71 + i * 7
+            d.line([(x, 48), (x - 2, 210 - length)], fill="#6e4e31", width=1)
+    elif pattern == "stitches":
+        for i in range(3):
+            d.line(
+                [(81 + i * 5, 54), (76 + i * 5, 94), (79 + i * 5, 145 - length)],
+                fill="#55402b",
+                width=1,
+            )
+
+
+def _draw_prop(layer_fn, prop, wrist):
+    wx, wy = wrist
+    if prop == "none":
+        return
+    d = layer_fn(prop, wrist)
+    if prop == "lantern":
+        d.arc((wx - 7, wy + 3, wx + 7, wy + 22), 180, 360, fill="#463322", width=2)
+        d.polygon(
+            [(wx - 9, wy + 15), (wx + 9, wy + 15), (wx + 7, wy + 36), (wx - 7, wy + 36)],
+            fill="#2d2117",
+        )
+        d.rectangle((wx - 5, wy + 19, wx + 5, wy + 31), fill="#cf9357")
+        d.ellipse((wx - 2, wy + 21, wx + 2, wy + 31), fill="#ffe0a1")
+        d.line([(wx, wy + 17), (wx, wy + 33)], fill="#513522")
+    elif prop == "broom":
+        # Long angled broom handle + fan of lidi bristles at the ground.
+        tx, ty = wx - 18, wy - 28
+        bx, by = wx + 26, wy + 72
+        d.line([(tx, ty), (bx, by)], fill="#6a4b30", width=3)
+        for k in range(-4, 5):
+            d.line(
+                [(bx, by), (bx + 10 + k * 4, by + 26 - abs(k))],
+                fill="#8a653f",
+                width=2,
+            )
+    elif prop == "cane":
+        d.arc((wx - 6, wy - 4, wx + 10, wy + 10), 180, 360, fill="#4d3421", width=3)
+        d.line([(wx + 8, wy + 3), (wx + 12, wy + 84)], fill="#4d3421", width=3)
+    elif prop == "kentongan":
+        d.polygon(
+            [(wx - 6, wy + 4), (wx + 7, wy + 4), (wx + 9, wy + 40), (wx - 8, wy + 40)],
+            fill="#3a271a",
+        )
+        d.line([(wx, wy + 10), (wx, wy + 34)], fill="#150d08", width=2)
+    elif prop == "flashlight":
+        d.polygon(
+            [(wx - 4, wy - 2), (wx + 16, wy + 1), (wx + 16, wy + 7), (wx - 4, wy + 5)],
+            fill="#2b2018",
+        )
+        d.polygon(
+            [(wx + 16, wy + 1), (wx + 56, wy - 14), (wx + 56, wy + 22), (wx + 16, wy + 7)],
+            fill=(244, 199, 125, 72),
+        )
+    elif prop == "sarong_bundle":
+        d.polygon(
+            [(wx - 8, wy + 2), (wx + 10, wy + 4), (wx + 14, wy + 38), (wx - 10, wy + 34)],
+            fill="#2e2118",
+        )
+        for k in range(3):
+            d.line([(wx - 5 + k * 6, wy + 4), (wx - 4 + k * 6, wy + 34)], fill="#6c4d32", width=1)
+
+
+def _draw_headgear(layer_fn, headgear, hx, hy, accent):
+    if headgear == "gelung_ikat":
+        d = layer_fn("hair", (hx, hy))
+        d.ellipse((hx - 22, hy - 8, hx - 9, hy + 6), fill="#201813")
+        d.pieslice((hx - 14, hy - 24, hx + 13, hy + 2), 165, 354, fill="#211915")
+        d = layer_fn("headband", (hx, hy))
+        d.polygon(
+            [(hx - 15, hy - 10), (hx + 10, hy - 17), (hx + 13, hy - 13), (hx - 12, hy - 6)],
+            fill=accent or "#85603d",
+        )
+        d.polygon(
+            [(hx - 11, hy - 7), (hx - 23, hy - 12), (hx - 34, hy - 8), (hx - 21, hy - 7), (hx - 28, hy + 2)],
+            fill="#4d3423",
+        )
+    elif headgear == "peci":
+        d = layer_fn("peci", (hx, hy))
+        d.polygon(
+            [(hx - 14, hy - 10), (hx - 12, hy - 28), (hx + 11, hy - 27), (hx + 13, hy - 10)],
+            fill="#1a120d",
+        )
+        d.line([(hx - 13, hy - 11), (hx + 12, hy - 11)], fill="#4a3524", width=1)
+    elif headgear == "hijab":
+        d = layer_fn("hijab", (hx, hy))
+        d.polygon(
+            [
+                (hx - 16, hy - 12),
+                (hx - 10, hy - 24),
+                (hx + 8, hy - 23),
+                (hx + 12, hy - 12),
+                (hx + 7, hy + 14),
+                (hx + 16, hy + 38),
+                (hx - 22, hy + 38),
+                (hx - 18, hy + 4),
+            ],
+            fill="#1f1611",
+        )
+    elif headgear == "caping":
+        d = layer_fn("caping", (hx, hy))
+        d.polygon(
+            [(hx - 32, hy - 11), (hx, hy - 34), (hx + 34, hy - 11)],
+            fill=accent or "#5b412a",
+        )
+        d.line([(hx - 32, hy - 11), (hx + 34, hy - 11)], fill="#2b1d12", width=2)
+    elif headgear == "ponytail":
+        d = layer_fn("hair", (hx, hy))
+        d.pieslice((hx - 14, hy - 24, hx + 13, hy + 2), 165, 354, fill="#1f1713")
+        d.polygon(
+            [(hx - 14, hy - 6), (hx - 24, hy - 2), (hx - 22, hy + 18), (hx - 13, hy + 12)],
+            fill="#1f1713",
+        )
+    elif headgear == "long_hair":
+        d = layer_fn("hair", (hx, hy))
+        d.pieslice((hx - 15, hy - 24, hx + 13, hy + 2), 165, 354, fill="#1c1410")
+        d.polygon(
+            [(hx - 16, hy - 8), (hx - 6, hy - 6), (hx - 10, hy + 48), (hx - 22, hy + 44)],
+            fill="#1c1410",
+        )
+    elif headgear == "blangkon":
+        d = layer_fn("blangkon", (hx, hy))
+        d.polygon(
+            [(hx - 16, hy - 9), (hx - 11, hy - 25), (hx + 11, hy - 23), (hx + 13, hy - 9)],
+            fill="#3b281a",
+        )
+        d.ellipse((hx - 23, hy - 14, hx - 11, hy - 2), fill="#2e1f14")
+    elif headgear == "short_hair":
+        d = layer_fn("hair", (hx, hy))
+        d.pieslice((hx - 14, hy - 24, hx + 12, hy + 1), 170, 350, fill="#1f1712")
+    # "bald" draws no hair layer
+
+
 def puppet(person, action="stand", t=0, view="side", strength=1, parts=None):
     canvas = Image.new("RGBA", (180, 240))
     p = pose(action, t, strength)
@@ -46,6 +412,7 @@ def puppet(person, action="stand", t=0, view="side", strength=1, parts=None):
         im = Image.new("RGBA", canvas.size)
         d = ImageDraw.Draw(im)
         records[name] = (im, pivot)
+        return d
 
     im = None
     d = None
@@ -71,52 +438,89 @@ def puppet(person, action="stand", t=0, view="side", strength=1, parts=None):
         return ex, ey
 
     if person["kind"] != "human":
-        k = ARCHETYPES.index(person["kind"]) if person["kind"] in ARCHETYPES else 0
-        length = 20 if k == 4 else 0
+        kind = person["kind"]
+        k = ARCHETYPES.index(kind) if kind in ARCHETYPES else 0
+        length = 20 if kind == "duduk_diam" else 0
+        pattern = person.get("pattern", "plaid" if kind == "sosok_sarung_kotak" else "stitches")
         layer("body", (89, 100))
         d.polygon([(75, 93), (101, 93), (109, 205), (73, 208)], fill="#241b16")
         layer("shroud", (89, 61))
-        d.polygon(
-            [
-                (64, 221),
-                (69, 179),
-                (70, 89),
-                (76 - k, 61),
-                (81, 42),
-                (91, 35),
-                (102, 42),
-                (107, 67),
-                (113 + k * 2, 85),
-                (110, 165),
-                (119, 219),
-                (98, 215),
-                (88, 221),
-            ],
-            fill="#241c17",
-        )
-        for i in range(3):
-            d.line(
-                [(81 + i * 5, 54), (76 + i * 5, 94), (79 + i * 5, 145 - length)],
-                fill="#55402b",
-                width=1,
-            )
-        if k == 1:
-            d.ellipse((74, 42, 104, 81), fill="#171512")
-        elif k == 2:
+        if kind == "pocong":
+            # Tied white-grey burial shroud silhouette with top knot.
             d.polygon(
-                [(81, 41), (73, 65), (65, 153), (76, 131), (83, 66)], fill="#181510"
+                [
+                    (80, 22), (88, 12), (96, 22), (92, 34),
+                    (104, 46), (106, 70), (112, 92), (107, 178),
+                    (100, 218), (80, 218), (74, 178), (70, 92), (76, 68), (77, 46),
+                ],
+                fill="#5d5247",
             )
-        elif k == 3:
-            d.rectangle((91, 32, 117, 222), fill=(0, 0, 0, 0))
-        elif k == 5:
+            for ty in (35, 86, 152, 202):
+                d.line([(72, ty), (108, ty)], fill="#261c15", width=3)
+        elif kind == "tanpa_wajah":
+            # Smooth flat-faced profile silhouette (like Yang Duduk di Tunggul reveal).
             d.polygon(
-                [(78, 67), (57, 82), (54, 146), (63, 131), (69, 91), (82, 88)],
-                fill="#251b16",
+                [
+                    (66, 220), (70, 96), (78, 74), (77, 46),
+                    (86, 36), (100, 38), (101, 74), (112, 94),
+                    (114, 219),
+                ],
+                fill="#1f1712",
             )
-        elif k == 6:
+        elif kind == "rambut_panjang":
             d.polygon(
-                [(82, 36), (78, 23), (87, 29), (91, 13), (97, 34)], fill="#241b15"
+                [
+                    (64, 220), (68, 86), (74, 46), (89, 34),
+                    (104, 46), (110, 88), (115, 220),
+                ],
+                fill="#221914",
             )
+            for strand in range(-4, 5):
+                sx = 89 + strand * 4
+                d.line([(sx, 40), (sx + strand * 2, 176)], fill="#140e0a", width=2)
+        elif kind == "bayangan_tinggi":
+            d.polygon(
+                [
+                    (60, 226), (62, 76), (74, 42), (89, 26),
+                    (104, 42), (118, 76), (120, 226),
+                ],
+                fill="#19120e",
+            )
+        else:
+            d.polygon(
+                [
+                    (64, 221),
+                    (69, 179),
+                    (70, 89),
+                    (76 - min(k, 6), 61),
+                    (81, 42),
+                    (91, 35),
+                    (102, 42),
+                    (107, 67),
+                    (113 + min(k, 6) * 2, 85),
+                    (110, 165),
+                    (119, 219),
+                    (98, 215),
+                    (88, 221),
+                ],
+                fill="#241c17",
+            )
+            _draw_entity_pattern(d, pattern, length)
+            if kind == "penunggu_sumur":
+                d.polygon(
+                    [(81, 41), (73, 65), (65, 153), (76, 131), (83, 66)], fill="#181510"
+                )
+            elif kind == "balik_pintu":
+                d.rectangle((91, 32, 117, 222), fill=(0, 0, 0, 0))
+            elif kind == "bahu_panjang":
+                d.polygon(
+                    [(78, 67), (57, 82), (54, 146), (63, 131), (69, 91), (82, 88)],
+                    fill="#251b16",
+                )
+            elif kind == "balik_pohon":
+                d.polygon(
+                    [(82, 36), (78, 23), (87, 29), (91, 13), (97, 34)], fill="#241b15"
+                )
         if action == "head_tilt":
             region = im.crop((62, 30, 111, 79))
             im.paste((0, 0, 0, 0), (62, 30, 111, 79))
@@ -137,8 +541,17 @@ def puppet(person, action="stand", t=0, view="side", strength=1, parts=None):
                 (89, 61),
             )
     else:
+        cat = parts_catalog()
+        build_cfg = cat["builds"].get(person.get("build", "adult"), cat["builds"]["adult"])
+        tw = build_cfg["torso_w"]
+        hunch = build_cfg["hunch"]
+        outfit = person.get("outfit", "sarung_selempang")
+        headgear = person.get("headgear", "gelung_ikat")
+        prop = person.get("prop", "lantern")
+        accent = person.get("accent_color") or person.get("sash_color", "")
+
         hip = (86, 142 + p["drop"])
-        shoulder = (88 + p["lean"], 91 + p["drop"])
+        shoulder = (88 + p["lean"] + hunch, 91 + p["drop"])
         for i, side in enumerate(["far", "near"]):
             col = ["#37281d", "#241b15"][i]
             a = p["leg"] * (1 if i else -1)
@@ -161,40 +574,65 @@ def puppet(person, action="stand", t=0, view="side", strength=1, parts=None):
             )
         layer("sarong", hip)
         x, y = hip
-        d.polygon(
-            [
-                (x - 14, y - 14),
-                (x + 13, y - 14),
-                (x + 16, y + 38),
-                (x + 2, y + 34),
-                (x - 14, y + 39),
-                (x - 18, y + 36),
-            ],
-            fill="#38281e",
-        )
-        for i in range(5):
-            d.line([(x - 10 + i * 5, y - 7), (x - 12 + i * 6, y + 32)], fill="#5c4029")
+        if outfit == "gamis_rok":
+            d.polygon(
+                [
+                    (x - 14 * tw, y - 14),
+                    (x + 13 * tw, y - 14),
+                    (x + 20 * tw, y + 66),
+                    (x - 20 * tw, y + 66),
+                ],
+                fill="#291d16",
+            )
+        elif outfit == "jubah":
+            d.polygon(
+                [
+                    (x - 16 * tw, y - 16),
+                    (x + 15 * tw, y - 16),
+                    (x + 22 * tw, y + 70),
+                    (x - 22 * tw, y + 70),
+                ],
+                fill="#241a14",
+            )
+        elif outfit != "celana_jaket":
+            d.polygon(
+                [
+                    (x - 14 * tw, y - 14),
+                    (x + 13 * tw, y - 14),
+                    (x + 16 * tw, y + 38),
+                    (x + 2, y + 34),
+                    (x - 14 * tw, y + 39),
+                    (x - 18 * tw, y + 36),
+                ],
+                fill="#38281e",
+            )
+            for i in range(5):
+                d.line([(x - 10 + i * 5, y - 7), (x - 12 + i * 6, y + 32)], fill="#5c4029")
+            if outfit == "sarung_kemeja":
+                for hy_line in (y + 2, y + 14, y + 26):
+                    d.line([(x - 14 * tw, hy_line), (x + 14 * tw, hy_line)], fill="#5c4029")
         layer("torso", hip)
         x, y = shoulder
         d.polygon(
             [
-                (x - 10, y - 4),
-                (x + 7, y - 3),
-                (x + 15, y + 14),
-                (x + 9, y + 40),
-                (x + 12, y + 53),
-                (x - 18, y + 52),
-                (x - 14, y + 28),
-                (x - 18, y + 10),
+                (x - 10 * tw, y - 4),
+                (x + 7 * tw, y - 3),
+                (x + 15 * tw, y + 14),
+                (x + 9 * tw, y + 40),
+                (x + 12 * tw, y + 53),
+                (x - 18 * tw, y + 52),
+                (x - 14 * tw, y + 28),
+                (x - 18 * tw, y + 10),
             ],
             fill="#241c17",
         )
-        layer("sash", shoulder)
-        d.polygon(
-            [(x - 13, y + 1), (x - 8, y - 3), (x + 12, y + 31), (x + 9, y + 40)],
-            fill=person.get("sash_color", "#765336"),
-        )
-        d.line([(x - 11, y), (x + 10, y + 36)], fill="#bd8d56")
+        if outfit == "sarung_selempang":
+            layer("sash", shoulder)
+            d.polygon(
+                [(x - 13, y + 1), (x - 8, y - 3), (x + 12, y + 31), (x + 9, y + 40)],
+                fill=accent or "#765336",
+            )
+            d.line([(x - 11, y), (x + 10, y + 36)], fill="#bd8d56")
         layer("neck", shoulder)
         d.polygon(
             [(x - 6, y + 2), (x - 4, y - 17), (x + 5, y - 14), (x + 6, y + 3)],
@@ -216,22 +654,7 @@ def puppet(person, action="stand", t=0, view="side", strength=1, parts=None):
             wx, wy = wrist
             d.ellipse((wx - 4, wy - 3, wx + 5, wy + 7), fill="#302218")
             if i:
-                layer("lantern", wrist)
-                d.arc(
-                    (wx - 7, wy + 3, wx + 7, wy + 22), 180, 360, fill="#463322", width=2
-                )
-                d.polygon(
-                    [
-                        (wx - 9, wy + 15),
-                        (wx + 9, wy + 15),
-                        (wx + 7, wy + 36),
-                        (wx - 7, wy + 36),
-                    ],
-                    fill="#2d2117",
-                )
-                d.rectangle((wx - 5, wy + 19, wx + 5, wy + 31), fill="#cf9357")
-                d.ellipse((wx - 2, wy + 21, wx + 2, wy + 31), fill="#ffe0a1")
-                d.line([(wx, wy + 17), (wx, wy + 33)], fill="#513522")
+                _draw_prop(layer, prop, wrist)
         hx = x + p["head"] * 0.35
         hy = y - 23
         layer("head", (hx, hy + 10))
@@ -251,29 +674,7 @@ def puppet(person, action="stand", t=0, view="side", strength=1, parts=None):
             ],
             fill="#241913",
         )
-        layer("hair", (hx, hy))
-        d.ellipse((hx - 22, hy - 8, hx - 9, hy + 6), fill="#201813")
-        d.pieslice((hx - 14, hy - 24, hx + 13, hy + 2), 165, 354, fill="#211915")
-        layer("headband", (hx, hy))
-        d.polygon(
-            [
-                (hx - 15, hy - 10),
-                (hx + 10, hy - 17),
-                (hx + 13, hy - 13),
-                (hx - 12, hy - 6),
-            ],
-            fill="#85603d",
-        )
-        d.polygon(
-            [
-                (hx - 11, hy - 7),
-                (hx - 23, hy - 12),
-                (hx - 34, hy - 8),
-                (hx - 21, hy - 7),
-                (hx - 28, hy + 2),
-            ],
-            fill="#4d3423",
-        )
+        _draw_headgear(layer, headgear, hx, hy, accent)
     for name, (piece, pivot) in records.items():
         canvas.alpha_composite(piece)
         if parts:
@@ -291,7 +692,6 @@ def puppet(person, action="stand", t=0, view="side", strength=1, parts=None):
     elif view == "back":
         canvas = ImageOps.mirror(canvas)
     elif view in ("front", "three_quarter"):
-        # Front reference hides the side-profile nose and widens the torso.
         if view == "front" and person["kind"] == "human":
             head = records["head"][1]
             cx, cy = head
