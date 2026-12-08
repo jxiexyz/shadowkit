@@ -1,0 +1,21 @@
+# Observasi terkurasi. Waktu dalam detik merujuk ke tabel pada dokumen sumber.
+- source: references/yang_duduk_di_tunggul.md
+  start_s: 69.93
+  cues: [mengitari, memutari, mengelilingi]
+  experiment: Pertahankan sumbu jalan. Tunjukkan lintasan dua tokoh di wide, potong ke kaki, lalu kembali ke posisi objek yang tetap.
+  assets: [tampak samping pejalan, siklus langkah, alas objek, latar jalan bersih]
+- source: references/yang_duduk_di_tunggul.md
+  start_s: 95.03
+  cues: [mengintip, mengintai]
+  experiment: Mulai dari figur di celah pintu, balik ke apa yang terlihat dari dalam, lalu rapatkan ke profil pengamat.
+  assets: [kepala profil, kusen depan terpisah, daun pintu, latar luar]
+- source: references/yang_duduk_di_tunggul.md
+  start_s: 138.63
+  cues: [menarik kain, menarik sarung, menyingkap]
+  experiment: Tahan dua figur pada kontak. Potong ke reaksi sesudah tangan dan kain terpisah dengan jelas.
+  assets: [lengan berporos, tangan menggenggam, kain terpasang, kain terlepas, badan di balik kain]
+- source: references/yang_duduk_di_tunggul.md
+  start_s: 214.43
+  cues: [celah pintu, bawah pintu]
+  experiment: Pasang kamera setinggi lantai. Gerakkan bayangan di bidang cahaya lalu tahan pintu kosong saat tokoh mendengar bunyi.
+  assets: [lantai, dasar pintu, bidang cahaya, mask bayangan]

@@ -1,4 +1,5 @@
 # Analisis Referensi Video Penuh (Teater Bayang Naratif)
+Untuk pemeriksaan ulang pada MP4 unggahan, termasuk urutan shot serta kebutuhan rig dan set, baca [catatan per shot](yang_duduk_di_tunggul.md). Angka cut di ringkasan awal adalah estimasi.
 
 ## Spesifikasi Teknis Terverifikasi
 - **Sumber**: Video penuh `ssstik.io_1796723517138.mp4` (*"Yang Duduk di Tunggul"*, 250,37 detik).
