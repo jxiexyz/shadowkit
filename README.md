@@ -6,6 +6,8 @@ A Linux production kit for turning stories into shadow theater horror films. The
 
 ## For writer agents
 
+[Build a new cast and set, and direct a spoken scene](docs/paper_stage.md) with the runnable ferry-landing example.
+
 Start from the [agent workbench](AGENTS.md) and the [treatment example](docs/story_room.md). The `brief` command compares story angles against previous episodes, `plan` uses per-story authored beats, and `learn` stores corrections from reviewed shots.
 
 ## Start with one story

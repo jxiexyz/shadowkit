@@ -1,0 +1,3 @@
+characters:
+  - {id: MARA, name: Mara, build: elder, headgear: conical_hat, outfit: cloak, prop: cane}
+  - {id: FOLDED, name: The Passenger, kind: faceless_figure, pattern: striped, prop: none}

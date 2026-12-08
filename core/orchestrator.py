@@ -166,6 +166,8 @@ def plan(ep, text, c):
 
 def signature(ep, gate):
     files = [ep / "shots.json", ep / "project.yaml", ep / "characters.json"]
+    if (ep / 'sets.yaml').exists():
+        files.append(ep / 'sets.yaml')
     if (ep / "script.json").exists():
         files.append(ep / "script.json")
     if gate in ("storyboard", "preview"):
@@ -197,9 +199,16 @@ def require(ep, c, gate):
 def assets(ep, shots, c):
     from .providers_media import prepare
 
+    recipes = {}
+    if (ep / 'sets.yaml').exists():
+        recipes = load(ep / 'sets.yaml')
+        validate('set_recipes', recipes)
+        unknown = recipes.keys() - load(ROOT / 'assets/environments/catalog.json').keys()
+        if unknown:
+            raise ValueError('Unknown base set: ' + ', '.join(sorted(unknown)))
     prepare(ep, shots, c)
     for loc, kind in sorted({(s["location"], s["lighting"]) for s in shots}):
-        environment_engine.build(ep / "assets" / loc / kind, loc, c, kind)
+        environment_engine.build(ep / "assets" / loc / kind, loc, c, kind, recipes.get(loc, ()))
     for p in load(ep / "characters.json"):
         folder = ep / "assets" / p["id"]
         marker = folder / "key.json"
@@ -243,6 +252,9 @@ def render(ep, c, mode, one=None):
         require(ep, c, "preview")
     assets(ep, shots, c)
     cues = audio_engine.produce(ep, shots, c)
+    from .performance import score
+    cast = load(ep / 'characters.json')
+    save(ep / 'blocking.json', {s['id']: score(s, cues, cast) for s in shots})
     subtitle_engine.write(ep, cues, c)
     selected = [s for s in shots if not one or s["id"] == one]
     if not selected:
@@ -256,7 +268,10 @@ def render(ep, c, mode, one=None):
     if mode == "animate" or one:
         return clips
     listing = ep / "cache/concat.txt"
-    listing.write_text("".join("file '" + p.name + "'\n" for p in clips))
+    # The MP4 container duration is rounded to milliseconds. Give the concat
+    # demuxer frame-derived durations to avoid timestamp drift across cuts.
+    listing.write_text(''.join(f"file '{p.name}'\nduration {s['frames'] / c['fps']:.9f}\n"
+                               for p, s in zip(clips, selected)))
     name = "preview" if mode == "preview" else "episode"
     tmp = ep / "final" / (name + ".partial.mp4")
     out = ep / "final" / (name + ".mp4")

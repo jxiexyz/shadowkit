@@ -3,7 +3,7 @@
 from PIL import Image, ImageDraw, ImageFilter
 import random
 import math
-from .common import ROOT, load, digest, save
+from .common import ROOT, load, digest, save, config
 from .set_dressing import dress
 from .lighting_engine import paper_sky, fog_tile
 
@@ -90,7 +90,7 @@ def grove(d, rng, count, col):
             )
 
 
-def build(folder, loc, cfg, kind):
+def build(folder, loc, cfg, kind, cutouts=()):
     spec = load(ROOT / "assets/environments/catalog.json")[loc]
     folder.mkdir(parents=True, exist_ok=True)
     fingerprint = digest(
@@ -100,6 +100,7 @@ def build(folder, loc, cfg, kind):
         cfg.get("palette"),
         kind,
         spec,
+        cutouts,
         ROOT / "configs/visual_style.yaml",
         ROOT / "configs/lighting_presets.yaml",
         ROOT / "core/set_dressing.py",
@@ -250,6 +251,12 @@ def build(folder, loc, cfg, kind):
             [(x - 2, y + 8), (x + 2, y - rng.randrange(4, 18)), (x + 4, y + 7)],
             fill="#382719",
         )
+    if cutouts:
+        inks = cfg.get('palette') or config('visual_style')['palette']
+        for shape in cutouts:
+            layer = layers[NAMES.index(shape['plane'])]
+            points = [(round(x * (W - 1)), round(y * (H - 1))) for x, y in shape['points']]
+            ImageDraw.Draw(layer).polygon(points, fill=inks[shape['ink']])
     for n, im in zip(NAMES, layers):
         if n in missing:
             stage = folder / (n + ".partial.png")

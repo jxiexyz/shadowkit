@@ -30,7 +30,12 @@ def fog_tile(w, h, seed, density):
         (w, h), Image.Resampling.BICUBIC
     )
     y = np.arange(h)[:, None] / h
-    a = np.asarray(grain) * np.exp(-(((y - 0.78) / 0.11) ** 2)) * density * 0.46
+    # Low crossing banks, with a thinner ribbon high enough to silhouette
+    # heads in a close-up. Keep the space between the banks translucent.
+    x = np.arange(w)[None, :] / w
+    bank = np.exp(-((y - 0.74 - 0.045 * np.sin(12 * x)) / 0.095) ** 2)
+    ribbon = np.exp(-((y - 0.54 - 0.035 * np.cos(19 * x)) / 0.05) ** 2)
+    a = np.asarray(grain) * (bank + 0.48 * ribbon) * density * 0.9
     fog = Image.new("RGBA", (w, h), (255, 209, 144))
     fog.putalpha(Image.fromarray(a.clip(0, 255).astype("uint8")))
     return fog

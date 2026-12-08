@@ -2,6 +2,8 @@
 
 Compose blocking, storyboards, subtitles, and thumbnails for a 9:16 portrait screen.
 
+For a working cast + layered set + VO blocking recipe, start with [the paper stage kit](docs/paper_stage.md).
+
 For a new story, start with the [episode development guide](docs/story_room.md). Use a new episode directory. Treat every story as an opportunity to choose its own point of view, evidence of disturbance, and closing image.
 
 1. Read the source text, then run `brief`. Inspect candidates, keyword evidence, and previous production notes. Note what the audience needs to know and when they should learn it.

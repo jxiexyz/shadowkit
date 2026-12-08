@@ -1,0 +1,4 @@
+{
+  "SH003": {"location": "footpath", "characters": ["MARA"], "actor_x": 0.46, "focus_x": 0.48, "shot_type": "medium_wide", "movement": "pan", "background_action": "fog wind"},
+  "SH004": {"location": "footpath", "characters": ["MARA"], "actor_x": 0.46, "focus_x": 0.46, "shot_type": "medium", "movement": "slow_push", "scale_end": 1.16, "background_action": "fog dust"}
+}

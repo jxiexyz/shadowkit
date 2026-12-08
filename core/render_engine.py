@@ -2,6 +2,7 @@ import math, random, subprocess, os
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 from .common import ROOT, config, load, digest, font, run
 from .camera_engine import gate
+from .performance import score
 from .effects import environment, blend_cut
 from .character_engine import puppet
 from .environment_engine import NAMES, W, H
@@ -50,6 +51,7 @@ class Stage:
         self.size = size
         self.ep = ep
         self.people = load(ep / "characters.json")
+        self.beats = score(shot, cues, self.people)
         self.people_by_id = {p["id"]: idx for idx, p in enumerate(self.people)}
         self.subs = pages(cues, cfg)
         self.styled_subs = styled_pages(cues, cfg)
@@ -103,14 +105,19 @@ class Stage:
         u = min(1, seconds / s["duration"])
         asp = w / h
         title = s["layout"] in ("title", "end")
-        boxes = [gate(s, u, dep, asp, c["camera_intensity"]) for dep in self.depth]
+        beat = next((b for b in self.beats if b['start'] <= seconds < b['end']), None)
+        accent = 0
+        if beat and s['movement'] != 'static':
+            phase = (seconds - beat['start']) / (beat['end'] - beat['start'])
+            accent = math.sin(math.pi * phase) ** 2 * (-1 if beat['accent'] == 'retreat' else 1)
+        boxes = [gate(s, u, dep, asp, c["camera_intensity"], accent) for dep in self.depth]
         img = Image.new("RGBA", (w, h))
         for i, layer in enumerate(self.layers):
             if i == 7:
                 continue
             box = boxes[i]
             if i == 4 and "fog" in s["background_action"]:
-                shift = 6 * math.sin(seconds * 0.28) + (seconds * 2.5) % 16
+                shift = 28 * math.sin(seconds * 0.24) + 9 * math.sin(seconds * 0.51)
                 box = (box[0] + shift, box[1], box[2] + shift, box[3])
             if i == 2 and "tree_sway" in s["background_action"]:
                 shift = 1.2 * math.sin(seconds * 0.9)
@@ -152,7 +159,11 @@ class Stage:
                         )
                         people.append((idx, h_act, hx, 486, 212, False))
                 for actor, act, x, base, height, is_entity in people:
-                    spr = self.actor(actor, act, tick if act != "motionless" else 0)
+                    pose_time = tick
+                    if beat and beat['actor'] == self.people[actor]['id']:
+                        act = beat['action']
+                        pose_time = math.floor((seconds - beat['start']) * c['pose_fps']) / c['pose_fps']
+                    spr = self.actor(actor, act, pose_time if act != "motionless" else 0)
                     ht = round(
                         height
                         / (b - t)
@@ -352,6 +363,7 @@ def shot_clip(ep, s, c, cues):
             ROOT / "core" / (n + ".py")
             for n in (
                 "effects",
+                "performance",
                 "render_engine",
                 "character_engine",
                 "animation_engine",
