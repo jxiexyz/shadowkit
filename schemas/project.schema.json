@@ -1,0 +1,124 @@
+{
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 8,
+      "maximum": 3600
+    },
+    "aspect": {
+      "enum": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ]
+    },
+    "quality": {
+      "enum": [
+        "low",
+        "standard",
+        "high"
+      ]
+    },
+    "provider": {
+      "enum": [
+        "local",
+        "command"
+      ]
+    },
+    "approval_mode": {
+      "enum": [
+        "manual",
+        "autonomous"
+      ]
+    },
+    "concurrency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "camera_intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "animation_intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "fog_density": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "film_grain": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "music_intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "horror_intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "pose_fps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "media_providers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "image",
+          "video",
+          "tts",
+          "audio"
+        ]
+      }
+    },
+    "resolution": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 8192,
+            "multipleOf": 2
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "title",
+    "fps",
+    "duration",
+    "aspect",
+    "quality",
+    "provider",
+    "approval_mode",
+    "concurrency"
+  ]
+}

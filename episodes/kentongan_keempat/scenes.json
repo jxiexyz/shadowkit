@@ -1,0 +1,42 @@
+[
+  {
+    "id": "SC01_jalan_desa",
+    "act": "Bayang pertama",
+    "location": "jalan_desa"
+  },
+  {
+    "id": "SC02_jalan_desa",
+    "act": "Judul",
+    "location": "jalan_desa"
+  },
+  {
+    "id": "SC03_jalan_desa",
+    "act": "Rutinitas",
+    "location": "jalan_desa"
+  },
+  {
+    "id": "SC04_jalan_desa",
+    "act": "Gangguan",
+    "location": "jalan_desa"
+  },
+  {
+    "id": "SC05_jalan_desa",
+    "act": "Mendekat",
+    "location": "jalan_desa"
+  },
+  {
+    "id": "SC06_jalan_desa",
+    "act": "Penyingkapan",
+    "location": "jalan_desa"
+  },
+  {
+    "id": "SC07_jalan_desa",
+    "act": "Sesudahnya",
+    "location": "jalan_desa"
+  },
+  {
+    "id": "SC08_jalan_desa",
+    "act": "Penutup",
+    "location": "jalan_desa"
+  }
+]

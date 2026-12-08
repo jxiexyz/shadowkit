@@ -1,0 +1,24 @@
+test_all_camera_presets (test_assets.AssetTests.test_all_camera_presets) ... ok
+test_all_poses (test_assets.AssetTests.test_all_poses) ... ok
+test_budget_reservation (test_assets.AssetTests.test_budget_reservation) ... ok
+test_catalog (test_assets.AssetTests.test_catalog) ... ok
+test_repair_one_plane (test_assets.AssetTests.test_repair_one_plane) ... ok
+test_story_binding (test_assets.AssetTests.test_story_binding) ... ok
+test_aspects (test_pipeline.StudioTests.test_aspects) ... ok
+test_empty (test_pipeline.StudioTests.test_empty) ... ok
+test_gates (test_pipeline.StudioTests.test_gates) ... ok
+test_hold_and_walk (test_pipeline.StudioTests.test_hold_and_walk) ... ok
+test_integer_timeline (test_pipeline.StudioTests.test_integer_timeline) ... ok
+test_overscan (test_pipeline.StudioTests.test_overscan) ... ok
+test_preserve_story (test_pipeline.StudioTests.test_preserve_story) ... ok
+test_provider_permissions (test_pipeline.StudioTests.test_provider_permissions) ... ok
+test_provider_protocol (test_pipeline.StudioTests.test_provider_protocol) ... ok
+test_rig_parts (test_pipeline.StudioTests.test_rig_parts) ... ok
+test_schema (test_pipeline.StudioTests.test_schema) ... ok
+test_subtitles (test_pipeline.StudioTests.test_subtitles) ... ok
+test_translation (test_pipeline.StudioTests.test_translation) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 2.090s
+
+OK

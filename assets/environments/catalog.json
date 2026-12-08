@@ -1,0 +1,146 @@
+{
+  "jalan_desa": {
+    "family": "village",
+    "variant": 0,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "rumah_kayu": {
+    "family": "interior",
+    "variant": 1,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "teras": {
+    "family": "village",
+    "variant": 2,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "kampung_senja": {
+    "family": "village",
+    "variant": 3,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "hutan_bambu": {
+    "family": "grove",
+    "variant": 4,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "kebun": {
+    "family": "grove",
+    "variant": 5,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "pohon_besar": {
+    "family": "grove",
+    "variant": 6,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "tunggul": {
+    "family": "grove",
+    "variant": 7,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "jalan_setapak": {
+    "family": "grove",
+    "variant": 8,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "kamar_tidur": {
+    "family": "interior",
+    "variant": 9,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "ruang_tamu": {
+    "family": "interior",
+    "variant": 10,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "dapur": {
+    "family": "interior",
+    "variant": 11,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "lorong": {
+    "family": "interior",
+    "variant": 12,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "jendela": {
+    "family": "interior",
+    "variant": 13,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "pintu_kayu": {
+    "family": "interior",
+    "variant": 14,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "pemakaman": {
+    "family": "grove",
+    "variant": 15,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "persimpangan": {
+    "family": "village",
+    "variant": 16,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  },
+  "rumah_kosong": {
+    "family": "interior",
+    "variant": 17,
+    "light_side": "right",
+    "door": 0.78,
+    "tree": 0.14,
+    "path_y": 0.86
+  }
+}

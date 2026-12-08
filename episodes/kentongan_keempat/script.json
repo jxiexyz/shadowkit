@@ -1,0 +1,59 @@
+[
+  {
+    "act": 0,
+    "line": "",
+    "layout": "omen"
+  },
+  {
+    "act": 1,
+    "line": "",
+    "layout": "title"
+  },
+  {
+    "act": 2,
+    "line": "Ratri membawa lentera ke gardu, seperti setiap petang.",
+    "dialogue": "",
+    "layout": "routine"
+  },
+  {
+    "act": 2,
+    "line": "Di tiang sebelah kanan, seseorang menunggu.",
+    "dialogue": "",
+    "layout": "routine"
+  },
+  {
+    "act": 3,
+    "line": "Kentongan berbunyi tiga kali.",
+    "dialogue": "",
+    "layout": "encounter"
+  },
+  {
+    "act": 4,
+    "line": "Kedua tangan orang itu terlipat.",
+    "dialogue": "",
+    "layout": "reaction"
+  },
+  {
+    "act": 5,
+    "line": "Ratri mengangkat lampunya.",
+    "dialogue": "",
+    "layout": "empty"
+  },
+  {
+    "act": 6,
+    "line": "Lipatan kain itu kosong.",
+    "dialogue": "",
+    "layout": "aftermath"
+  },
+  {
+    "act": 6,
+    "line": "Dari dalam lentera, terdengar ketukan keempat.",
+    "dialogue": "",
+    "layout": "aftermath"
+  },
+  {
+    "act": 7,
+    "line": "",
+    "layout": "end"
+  }
+]

@@ -1,0 +1,348 @@
+import os, re, shutil, platform
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import yaml
+from .common import ROOT, config, load, save, validate, digest, run
+from .resources import workers
+from . import (
+    story_engine,
+    screenplay_engine,
+    shot_planner,
+    environment_engine,
+    character_engine,
+    prompt_engine,
+    storyboard_engine,
+    audio_engine,
+    subtitle_engine,
+    render_engine,
+    quality_control,
+)
+
+
+def doctor():
+    import sys
+
+    return dict(
+        os=platform.platform(),
+        python=sys.version.split()[0],
+        cpus=os.cpu_count(),
+        cpu_model=next(
+            (
+                line.split(":", 1)[1].strip()
+                for line in Path("/proc/cpuinfo").read_text().splitlines()
+                if line.startswith("model name")
+            ),
+            platform.machine(),
+        ),
+        gpu_vram=run(
+            ["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"]
+        ).strip()
+        if shutil.which("nvidia-smi")
+        else None,
+        memory=Path("/proc/meminfo").read_text().splitlines()[0],
+        cpu_quota=Path("/sys/fs/cgroup/cpu.max").read_text().strip()
+        if Path("/sys/fs/cgroup/cpu.max").exists()
+        else None,
+        free_gib=round(shutil.disk_usage(ROOT).free / 2**30, 2),
+        gpu=list(map(str, Path("/dev").glob("nvidia[0-9]*"))),
+        tools={n: shutil.which(n) for n in ["ffmpeg", "ffprobe", "espeak-ng"]},
+        tts_wheel=__import__("importlib.util").util.find_spec("espeakng_loader")
+        is not None,
+        provider="local CPU",
+    )
+
+
+def init(name, template=None):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        raise ValueError("Invalid episode name")
+    ep = ROOT / "episodes" / name
+    ep.mkdir(exist_ok=False)
+    for sub in [
+        "assets",
+        "recordings",
+        "audio",
+        "subtitles",
+        "storyboard",
+        "cache",
+        "final",
+        "approvals",
+        "overrides",
+    ]:
+        (ep / sub).mkdir()
+    base = config("project")
+    if template:
+        base.update(load(ROOT / "templates" / template / "project.yaml"))
+    (ep / "project.yaml").write_text(
+        yaml.safe_dump(base, allow_unicode=True, sort_keys=False)
+    )
+    save(ep / "state.json", {"step": "init"})
+    save(ROOT / ".active.json", name)
+    return ep
+
+
+def settings(ep):
+    c = {**config("project"), **load(ep / "project.yaml")}
+    validate("project", c)
+    if c.get("allow_external"):
+        c["_budget_path"] = str(ep / "provider_budget.json")
+    if (ep / "story.json").exists() and not c["title"]:
+        c["title"] = load(ep / "story.json")["title"]
+    return c
+
+
+def plan(ep, text, c):
+    story = story_engine.analyze(text, c)
+    c = dict(c)
+    if c.get("infer_actor_name", True):
+        c["actor_name"] = story["protagonist"]
+    rows = screenplay_engine.screenplay(story, c)
+    if c["provider"] == "command":
+        from providers.adapter import invoke
+
+        invoke(
+            c,
+            "screenplay",
+            {"story": story, "local_draft": rows},
+            ep / "provider-script.json",
+        )
+        rows = load(ep / "provider-script.json")
+    shots, scenes = shot_planner.plan(rows, c)
+    if (ep / "direction.json").exists():
+        edits = load(ep / "direction.json")
+        for shot in shots:
+            shot.update(edits.get(shot["id"], {}))
+    quality_control.timeline(shots, c)
+    (ep / "story.txt").write_text(text)
+    save(ep / "story.json", story)
+    save(ep / "script.json", rows)
+    for scene in scenes:
+        validate("scene", scene)
+    save(ep / "scenes.json", scenes)
+    save(ep / "shots.json", shots)
+    save(ep / "characters.json", character_engine.bible(c))
+    env = load(ROOT / "assets/environments/catalog.json")
+    save(ep / "environments.json", {s["location"]: env[s["location"]] for s in scenes})
+    save(
+        ep / "asset_requirements.json",
+        {
+            "cast": sorted({p for s in shots for p in s["characters"]}),
+            "sets": sorted({s["location"] for s in shots}),
+            "foley": sorted({s["sound"] for s in shots}),
+        },
+    )
+    save(
+        ep / "prompts.json",
+        [
+            prompt_engine.compile_prompt(
+                s, c, character_engine.bible(c), env[s["location"]]
+            )
+            for s in shots
+        ],
+    )
+    save(ep / "state.json", {"step": "plan", "source_hash": story["source_hash"]})
+
+
+def signature(ep, gate):
+    files = [ep / "shots.json", ep / "project.yaml", ep / "characters.json"]
+    if (ep / "script.json").exists():
+        files.append(ep / "script.json")
+    if gate in ("storyboard", "preview"):
+        files += sorted((ep / "storyboard").glob("board*.jpg"))
+    if gate == "preview":
+        files += [ep / "final/preview.mp4"]
+    return digest(*files)
+
+
+def approve(ep, gate):
+    required = {
+        "script": ep / "shots.json",
+        "storyboard": ep / "storyboard/board-01.jpg",
+        "preview": ep / "final/preview.mp4",
+    }[gate]
+    if not required.exists():
+        raise ValueError("Generate " + gate + " first")
+    save(ep / "approvals" / (gate + ".json"), signature(ep, gate))
+
+
+def require(ep, c, gate):
+    path = ep / "approvals" / (gate + ".json")
+    if c["approval_mode"] == "manual" and (
+        not path.exists() or load(path) != signature(ep, gate)
+    ):
+        raise ValueError("Review then approve " + gate)
+
+
+def assets(ep, shots, c):
+    from .providers_media import prepare
+
+    prepare(ep, shots, c)
+    for loc, kind in sorted({(s["location"], s["lighting"]) for s in shots}):
+        environment_engine.build(ep / "assets" / loc / kind, loc, c, kind)
+    for p in load(ep / "characters.json"):
+        folder = ep / "assets" / p["id"]
+        marker = folder / "key.json"
+        key = digest(
+            p, ROOT / "core/character_engine.py", ROOT / "core/animation_engine.py"
+        )
+        if marker.exists() and load(marker) == key and (folder / "side.png").exists():
+            continue
+        folder.mkdir(exist_ok=True)
+        for view in ["front", "side", "back", "three_quarter"]:
+            img = character_engine.puppet(
+                p, view=view, parts=folder / "parts" if view == "side" else None
+            )
+            img.save(folder / (view + ".png"))
+        img.crop((40, 20, 145, 98)).save(folder / "head.png")
+        for act in ["walk", "sit", "stand", "fear", "idle", "point", "reach", "sweep"]:
+            character_engine.puppet(p, act, 0.3).save(folder / (act + ".png"))
+        save(marker, key)
+
+
+def storyboard(ep, c):
+    require(ep, c, "script")
+    shots = load(ep / "shots.json")
+    assets(ep, shots, c)
+    storyboard_engine.board(ep, shots, c)
+    save(ep / "storyboard/key.json", signature(ep, "script"))
+
+
+def render(ep, c, mode, one=None):
+    require(ep, c, "script")
+    shots = load(ep / "shots.json")
+    quality_control.timeline(shots, c)
+    if (
+        not (ep / "storyboard/key.json").exists()
+        or load(ep / "storyboard/key.json") != signature(ep, "script")
+        or not (ep / "storyboard/board-01.jpg").exists()
+    ):
+        storyboard(ep, c)
+    require(ep, c, "storyboard")
+    if mode == "render":
+        require(ep, c, "preview")
+    assets(ep, shots, c)
+    cues = audio_engine.produce(ep, shots, c)
+    subtitle_engine.write(ep, cues, c)
+    selected = [s for s in shots if not one or s["id"] == one]
+    if not selected:
+        raise ValueError("Unknown shot " + str(one))
+
+    def make(s):
+        return render_engine.shot_clip(ep, s, c, cues)
+
+    with ThreadPoolExecutor(max_workers=workers(c)) as pool:
+        clips = list(pool.map(make, selected))
+    if mode == "animate" or one:
+        return clips
+    listing = ep / "cache/concat.txt"
+    listing.write_text("".join("file '" + p.name + "'\n" for p in clips))
+    name = "preview" if mode == "preview" else "episode"
+    tmp = ep / "final" / (name + ".partial.mp4")
+    out = ep / "final" / (name + ".mp4")
+    run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "1",
+            "-i",
+            listing,
+            "-i",
+            ep / "audio/mix.wav",
+            "-map",
+            "0:v",
+            "-map",
+            "1:a",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-ar",
+            "48000",
+            "-movflags",
+            "+faststart",
+            tmp,
+        ]
+    )
+    report = quality_control.inspect(ep, tmp, shots, c, cues)
+    failed = {k for k, value in report["checks"].items() if not value}
+    if failed and failed <= {"integrated_lufs", "true_peak"}:
+        # Short speech-only mixes can reach the peak ceiling before the integrated target.
+        gain = max(-8, min(8, config("audio_presets")["lufs"] - float(report["lufs"])))
+        adjusted = ep / "audio/mix.corrected.wav"
+        run(
+            [
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-y",
+                "-i",
+                ep / "audio/mix.wav",
+                "-af",
+                f"volume={gain:.3f}dB,aresample=192000,alimiter=limit=0.815:level=0:latency=1,aresample=48000",
+                adjusted,
+            ]
+        )
+        repaired = tmp.with_suffix(".corrected.mp4")
+        run(
+            [
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-y",
+                "-i",
+                tmp,
+                "-i",
+                adjusted,
+                "-map",
+                "0:v",
+                "-map",
+                "1:a",
+                "-c:v",
+                "copy",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-movflags",
+                "+faststart",
+                repaired,
+            ]
+        )
+        second = quality_control.inspect(ep, repaired, shots, c, cues)
+        save(
+            ep / "audio/mastering_retry.json",
+            {
+                "first_lufs": report["lufs"],
+                "gain_db": gain,
+                "final_lufs": second["lufs"],
+            },
+        )
+        if second["passed"]:
+            adjusted.replace(ep / "audio/mix.wav")
+            repaired.replace(tmp)
+        report = second
+    if not report["passed"]:
+        raise ValueError("QC failed; see quality_report.json")
+    os.replace(tmp, out)
+    render_engine.Stage(
+        ep,
+        next((s for s in shots if s["layout"] == "encounter"), shots[0]),
+        c,
+        (960, 540),
+    ).frame(0.4).save(ep / "final/thumbnail.jpg", quality=92)
+    save(
+        ep / "state.json",
+        {
+            "step": mode,
+            "quality": c["quality"],
+            "output": str(out.relative_to(ep)),
+            "checks": "pass",
+        },
+    )
+    return out

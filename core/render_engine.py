@@ -1,0 +1,453 @@
+import math, random, subprocess, os
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
+from .common import ROOT, config, load, digest, font, run
+from .camera_engine import gate
+from .effects import environment, blend_cut
+from .character_engine import puppet
+from .environment_engine import NAMES, W, H
+from .subtitle_engine import pages
+
+
+def dimensions(cfg):
+    w, h = cfg.get("resolution") or config("render_presets")[cfg["quality"]]
+    if cfg["aspect"] == "9:16":
+        w, h = min(w, h), max(w, h)
+    elif cfg["aspect"] == "1:1":
+        w = h = min(w, h)
+    if min(w, h) < 64 or w % 2 or h % 2:
+        raise ValueError("Dimensions must be even and >=64")
+    return w, h
+
+
+def fittext(d, text, width, size):
+    ft = font(size)
+    while d.textlength(text, font=ft) > width and size > 9:
+        size -= 1
+        ft = font(size)
+    return ft
+
+
+def centered(d, x, y, text, ft, color):
+    d.text((round(x), round(y)), text, font=ft, fill=color, anchor="mm")
+
+
+def emblem(d, cx, cy, r, col):
+    # A carved seed around the slit in the kentongan.
+    for k in (-1, 1):
+        pts = [
+            (
+                cx + k * r * math.sin(math.pi * j / 24) ** 0.8,
+                cy - r * 1.5 + 3 * r * j / 24,
+            )
+            for j in range(25)
+        ]
+        d.line(pts, fill=col, width=2)
+    d.line((cx, cy - r, cx, cy + r), fill=col, width=2)
+
+
+class Stage:
+    def __init__(self, ep, shot, cfg, size, cues=()):
+        self.s = shot
+        self.c = cfg
+        self.size = size
+        self.ep = ep
+        self.people = load(ep / "characters.json")
+        self.subs = pages(cues, cfg)
+        self.depth = config("visual_style")["depth"]
+        folder = ep / "assets" / shot["location"] / shot["lighting"]
+        self.layers = [Image.open(folder / (n + ".png")).convert("RGBA") for n in NAMES]
+        override = ep / "overrides" / (shot["id"] + ".background.png")
+        if override.exists():
+            self.layers[0] = Image.open(override).convert("RGBA").resize((W, H))
+        self.previous = None
+        if shot["transition"] in (
+            "cross_dissolve",
+            "foreground_wipe",
+            "doorway_reveal",
+        ):
+            timeline = load(ep / "shots.json")
+            idx = next(i for i, row in enumerate(timeline) if row["id"] == shot["id"])
+            if idx:
+                prior = dict(timeline[idx - 1], transition="hard_cut")
+                self.previous = Stage(ep, prior, cfg, size).frame(
+                    max(0, prior["duration"] - 1 / cfg["fps"])
+                )
+        # Stage-fixed optical shading covers the final gate including actors.
+        import numpy as np
+
+        yy, xx = np.mgrid[: size[1], : size[0]]
+        rr = ((xx / size[0] - 0.52) / 0.64) ** 2 + ((yy / size[1] - 0.48) / 0.72) ** 2
+        self.vignette = Image.new("RGBA", size, (21, 13, 8, 0))
+        self.vignette.putalpha(
+            Image.fromarray(np.uint8(np.clip((rr - 0.12) * 56, 0, 105)))
+        )
+        self.sprites = {}
+        self.static = {}
+        rng = random.Random(cfg["seed"])
+        self.motes = [(rng.random(), rng.random(), rng.random()) for _ in range(24)]
+
+    def actor(self, i, action, t):
+        k = (i, action, round(t, 3))
+        if k not in self.sprites:
+            if len(self.sprites) > 120:
+                self.sprites.clear()
+            self.sprites[k] = puppet(
+                self.people[i], action, t, strength=self.c["animation_intensity"]
+            )
+        return self.sprites[k]
+
+    def frame(self, seconds):
+        s = self.s
+        c = self.c
+        w, h = self.size
+        u = min(1, seconds / s["duration"])
+        asp = w / h
+        title = s["layout"] in ("title", "end")
+        boxes = [gate(s, u, dep, asp, c["camera_intensity"]) for dep in self.depth]
+        img = Image.new("RGBA", (w, h))
+        for i, layer in enumerate(self.layers):
+            if i == 7:
+                continue
+            box = boxes[i]
+            if i == 4 and "fog" in s["background_action"]:
+                shift = 5 * math.sin(seconds * 0.37)
+                box = (box[0] + shift, box[1], box[2] + shift, box[3])
+            if i == 2 and "tree_sway" in s["background_action"]:
+                shift = 1.2 * math.sin(seconds * 0.9)
+                box = (box[0] + shift, box[1], box[2] + shift, box[3])
+            if i == 4:
+                environment(img, s, seconds, u, boxes[3])
+            if i == 5:
+                l, t, r, b = box
+                tick = math.floor(seconds * c["pose_fps"]) / c["pose_fps"]
+                people = []
+                if c["entity_id"] in s["characters"]:
+                    people.append(
+                        (
+                            1,
+                            s.get("entity_action", "motionless"),
+                            s.get("entity_x", 0.755),
+                            454,
+                            118,
+                        )
+                    )
+                if (
+                    c["actor_id"] in s["characters"]
+                    and s["shot_type"] != "point_of_view"
+                ):
+                    x = s.get("actor_x", 0.39)
+                    if s["action"] == "walk":
+                        x = 0.32 + min(0.16, seconds * 0.025)
+                    people.append(
+                        (
+                            0,
+                            s["action"] if s["action"] != "absence" else "freeze",
+                            x,
+                            486,
+                            212,
+                        )
+                    )
+                for actor, act, x, base, height in people:
+                    spr = self.actor(actor, act, tick if act != "motionless" else 0)
+                    ht = round(
+                        height
+                        / (b - t)
+                        * h
+                        * self.people[actor]["height"]
+                        / (1.08 if actor else 1)
+                    )
+                    sw = round(ht * spr.width / spr.height)
+                    spr = spr.resize((max(1, sw), max(1, ht)), Image.Resampling.BICUBIC)
+                    img.alpha_composite(
+                        spr,
+                        (
+                            round((x * W - l) / (r - l) * w - sw * 0.5),
+                            round((base - t) / (b - t) * h - ht * 0.93),
+                        ),
+                    )
+                continue
+            key = (i, tuple(round(a, 1) for a in box))
+            tile = self.static.get(key)
+            if tile is None:
+                tile = layer.transform(
+                    (w, h), Image.Transform.EXTENT, box, Image.Resampling.BILINEAR
+                )
+                if s["movement"] == "rack_focus" and i in [1, 6]:
+                    tile = tile.filter(
+                        ImageFilter.GaussianBlur(abs(u - (0 if i == 1 else 1)) * 2)
+                    )
+                if len(self.static) > 14:
+                    self.static.clear()
+                self.static[key] = tile
+            img.alpha_composite(tile)
+        if s["shot_type"] == "over_shoulder":
+            profile = (
+                self.actor(0, "freeze", 0)
+                .crop((50, 34, 136, 132))
+                .resize((round(h * 0.73), h), Image.Resampling.BICUBIC)
+            )
+            img.alpha_composite(
+                profile.filter(ImageFilter.GaussianBlur(2)),
+                (-round(h * 0.23), round(h * 0.38)),
+            )
+        img.alpha_composite(self.vignette)
+        d = ImageDraw.Draw(img, "RGBA")
+        if not title:
+            for x, y, v in self.motes:
+                px = ((x + 0.003 * seconds * (1 + v)) % 1) * w
+                py = (y + 0.008 * math.sin(seconds * 0.6 + x * 24)) * h
+                if 0.15 * h < py < 0.85 * h and "dust" in s["background_action"]:
+                    d.point((px, py), fill="#c3955d")
+        if title:
+            img = Image.blend(
+                img,
+                Image.new("RGBA", img.size, "#150f0c"),
+                0.87 if s["layout"] == "end" else 0.78,
+            )
+            d = ImageDraw.Draw(img)
+            radius = min(w, h) * 0.033
+            emblem(d, w * 0.5, h * 0.31, radius, "#cda164")
+            centered(
+                d,
+                w * 0.5,
+                h * 0.405,
+                "S H A D O W   F O L K L O R E   S T U D I O",
+                font(min(h * 0.023, w * 0.035), False),
+                "#d8b984",
+            )
+            text = s["title"] if "title" in s else c["title"]
+            centered(
+                d,
+                w * 0.5,
+                h * 0.52,
+                text,
+                fittext(d, text, w * 0.84, h * 0.105),
+                "#f3d7a5",
+            )
+            d.line((w * 0.42, h * 0.61, w * 0.58, h * 0.61), fill="#927047", width=1)
+            centered(
+                d,
+                w * 0.5,
+                h * 0.675,
+                "T E A T E R   B A Y A N G" if s["layout"] == "title" else "T A M A T",
+                font(h * 0.025, False),
+                "#d6b581",
+            )
+        curtain = (
+            s["transition"]
+            if s["transition"] in ("curtain_open", "curtain_close")
+            else next(
+                (
+                    v
+                    for v in ("curtain_open", "curtain_close")
+                    if v in s["background_action"].split()
+                ),
+                None,
+            )
+        )
+        if curtain:
+            p = min(1, u * 2.6)
+            p = p * p * (3 - 2 * p)
+            if curtain == "curtain_close":
+                p = 1 - p
+            extent = round(w * (1 - p) * 0.5)
+            for k in range(extent):
+                value = round(
+                    28
+                    + 23 * (0.5 + 0.5 * math.cos((k - extent) / max(1, w * 0.018))) ** 2
+                )
+                d.line(
+                    (k, 0, k, h), fill=(value, round(value * 0.56), round(value * 0.33))
+                )
+                d.line(
+                    (w - 1 - k, 0, w - 1 - k, h),
+                    fill=(value, round(value * 0.56), round(value * 0.33)),
+                )
+        if self.previous is not None and seconds < 1:
+            img = blend_cut(
+                img, self.previous.convert("RGBA"), s["transition"], u, seconds
+            )
+            d = ImageDraw.Draw(img)
+        if c.get("subtitles", True) and not title:
+            now = s["start"] + seconds
+            for start, end, line in self.subs:
+                if start <= now < end:
+                    lines = line.splitlines()
+                    ft = fittext(
+                        d, max(lines, key=len), w * 0.88, h * c["subtitle_size"]
+                    )
+                    for j, part in enumerate(lines):
+                        d.text(
+                            (w * 0.5, h * 0.926 - (len(lines) - 1 - j) * h * 0.054),
+                            part,
+                            font=ft,
+                            fill=c["subtitle_color"],
+                            anchor="mm",
+                            stroke_width=max(1, round(h / 340)),
+                            stroke_fill="#21170e",
+                        )
+                    break
+        fade = 1
+        if s["transition"] == "fade_black":
+            fade = min(1, (1 - u) * 5)
+        if s["transition"] in ("fade_in", "darkness_reveal"):
+            fade = min(1, u * 5)
+        if fade < 1:
+            img = ImageEnhance.Brightness(img).enhance(max(0.015, fade))
+        return img.convert("RGB")
+
+
+def shot_clip(ep, s, c, cues):
+    w, h = dimensions(c)
+    factor = min(1, (960 if c["quality"] != "high" else 1440) / max(w, h))
+    size = (max(2, round(w * factor / 2) * 2), max(2, round(h * factor / 2) * 2))
+    folder = ep / "cache"
+    folder.mkdir(exist_ok=True)
+    local_cues = [k for k in cues if k["shot"] == s["id"]]
+    source = ep / "assets" / s["location"] / s["lighting"]
+    key = digest(
+        s,
+        c,
+        local_cues,
+        load(ep / "characters.json"),
+        *[source / (n + ".png") for n in NAMES],
+        *sorted((ep / "overrides").glob(s["id"] + ".*")),
+        load(ep / "shots.json")
+        if s["transition"] in ("cross_dissolve", "foreground_wipe", "doorway_reveal")
+        else None,
+        *[
+            ROOT / "core" / (n + ".py")
+            for n in (
+                "effects",
+                "render_engine",
+                "character_engine",
+                "animation_engine",
+                "camera_engine",
+                "subtitle_engine",
+            )
+        ],
+        ROOT / "configs/camera_presets.yaml",
+        ROOT / "configs/visual_style.yaml",
+    )
+    target = folder / (s["id"] + "-" + key[:16] + ".mp4")
+    if target.exists():
+        try:
+            frames = run(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-select_streams",
+                    "v",
+                    "-show_entries",
+                    "stream=nb_frames",
+                    "-of",
+                    "csv=p=0",
+                    target,
+                ]
+            )
+            if int(frames.strip()) == s["frames"]:
+                return target
+        except (ValueError, subprocess.CalledProcessError):
+            pass
+    stage = Stage(ep, s, c, size, local_cues)
+    tmp = target.with_suffix(".partial.mp4")
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-s",
+        f"{size[0]}x{size[1]}",
+        "-r",
+        str(c["fps"]),
+        "-i",
+        "-",
+        "-vf",
+        f"scale={w}:{h}:flags=bicubic,setsar=1",
+        "-filter_threads",
+        "1",
+        "-threads",
+        "2",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "19",
+        "-pix_fmt",
+        "yuv420p",
+        str(tmp),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    reader = None
+    try:
+        external = ep / "overrides" / (s["id"] + ".source.mp4")
+        if external.is_file():
+            reader = subprocess.Popen(
+                [
+                    "ffmpeg",
+                    "-loglevel",
+                    "error",
+                    "-stream_loop",
+                    "-1",
+                    "-i",
+                    str(external),
+                    "-an",
+                    "-vf",
+                    f"fps={c['fps']},scale={size[0]}:{size[1]}:force_original_aspect_ratio=decrease,pad={size[0]}:{size[1]}:(ow-iw)/2:(oh-ih)/2",
+                    "-threads",
+                    "1",
+                    "-frames:v",
+                    str(s["frames"]),
+                    "-f",
+                    "rawvideo",
+                    "-pix_fmt",
+                    "rgb24",
+                    "-",
+                ],
+                stdout=subprocess.PIPE,
+            )
+        for n in range(s["frames"]):
+            sec = n / c["fps"]
+            if reader:
+                frame = Image.frombytes(
+                    "RGB", size, reader.stdout.read(size[0] * size[1] * 3)
+                )
+                if c["subtitles"]:
+                    draw = ImageDraw.Draw(frame)
+                    for start, end, words in stage.subs:
+                        if start <= s["start"] + sec < end:
+                            draw.multiline_text(
+                                (size[0] * 0.5, size[1] * 0.90),
+                                words,
+                                font=font(size[1] * c["subtitle_size"]),
+                                anchor="mm",
+                                align="center",
+                                fill=c["subtitle_color"],
+                                stroke_width=1,
+                                stroke_fill="#21170e",
+                            )
+            else:
+                frame = stage.frame(sec)
+            proc.stdin.write(frame.tobytes())
+        proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError(f"FFmpeg failed: {s['id']}")
+        os.replace(tmp, target)
+    finally:
+        if reader:
+            reader.stdout.close()
+            if reader.poll() is None:
+                reader.terminate()
+            reader.wait()
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        tmp.unlink(missing_ok=True)
+    return target

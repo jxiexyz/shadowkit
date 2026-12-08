@@ -1,0 +1,290 @@
+import wave
+import numpy as np
+from .common import config, save, run, load, digest, ROOT
+from providers.tts.local import speak
+
+TRACKS = [
+    "narration",
+    "dialogue",
+    "ambience",
+    "foley",
+    "environment",
+    "horror",
+    "music",
+]
+
+
+def wav(path, x, sr):
+    with wave.open(str(path), "wb") as f:
+        f.setparams((1, 2, sr, 0, "NONE", "NONE"))
+        f.writeframes(np.int16(np.clip(x, -0.999, 0.999) * 32767).tobytes())
+
+
+def readwav(path, sr):
+    with wave.open(str(path)) as f:
+        if f.getnchannels() != 1 or f.getsampwidth() != 2:
+            raise ValueError("Use mono PCM16 WAV")
+        y = np.frombuffer(f.readframes(f.getnframes()), "<i2").astype(float) / 32768
+        return resample(y, f.getframerate(), sr)
+
+
+def resample(x, old, new):
+    return (
+        np.interp(
+            np.arange(round(len(x) * new / old)) * old / new, np.arange(len(x)), x
+        )
+        if len(x)
+        else x
+    )
+
+
+def effect(name, t, rng):
+    noise = rng.normal(0, 1, len(t))
+    slow = np.interp(
+        t,
+        np.arange(0, t[-1] + 0.11, 0.1),
+        rng.normal(size=len(np.arange(0, t[-1] + 0.11, 0.1))),
+    )
+    if name in ("ketuk", "kentongan", "kayu", "pintu"):
+        return (
+            0.65
+            * np.exp(-t * 6)
+            * (np.sin(2 * np.pi * 187 * t) + 0.35 * np.sin(2 * np.pi * 432 * t))
+            * np.minimum(1, t * 140)
+        )
+    if name == "langkah":
+        return (
+            0.30
+            * np.exp(-t * 13)
+            * (np.sin(2 * np.pi * (85 * t - 12 * t * t)) + 0.22 * noise)
+        )
+    if name == "jangkrik":
+        return (
+            0.12
+            * np.sin(2 * np.pi * 3120 * t)
+            * np.maximum(0, np.sin(t * 9)) ** 8
+            * (0.4 + 0.6 * np.sin(t * 131) ** 2)
+        )
+    if name in ("drone", "gaib"):
+        return 0.13 * (np.sin(2 * np.pi * 55 * t) + 0.55 * np.sin(2 * np.pi * 56.3 * t))
+    rate = {
+        "sapu": 8,
+        "kain": 4,
+        "daun": 14,
+        "lampu": 17,
+        "nafas": 1.5,
+        "bisik": 2.7,
+        "angin": 0.7,
+    }.get(name, 3)
+    return (
+        0.12
+        * (0.34 * noise + slow)
+        * (0.5 - 0.45 * np.cos(t * rate))
+        * np.minimum(1, t * 9)
+        * np.minimum(1, (t[-1] - t) * 6)
+    )
+
+
+def produce(ep, shots, cfg):
+    folder = ep / "audio"
+    folder.mkdir(exist_ok=True)
+    a = config("audio_presets")
+    sr = a["working_rate"]
+    cues = []
+    fingerprint = digest(
+        shots,
+        cfg,
+        a,
+        *sorted((ep / "overrides").glob("*.environment.wav")),
+        ROOT / "core/audio_engine.py",
+        ROOT / "providers/tts/local.py",
+        *[p for p in sorted((ep / "recordings").glob("*.wav"))],
+    )
+    key = folder / "key.json"
+    if (
+        key.exists()
+        and load(key) == fingerprint
+        and all((folder / (n + ".wav")).exists() for n in TRACKS + ["mix"])
+        and (ep / "cues.json").exists()
+    ):
+        return load(ep / "cues.json")
+    handles = {}
+    try:
+        for name in TRACKS + ["mix_raw"]:
+            handles[name] = wave.open(str(folder / (name + ".wav")), "wb")
+            handles[name].setparams((1, 2, sr, 0, "NONE", "NONE"))
+        for idx, s in enumerate(shots):
+            rng = np.random.default_rng(cfg["seed"] + idx)
+            start = round(s["start"] * sr)
+            n = round((s["start"] + s["duration"]) * sr) - start
+            t = np.arange(n) / sr
+            tracks = {k: np.zeros(n) for k in TRACKS}
+            fade = np.minimum(1, t * 4) * np.minimum(1, (t[-1] - t) * 4)
+            tracks["ambience"] = (
+                effect("angin", t, rng) * 0.18 + effect("jangkrik", t, rng) * 0.12
+            ) * fade
+            tracks["music"] = (
+                effect("drone", t + s["start"], rng) * cfg["music_intensity"] * fade
+            )
+            bridge = min(n, round(sr * 0.45))
+            if idx + 1 < len(shots) and shots[idx + 1]["transition"] == "audio_j_cut":
+                tracks["ambience"][-bridge:] += effect(
+                    shots[idx + 1]["sound"], np.arange(bridge) / sr, rng
+                ) * np.linspace(0, 0.30, bridge)
+            if idx and s["transition"] == "audio_l_cut":
+                tracks["ambience"][:bridge] += effect(
+                    shots[idx - 1]["sound"], np.arange(bridge) / sr, rng
+                ) * np.linspace(0.30, 0, bridge)
+            tracks["environment"] = effect("lampu", t, rng) * 0.045 * fade
+            override = ep / "overrides" / (s["id"] + ".environment.wav")
+            if override.is_file():
+                supplied = readwav(override, sr)
+                tracks["environment"][:] = 0
+                count = min(n, len(supplied))
+                tracks["environment"][:count] = supplied[:count] * 0.45 * fade[:count]
+            if s["layout"] in ("encounter", "reaction", "empty"):
+                tracks["horror"] = (
+                    effect("gaib", t, rng) * 0.43 * cfg["horror_intensity"] * fade
+                )
+            offsets = (
+                np.arange(0.55, s["duration"] - 0.1, 0.96)
+                if s["action"] == "walk"
+                else [0.18]
+            )
+            if "tiga kali" in s["narration"].lower():
+                offsets = [s["duration"] * k for k in (0.40, 0.56, 0.72)]
+            if "keempat" in s["narration"].lower():
+                offsets = [s["duration"] * 0.83]
+            for off in offsets:
+                at = int(off * sr)
+                m = min(sr, n - at)
+                if m > 1:
+                    tracks["foley"][at : at + m] += (
+                        effect(
+                            "kentongan"
+                            if any(
+                                k in s["narration"].lower()
+                                for k in ("ketukan", "tiga kali")
+                            )
+                            else s["sound"],
+                            np.arange(m) / sr,
+                            rng,
+                        )
+                        * 0.45
+                    )
+            items = [(k, s[k]) for k in ["narration", "dialogue"] if s[k]]
+            pos = 0.15
+            silence = (
+                min(a["silence_before_reveal"], s["duration"] * 0.17)
+                if idx + 1 < len(shots) and shots[idx + 1]["layout"] == "empty"
+                else 0
+            )
+            for k, line in items:
+                limit = (
+                    (s["duration"] - 0.22 - silence)
+                    * len(line)
+                    / sum(len(v) for _, v in items)
+                )
+                rec = ep / "recordings" / (s["id"] + "-" + k + ".wav")
+                if rec.exists():
+                    voice = readwav(rec, sr)
+                else:
+                    try:
+                        voice, old = speak(
+                            line,
+                            cfg["voice"],
+                            a["voice_speed"],
+                            a["voice_pitch"] + (4 if k == "dialogue" else 0),
+                        )
+                        voice = resample(voice, old, sr)
+                    except (ImportError, OSError):
+                        voice = np.zeros(max(1, round(limit * sr)))
+                        line = "[Narasi panduan] " + line
+                active = np.where(np.abs(voice) > 0.003)[0]
+                if len(active):
+                    voice = voice[
+                        max(0, active[0] - 200) : min(len(voice), active[-1] + 480)
+                    ]
+                if len(voice) > limit * sr:
+                    voice = resample(voice, len(voice), max(1, int(limit * sr)))
+                at = round(pos * sr)
+                voice = voice[: n - at]
+                end = at + len(voice)
+                tracks[k][at:end] = voice * 0.83
+                tracks["music"][at:end] *= a["music_duck"]
+                cues.append(
+                    dict(
+                        shot=s["id"],
+                        start=(start + at) / sr,
+                        end=(start + end) / sr,
+                        text=line,
+                    )
+                )
+                pos = end / sr + 0.025
+            total = np.zeros(n)
+            for k, v in tracks.items():
+                if silence:
+                    stop = n - round(silence * sr)
+                    v[stop:] = 0
+                    win = min(stop, round(0.06 * sr))
+                    v[stop - win : stop] *= np.linspace(1, 0, win)
+                handles[k].writeframesraw(
+                    np.int16(np.clip(v, -0.99, 0.99) * 32767).tobytes()
+                )
+                total += v
+            handles["mix_raw"].writeframesraw(
+                np.int16(np.clip(total, -0.99, 0.99) * 32767).tobytes()
+            )
+    finally:
+        for f in handles.values():
+            f.close()
+    import json, re, subprocess
+
+    target = f"acompressor=threshold=0.065:ratio=4:attack=3:release=75:makeup=1.8,loudnorm=I={a['lufs']}:TP={a['true_peak']}:LRA=9"
+    raw = folder / "mix_raw.wav"
+    scan = subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-i",
+            str(raw),
+            "-af",
+            target + ":print_format=json",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    stats = json.loads(re.findall(r"\{[^{}]+\}", scan.stderr)[-1])
+    measure = "".join(
+        ":" + dest + "=" + stats[src]
+        for dest, src in [
+            ("measured_I", "input_i"),
+            ("measured_TP", "input_tp"),
+            ("measured_LRA", "input_lra"),
+            ("measured_thresh", "input_thresh"),
+            ("offset", "target_offset"),
+        ]
+    )
+    run(
+        [
+            "ffmpeg",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            raw,
+            "-af",
+            target + measure + ":linear=true",
+            "-ar",
+            a["sample_rate"],
+            folder / "mix.wav",
+        ]
+    )
+    raw.unlink()
+    save(ep / "cues.json", cues)
+    save(key, fingerprint)
+    return cues

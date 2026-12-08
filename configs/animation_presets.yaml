@@ -1,0 +1,42 @@
+{
+  "characters": [
+    "idle",
+    "walk",
+    "stand",
+    "sit",
+    "sweep",
+    "turn_head",
+    "look_back",
+    "reach",
+    "point",
+    "open_door",
+    "close_door",
+    "backstep",
+    "fear",
+    "kneel",
+    "fall",
+    "run",
+    "freeze",
+    "motionless",
+    "head_tilt",
+    "apparition",
+    "stretch",
+    "cloth",
+    "absence",
+    "reveal",
+    "transform",
+    "disappear"
+  ],
+  "environment": [
+    "fog",
+    "dust",
+    "tree_sway",
+    "curtain_open",
+    "curtain_close",
+    "lamp",
+    "shadows",
+    "wind",
+    "leaves",
+    "door"
+  ]
+}

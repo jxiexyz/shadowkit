@@ -1,0 +1,2 @@
+# Indeks pengamatan
+Sampel pada contact sheet: 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 42, 45, 48, 55, 63, 73, 95, 105, 115, 125, 135, 145, 155, 165, 175, 185, 195, 205, 215, 225, 235, 245 dan 249 detik. Interval 18–42 dan 73–95 detik sangat renggang sehingga sebuah pengambilan kontinu tidak dapat disimpulkan. Fase naratif dan rata-rata interval adalah pembacaan storyboard sampel. Sumber yang tersedia tidak membawa track audio. Musik, narator, ambience dan Foley demo disusun untuk cerita baru.

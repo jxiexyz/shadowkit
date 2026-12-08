@@ -1,0 +1,18 @@
+{
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "cpus": 3,
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "gpu_vram": null,
+  "memory": "MemTotal:       10207456 kB",
+  "cpu_quota": "200000 100000",
+  "free_gib": 7.31,
+  "gpu": [],
+  "tools": {
+    "ffmpeg": "/usr/bin/ffmpeg",
+    "ffprobe": "/usr/bin/ffprobe",
+    "espeak-ng": null
+  },
+  "tts_wheel": true,
+  "provider": "local CPU"
+}

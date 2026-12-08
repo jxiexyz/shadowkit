@@ -1,0 +1,19 @@
+{
+  "cast": [
+    "LIPAT",
+    "RATRI"
+  ],
+  "sets": [
+    "jalan_desa"
+  ],
+  "foley": [
+    "angin",
+    "decay",
+    "kain",
+    "kayu",
+    "kentongan",
+    "ketuk",
+    "langkah",
+    "nafas"
+  ]
+}

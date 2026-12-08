@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "location": {
+      "enum": [
+        "jalan_desa",
+        "rumah_kayu",
+        "teras",
+        "kampung_senja",
+        "hutan_bambu",
+        "kebun",
+        "pohon_besar",
+        "tunggul",
+        "jalan_setapak",
+        "kamar_tidur",
+        "ruang_tamu",
+        "dapur",
+        "lorong",
+        "jendela",
+        "pintu_kayu",
+        "pemakaman",
+        "persimpangan",
+        "rumah_kosong"
+      ]
+    },
+    "act": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "location",
+    "act"
+  ]
+}

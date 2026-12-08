@@ -1,0 +1,454 @@
+{
+  "basis": "Kelompok komposisi yang tampak. Cut sebenarnya berada di antara sampel. Durasi terminal tak diketahui.",
+  "mean_observation_interval_seconds": 9.222222222222221,
+  "shots": [
+    {
+      "id": 1,
+      "scene": "prolog",
+      "start": 0,
+      "end": 2,
+      "duration": 2,
+      "visual": "Sosok terikat dekat pohon",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 2,
+      "scene": "prolog",
+      "start": 2,
+      "end": 4,
+      "duration": 2,
+      "visual": "Sosok duduk di kamar",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 3,
+      "scene": "prolog",
+      "start": 4,
+      "end": 6,
+      "duration": 2,
+      "visual": "Figur di jendela",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 4,
+      "scene": "judul",
+      "start": 6,
+      "end": 8,
+      "duration": 2,
+      "visual": "Kartu siaran",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 5,
+      "scene": "judul",
+      "start": 8,
+      "end": 12,
+      "duration": 4,
+      "visual": "Judul di tirai",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 6,
+      "scene": "desa",
+      "start": 12,
+      "end": 42,
+      "duration": 30,
+      "visual": "Tirai terbuka ke desa dan figur",
+      "camera": "frontal atau lateral",
+      "subject_movement": "perubahan bukaan tirai terlihat",
+      "transition": "bukaan tirai",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 7,
+      "scene": "desa",
+      "start": 42,
+      "end": 45,
+      "duration": 3,
+      "visual": "Sosok berkain diperbesar",
+      "camera": "dekat/profil",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 8,
+      "scene": "desa",
+      "start": 45,
+      "end": 48,
+      "duration": 3,
+      "visual": "Desa dan teras",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 9,
+      "scene": "desa",
+      "start": 48,
+      "end": 55,
+      "duration": 7,
+      "visual": "Cahaya dari pintu dengan sapu",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 10,
+      "scene": "desa",
+      "start": 55,
+      "end": 63,
+      "duration": 8,
+      "visual": "Profil depan menghalangi figur",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 11,
+      "scene": "desa",
+      "start": 63,
+      "end": 73,
+      "duration": 10,
+      "visual": "Profil kepala",
+      "camera": "dekat/profil",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 12,
+      "scene": "desa",
+      "start": 73,
+      "end": 95,
+      "duration": 22,
+      "visual": "Figur kecil dekat rumah",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 13,
+      "scene": "desa",
+      "start": 95,
+      "end": 105,
+      "duration": 10,
+      "visual": "Penyapu berdiri di kanan",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 14,
+      "scene": "desa",
+      "start": 105,
+      "end": 115,
+      "duration": 10,
+      "visual": "Profil perempuan",
+      "camera": "dekat/profil",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 15,
+      "scene": "desa",
+      "start": 115,
+      "end": 125,
+      "duration": 10,
+      "visual": "Dua sosok berjauhan",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 16,
+      "scene": "desa",
+      "start": 125,
+      "end": 135,
+      "duration": 10,
+      "visual": "Kepala tertutup kain",
+      "camera": "dekat/profil",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 17,
+      "scene": "desa",
+      "start": 135,
+      "end": 145,
+      "duration": 10,
+      "visual": "Detail kain menggantung",
+      "camera": "dekat/profil",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 18,
+      "scene": "desa",
+      "start": 145,
+      "end": 155,
+      "duration": 10,
+      "visual": "Dua sosok berdekatan",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 19,
+      "scene": "desa",
+      "start": 155,
+      "end": 165,
+      "duration": 10,
+      "visual": "Siluet duduk dan berdiri",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 20,
+      "scene": "desa",
+      "start": 165,
+      "end": 175,
+      "duration": 10,
+      "visual": "Profil polos",
+      "camera": "dekat/profil",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 21,
+      "scene": "desa",
+      "start": 175,
+      "end": 185,
+      "duration": 10,
+      "visual": "Lengan memegang kain",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 22,
+      "scene": "desa",
+      "start": 185,
+      "end": 195,
+      "duration": 10,
+      "visual": "Figur membungkuk",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 23,
+      "scene": "akibat",
+      "start": 195,
+      "end": 205,
+      "duration": 10,
+      "visual": "Tumpukan gelap di tanah",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 24,
+      "scene": "akibat",
+      "start": 205,
+      "end": 215,
+      "duration": 10,
+      "visual": "Siluet duduk di kamar",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 25,
+      "scene": "akibat",
+      "start": 215,
+      "end": 235,
+      "duration": 20,
+      "visual": "Sorot dari bawah pintu",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 26,
+      "scene": "akibat",
+      "start": 235,
+      "end": 245,
+      "duration": 10,
+      "visual": "Sosok dan lampu",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 27,
+      "scene": "akibat",
+      "start": 245,
+      "end": 249,
+      "duration": 4,
+      "visual": "Profil dekat lampu",
+      "camera": "dekat/profil",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    },
+    {
+      "id": 28,
+      "scene": "kredit",
+      "start": 249,
+      "end": null,
+      "duration": null,
+      "visual": "Kartu penutup",
+      "camera": "frontal atau lateral",
+      "subject_movement": "gerak kontinu tidak terukur",
+      "transition": "perubahan komposisi, jenis transisi tidak pasti",
+      "confidence": {
+        "composition": "sedang–tinggi",
+        "boundary": "rendah",
+        "motion": "rendah"
+      }
+    }
+  ]
+}

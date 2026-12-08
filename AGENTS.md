@@ -1,0 +1,2 @@
+# Shadow Folklore Studio
+Gunakan main.py melalui CLI dari root proyek. Pertahankan ID episode, karakter dan koordinat dunia. Kontrak data berada di schemas/. Ubah preset pada configs/ dan uji timeline frame, cache, framing, izin provider, serta subtitle. Jalankan python -m unittest discover -s tests -v dan smoke test di episode baru. Jangan menaruh kredensial di repo. Provider eksternal memerlukan persetujuan pemilik aset dan konfigurasi eksplisit per episode. Pertahankan rekaman manual dan sumber cerita.

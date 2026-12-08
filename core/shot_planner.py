@@ -1,0 +1,127 @@
+from .common import config, validate
+from .screenplay_engine import ACTS
+
+
+def plan(rows, cfg):
+    fps = cfg["fps"]
+    total = round(cfg["duration"] * fps)
+    weights = [
+        (
+            0.48
+            if r["layout"] == "omen"
+            else 0.65
+            if r["layout"] == "title"
+            else 0.42
+            if r["layout"] == "end"
+            else max(1, len((r["line"] + " " + r.get("dialogue", "")).split()) / 6)
+        )
+        for r in rows
+    ]
+    if total < len(rows):
+        raise ValueError("Durasi terlalu pendek untuk jumlah beat")
+    frames = []
+    acc = 0
+    for w in weights:
+        acc += w
+        frames.append(len(frames) + 1 + round(acc / sum(weights) * (total - len(rows))))
+    shots = []
+    scenes = {}
+    camera = config("camera_presets")
+    place = "jalan_desa"
+    for i, (r, end) in enumerate(zip(rows, frames)):
+        start = frames[i - 1] if i else 0
+        layout = r["layout"]
+        framing, move, x, action, sfx = {
+            "omen": ("insert", "dolly_in", 0.78, "motionless", "kentongan"),
+            "title": ("wide", "static", 0.5, "stand", "kain"),
+            "routine": ("establishing", "track", 0.49, "walk", "langkah"),
+            "encounter": ("negative_space", "parallax", 0.55, "freeze", "angin"),
+            "reaction": ("close_up", "dolly_in", 0.39, "look_back", "nafas"),
+            "empty": ("reveal", "dolly_in", 0.73, "absence", "ketuk"),
+            "aftermath": ("medium_wide", "drift", 0.46, "fear", "kayu"),
+            "end": ("wide", "static", 0.5, "stand", "decay"),
+        }[layout]
+        line = r["line"].lower()
+        place = next(
+            (
+                p
+                for k, p in [
+                    ("rumah kosong", "rumah_kosong"),
+                    ("persimpangan", "persimpangan"),
+                    ("jalan desa", "jalan_desa"),
+                    ("tunggul", "tunggul"),
+                    ("ruang tamu", "ruang_tamu"),
+                    ("jendela", "jendela"),
+                    ("bambu", "hutan_bambu"),
+                    ("dapur", "dapur"),
+                    ("kamar", "kamar_tidur"),
+                    ("kubur", "pemakaman"),
+                    ("kebun", "kebun"),
+                    ("teras", "teras"),
+                    ("lorong", "lorong"),
+                ]
+                if k in line
+            ),
+            place,
+        )
+        for verb, motion in [
+            ("menyapu", "sweep"),
+            ("berlari", "run"),
+            ("berlutut", "kneel"),
+            ("duduk", "sit"),
+            ("menunjuk", "point"),
+            ("membuka pintu", "open_door"),
+            ("menutup pintu", "close_door"),
+            ("mundur", "backstep"),
+            ("menoleh", "turn_head"),
+        ]:
+            if verb in line:
+                action = motion
+                break
+        sid = f"SC{r['act'] + 1:02}_{place}"
+        scenes[sid] = {"id": sid, "act": ACTS[r["act"]], "location": place}
+        shot = dict(
+            id=f"SH{i + 1:03}",
+            scene_id=sid,
+            frames=end - start,
+            start=start / fps,
+            duration=(end - start) / fps,
+            location=place,
+            shot_type=framing,
+            movement=move,
+            angle="eye-level side profile",
+            scale_start=1,
+            scale_end=1 + camera["movement"][move]["zoom"],
+            action=action,
+            background_action="fog dust lamp tree_sway"
+            + (" door" if action in ("open_door", "close_door") else ""),
+            foreground="rumpun daun dan tiang kayu",
+            lighting="reveal"
+            if layout == "empty"
+            else "night"
+            if layout == "aftermath"
+            else "dusk",
+            emotion=ACTS[r["act"]],
+            suspense=[5, 1, 2, 4, 7, 9, 6, 4][r["act"]],
+            sound=sfx,
+            transition="curtain_open"
+            if layout == "title"
+            else "fade_black"
+            if layout == "end"
+            else "hard_cut",
+            continuity="Pendar dari kanan. Ikat kepala dan selempang tetap. Rumah di kanan lintasan.",
+            narration=r["line"],
+            dialogue=r.get("dialogue", ""),
+            characters=[]
+            if layout in ("title", "end")
+            else [cfg["entity_id"]]
+            if layout == "omen"
+            else [cfg["actor_id"], cfg["entity_id"]]
+            if layout == "encounter"
+            else [cfg["actor_id"]],
+            focus_x=x,
+            layout=layout,
+        )
+        validate("shot", shot)
+        shots.append(shot)
+    return shots, list(scenes.values())
