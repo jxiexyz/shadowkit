@@ -6,6 +6,7 @@ from .common import ROOT, config, load, save, validate, digest, run
 from .resources import workers
 from . import (
     story_engine,
+    story_development,
     screenplay_engine,
     shot_planner,
     environment_engine,
@@ -95,23 +96,42 @@ def plan(ep, text, c):
     c = dict(c)
     if c.get("infer_actor_name", True):
         c["actor_name"] = story["protagonist"]
+    brief = story_development.brief(ep, story, c)
+    c["story_angle"] = brief["selected"]
     rows = screenplay_engine.screenplay(story, c)
-    if c["provider"] == "command":
+    authored = ep / "treatment.yaml"
+    if authored.exists():
+        treatment = load(authored)
+        validate("treatment", treatment)
+        if treatment["source_hash"] != story["source_hash"]:
+            raise ValueError(
+                "treatment.yaml mengacu versi cerita berbeda. Perbarui dari brief atau gunakan episode baru."
+            )
+        rows = treatment["beats"]
+    elif c["provider"] == "command":
         from providers.adapter import invoke
 
         invoke(
             c,
             "screenplay",
-            {"story": story, "local_draft": rows},
+            {"story": story, "local_draft": rows, "angle": brief["candidates"][0]},
             ep / "provider-script.json",
         )
         rows = load(ep / "provider-script.json")
+    validate("treatment", {"source_hash": story["source_hash"], "beats": rows})
     shots, scenes = shot_planner.plan(rows, c)
     if (ep / "direction.json").exists():
         edits = load(ep / "direction.json")
         for shot in shots:
             shot.update(edits.get(shot["id"], {}))
     quality_control.timeline(shots, c)
+    cast = {c["actor_id"], c["entity_id"]}
+    if any(set(s["characters"]) - cast for s in shots):
+        raise ValueError("ID karakter di treatment/direction tidak ada pada bible")
+    save(
+        ep / "story_comparison.json",
+        story_development.comparison(shots, brief["history"]),
+    )
     (ep / "story.txt").write_text(text)
     save(ep / "story.json", story)
     save(ep / "script.json", rows)

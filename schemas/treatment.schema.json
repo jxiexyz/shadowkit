@@ -1,0 +1,231 @@
+{
+  "type": "object",
+  "required": [
+    "source_hash",
+    "beats"
+  ],
+  "properties": {
+    "source_hash": {
+      "type": "string"
+    },
+    "intent": {
+      "type": "string"
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "act",
+          "line",
+          "layout"
+        ],
+        "properties": {
+          "act": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "line": {
+            "type": "string"
+          },
+          "dialogue": {
+            "type": "string"
+          },
+          "layout": {
+            "enum": [
+              "omen",
+              "title",
+              "routine",
+              "encounter",
+              "reaction",
+              "empty",
+              "aftermath",
+              "end"
+            ]
+          },
+          "direction": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "enum": [
+                  "jalan_desa",
+                  "rumah_kayu",
+                  "teras",
+                  "kampung_senja",
+                  "hutan_bambu",
+                  "kebun",
+                  "pohon_besar",
+                  "tunggul",
+                  "jalan_setapak",
+                  "kamar_tidur",
+                  "ruang_tamu",
+                  "dapur",
+                  "lorong",
+                  "jendela",
+                  "pintu_kayu",
+                  "pemakaman",
+                  "persimpangan",
+                  "rumah_kosong"
+                ]
+              },
+              "shot_type": {
+                "enum": [
+                  "extreme_wide",
+                  "establishing",
+                  "wide",
+                  "full_body",
+                  "medium_wide",
+                  "medium",
+                  "medium_close",
+                  "close_up",
+                  "extreme_close",
+                  "over_shoulder",
+                  "point_of_view",
+                  "insert",
+                  "reveal",
+                  "profile",
+                  "negative_space"
+                ]
+              },
+              "movement": {
+                "enum": [
+                  "static",
+                  "dolly_in",
+                  "dolly_out",
+                  "pan",
+                  "tilt",
+                  "track",
+                  "zoom",
+                  "parallax",
+                  "foreground_reveal",
+                  "doorway_reveal",
+                  "rack_focus",
+                  "drift",
+                  "shake",
+                  "reaction_cut"
+                ]
+              },
+              "angle": {
+                "type": "string"
+              },
+              "action": {
+                "enum": [
+                  "idle",
+                  "walk",
+                  "stand",
+                  "sit",
+                  "sweep",
+                  "turn_head",
+                  "look_back",
+                  "reach",
+                  "point",
+                  "open_door",
+                  "close_door",
+                  "backstep",
+                  "fear",
+                  "kneel",
+                  "fall",
+                  "run",
+                  "freeze",
+                  "motionless",
+                  "head_tilt",
+                  "apparition",
+                  "stretch",
+                  "cloth",
+                  "absence",
+                  "reveal",
+                  "transform",
+                  "disappear"
+                ]
+              },
+              "sound": {
+                "type": "string"
+              },
+              "lighting": {
+                "enum": [
+                  "dusk",
+                  "night",
+                  "interior",
+                  "reveal"
+                ]
+              },
+              "focus_x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "suspense": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "transition": {
+                "enum": [
+                  "hard_cut",
+                  "fade_in",
+                  "fade_black",
+                  "cross_dissolve",
+                  "curtain_open",
+                  "curtain_close",
+                  "darkness_reveal",
+                  "foreground_wipe",
+                  "doorway_reveal",
+                  "match_cut",
+                  "audio_j_cut",
+                  "audio_l_cut"
+                ]
+              },
+              "background_action": {
+                "type": "string"
+              },
+              "foreground": {
+                "type": "string"
+              },
+              "characters": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                }
+              },
+              "actor_x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "entity_x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "entity_action": {
+                "enum": [
+                  "motionless",
+                  "head_tilt",
+                  "cloth",
+                  "apparition",
+                  "stretch",
+                  "absence",
+                  "reveal",
+                  "transform",
+                  "disappear"
+                ]
+              }
+            }
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000
+          },
+          "staging_text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

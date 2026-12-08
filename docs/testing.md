@@ -17,3 +17,6 @@ Pada klip uji awal, normalisasi dua lintasan tanpa pengendalian rentang dinamis 
 
 ## Lingkup verifikasi
 Backend yang diuji adalah CPU lokal. Kontrak provider diuji dengan proses lokal dan masukan tiruan. Layanan eksternal, akselerasi GPU, output 4K, penilaian pengucapan oleh pengisi suara, dan pemeriksaan editorial tiap frame belum diuji. Aset raster demo menggunakan panggung 1080 × 608 dan komposit sebelum upscale. Preset high menaikkan resolusi kerja dan ekspor. Detail sumber tetap bergantung pada resolusi plate. Untuk penilaian rasa takut dan kontinuitas gerak gunakan docs/review.md.
+
+## Pengembangan cerita lintas episode
+Empat tes regresi tambahan mencakup pemilihan sudut sesuai bukti pada tiga premis, pengaruh feedback pada episode berikutnya, snapshot yang stabil, treatment dengan urutan dan staging sendiri, serta reproduksi seluruh shot demo. Uji CLI terpisah merender treatment dua beat selama 12 detik, kemudian mencatat masukan dan merencanakan ulang teks yang sama sebagai episode baru. Pembuka berubah dari profile ke wide. Pengukuran ini memverifikasi variasi keputusan dan integrasi renderer. Penilaian mutu cerita tetap memerlukan pembacaan atau penayangan.

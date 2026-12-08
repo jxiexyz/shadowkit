@@ -17,6 +17,7 @@ def plan(rows, cfg):
         )
         for r in rows
     ]
+    weights = [r.get("weight", default) for r, default in zip(rows, weights)]
     if total < len(rows):
         raise ValueError("Durasi terlalu pendek untuk jumlah beat")
     frames = []
@@ -42,6 +43,7 @@ def plan(rows, cfg):
             "end": ("wide", "static", 0.5, "stand", "decay"),
         }[layout]
         line = r["line"].lower()
+        location_hint = r.get("staging_text", line).lower()
         place = next(
             (
                 p
@@ -60,7 +62,7 @@ def plan(rows, cfg):
                     ("teras", "teras"),
                     ("lorong", "lorong"),
                 ]
-                if k in line
+                if k in location_hint
             ),
             place,
         )
@@ -78,6 +80,9 @@ def plan(rows, cfg):
             if verb in line:
                 action = motion
                 break
+        direction = r.get("direction", {})
+        place = direction.get("location", place)
+        move = direction.get("movement", move)
         sid = f"SC{r['act'] + 1:02}_{place}"
         scenes[sid] = {"id": sid, "act": ACTS[r["act"]], "location": place}
         shot = dict(
@@ -122,6 +127,7 @@ def plan(rows, cfg):
             focus_x=x,
             layout=layout,
         )
+        shot.update(direction)
         validate("shot", shot)
         shots.append(shot)
     return shots, list(scenes.values())

@@ -1,4 +1,5 @@
 import re
+from .common import config
 
 ACTS = [
     "Bayang pertama",
@@ -24,46 +25,52 @@ def screenplay(story, cfg):
             {"act": 6, "line": beats[-1], "layout": "aftermath"},
             {"act": 7, "line": "", "layout": "end"},
         ]
-    if len(beats) == 1:
-        beats = [
-            beats[0],
-            "Menjelang gelap, bunyi dari jalan itu terhenti.",
-            "Ada seseorang di ujung jalan.",
-            "Saat ia menoleh lagi, tempat itu kosong.",
-            "Di belakangnya, bunyi itu terdengar lagi.",
-        ]
-    rows = [
-        {"act": 0, "line": "", "layout": "omen"},
-        {"act": 1, "line": "", "layout": "title"},
-    ]
+    angles = config("story_angles")
+    angle = angles[cfg.get("story_angle", "jejak")]
+    opening = dict(
+        act=0,
+        line="",
+        staging_text=beats[0],
+        layout=angle["opening"],
+        direction={"shot_type": angle["frame"], "movement": angle["movement"]},
+    )
+    title = dict(act=1, line="", layout="title")
+    rows = [opening, title]
     for i, line in enumerate(beats):
-        phase = i / max(1, len(beats) - 1)
-        act = (
-            2
-            if phase < 0.2
-            else 3
-            if phase < 0.4
-            else 4
-            if phase < 0.62
-            else 5
-            if phase < 0.80
-            else 6
-        )
         dialogue = re.search('[“"]([^”"]+)[”"]', line)
+        words = line.casefold()
+        if dialogue or any(
+            w in words for w in ("menoleh", "mendengar", "terkejut", "sadar")
+        ):
+            layout, act = "reaction", 4
+        elif any(w in words for w in ("hilang", "padam", "kosong", "lenyap")):
+            layout, act = "empty", 5
+        elif any(w in words for w in ("sosok", "seseorang", "berdiri di", "muncul")):
+            layout, act = "encounter", 3
+        elif i == 0:
+            layout, act = "routine", 2
+        elif i == len(beats) - 1:
+            layout, act = "aftermath", 6
+        else:
+            layout, act = (
+                ("encounter", 3)
+                if rows[-1]["layout"] != "encounter"
+                else ("reaction", 4)
+            )
         rows.append(
-            {
-                "act": act,
-                "line": line
+            dict(
+                act=act,
+                layout=layout,
+                line=line
                 if not dialogue
                 else line.replace(dialogue.group(0), "").strip(),
-                "dialogue": dialogue.group(1) if dialogue else "",
-                "layout": {
-                    2: "routine",
-                    3: "encounter",
-                    4: "reaction",
-                    5: "empty",
-                    6: "aftermath",
-                }[act],
-            }
+                dialogue=dialogue.group(1) if dialogue else "",
+            )
         )
-    return rows + [{"act": 7, "line": "", "layout": "end"}]
+    if cfg.get("story_angle") == "saksi":
+        # Let the first spoken testimony arrive before the title.
+        rows.insert(2, rows.pop(1))
+    elif cfg.get("story_angle") == "ambang":
+        rows[0], rows[1] = rows[1], rows[0]
+    rows.append(dict(act=6, line="", layout=angle["ending"]))
+    return rows + [dict(act=7, line="", layout="end")]

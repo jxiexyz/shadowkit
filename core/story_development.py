@@ -1,0 +1,142 @@
+"""Editorial context shared by local planning, agent-authored beats and providers."""
+
+from .common import config, digest, load, save
+
+
+def opening(shots):
+    return next((s for s in shots if s["layout"] not in ("title", "end")), shots[0])
+
+
+def recent(ep):
+    paths = sorted(
+        (p for p in ep.parent.glob("*/shots.json") if p.parent != ep),
+        key=lambda p: (p.stat().st_mtime_ns, p.parent.name),
+        reverse=True,
+    )
+    result = []
+    for path in paths[:12]:
+        folder = path.parent
+        shots = load(path)
+        if not shots:
+            continue
+        creative = folder / "creative_brief.json"
+        feedback = folder / "lessons.json"
+        source = folder / "story.json"
+        treatment = folder / "treatment.yaml"
+        result.append(
+            {
+                "episode": folder.name,
+                "synopsis": load(source)["synopsis"] if source.exists() else "",
+                "intent": (load(treatment) or {}).get("intent", "")
+                if treatment.exists()
+                else "",
+                "angle": load(creative)["selected"] if creative.exists() else None,
+                "opening": opening(shots)["shot_type"],
+                "sequence": [s["layout"] for s in shots],
+                "last_line": next(
+                    (
+                        s["narration"] or s["dialogue"]
+                        for s in reversed(shots)
+                        if s["narration"] or s["dialogue"]
+                    ),
+                    "",
+                ),
+                "lessons": load(feedback) if feedback.exists() else [],
+            }
+        )
+    return result
+
+
+def brief(ep, story, cfg, refresh=False):
+    path = ep / "creative_brief.json"
+    angles = config("story_angles")
+    key = digest(story["source_hash"], cfg["seed"], angles)
+    if path.exists() and not refresh:
+        old = load(path)
+        if old["key"] == key:
+            return old
+    history = recent(ep)
+    prose = " ".join(story["beats"]).casefold()
+    candidates = []
+    for name, option in angles.items():
+        hits = [word for word in option["cues"] if word in prose]
+        penalty = sum(
+            1
+            for old in history[:5]
+            if old["angle"] == name or old["opening"] == option["frame"]
+        )
+        avoid = [
+            old["episode"]
+            for old in history
+            if any(
+                note.get("avoid_opening") == option["frame"] for note in old["lessons"]
+            )
+        ]
+        candidates.append(
+            dict(
+                avoid_from=avoid,
+                angle=name,
+                evidence=hits,
+                question=option["question"],
+                score=2 * len(hits) - penalty,
+            )
+        )
+    candidates.sort(
+        key=lambda row: (
+            not bool(row["avoid_from"]),
+            row["score"],
+            digest(key, row["angle"]),
+        ),
+        reverse=True,
+    )
+    result = dict(
+        key=key,
+        source_hash=story["source_hash"],
+        selected=candidates[0]["angle"],
+        candidates=candidates,
+        history=history,
+    )
+    save(path, result)
+    return result
+
+
+def comparison(shots, history):
+    sequence = [s["layout"] for s in shots]
+    ending = next(
+        (
+            s["narration"] or s["dialogue"]
+            for s in reversed(shots)
+            if s["narration"] or s["dialogue"]
+        ),
+        "",
+    )
+    return {
+        "matching_structure": [
+            r["episode"] for r in history if sequence == r["sequence"]
+        ],
+        "matching_opening": [
+            r["episode"] for r in history if opening(shots)["shot_type"] == r["opening"]
+        ],
+        "matching_last_line": [
+            r["episode"]
+            for r in history
+            if ending and ending.casefold() == r["last_line"].casefold()
+        ],
+    }
+
+
+def record(ep, lesson, shot_id, avoid_opening=False):
+    if not lesson.strip():
+        raise ValueError("Tuliskan observasi dan percobaan berikutnya")
+    shots = load(ep / "shots.json")
+    if shot_id and not any(s["id"] == shot_id for s in shots):
+        raise ValueError("Shot tidak ada: " + shot_id)
+    path = ep / "lessons.json"
+    entries = load(path) if path.exists() else []
+    entry = dict(shot=shot_id, lesson=lesson.strip(), plan_hash=digest(shots))
+    if avoid_opening:
+        if shot_id and shot_id != opening(shots)["id"]:
+            raise ValueError("--avoid-opening berlaku pada shot pembuka")
+        entry["avoid_opening"] = opening(shots)["shot_type"]
+    if entry not in entries:
+        save(path, entries + [entry])

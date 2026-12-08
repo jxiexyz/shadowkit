@@ -9,7 +9,7 @@ def main():
     p = argparse.ArgumentParser(description="Shadow Folklore Studio • teater bayang")
     p.add_argument(
         "command",
-        choices="doctor init plan storyboard generate-assets animate preview render resume validate approve auto".split(),
+        choices="doctor init brief learn plan storyboard generate-assets animate preview render resume validate approve auto".split(),
     )
     p.add_argument("gate", nargs="?", choices=["script", "storyboard", "preview"])
     p.add_argument(
@@ -21,9 +21,21 @@ def main():
             "cinematic_outro",
         ],
     )
+    p.add_argument(
+        "--draft", action="store_true", help="Buat treatment.yaml awal bila belum ada"
+    )
     p.add_argument("--name")
     p.add_argument("--episode")
     p.add_argument("--story", type=Path)
+    p.add_argument("--refresh", action="store_true", help="Perbarui riwayat pada brief")
+    p.add_argument(
+        "--avoid-opening",
+        action="store_true",
+        help="Kurangi prioritas framing pembuka ini pada cerita berikutnya",
+    )
+    p.add_argument(
+        "--lesson", help="Observasi shot dan percobaan untuk episode berikutnya"
+    )
     p.add_argument("--quality", choices=["low", "standard", "high"])
     p.add_argument("--duration", type=float)
     p.add_argument("--shot")
@@ -62,6 +74,35 @@ def main():
         from core.common import validate
 
         validate("project", c)
+        if cmd == "brief":
+            if not a.story:
+                raise ValueError("Missing --story")
+            story = studio.story_engine.analyze(a.story.read_text(), c)
+            brief = studio.story_development.brief(ep, story, c, a.refresh)
+            if a.draft:
+                import yaml
+
+                rows = studio.screenplay_engine.screenplay(
+                    story, dict(c, story_angle=brief["selected"])
+                )
+                with (ep / "treatment.yaml").open("x", encoding="utf8") as f:
+                    yaml.safe_dump(
+                        {
+                            "source_hash": story["source_hash"],
+                            "intent": "",
+                            "beats": rows,
+                        },
+                        f,
+                        allow_unicode=True,
+                        sort_keys=False,
+                    )
+            print(json.dumps(brief, indent=2, ensure_ascii=False))
+            return
+        if cmd == "learn":
+            if not a.lesson:
+                raise ValueError("Missing --lesson")
+            studio.story_development.record(ep, a.lesson, a.shot, a.avoid_opening)
+            return
         if cmd in ("plan", "auto"):
             if not a.story:
                 raise ValueError("Missing --story")

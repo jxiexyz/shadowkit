@@ -4,6 +4,10 @@ Kit produksi Linux untuk mengubah cerita menjadi film horor teater bayang. Jalur
 
 **Tonton demo** di `episodes/kentongan_keempat/final/episode.mp4`. *Kentongan Keempat* mengikuti Ratri saat membawa lentera ke gardu desa. Folder episode berisi cerita asli, arahan shot, bible, storyboard, semua stem audio, subtitle, state dan laporan QC.
 
+## Untuk agen penulis
+
+Mulai dari [meja kerja agen](AGENTS.md) dan [contoh treatment](docs/story_room.md). Perintah `brief` membandingkan sudut pandang dengan episode terdahulu, `plan` memakai beat yang ditulis per cerita, dan `learn` menyimpan koreksi dari shot yang sudah ditinjau.
+
 ## Mulai dengan satu cerita
 
 Ikuti [instalasi](docs/install.md), lalu jalankan dari root repo.
