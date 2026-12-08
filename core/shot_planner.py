@@ -141,11 +141,7 @@ def plan(rows, cfg):
             emotion=ACTS[r["act"]],
             suspense=[5, 1, 2, 4, 7, 9, 6, 4][r["act"]],
             sound=sfx,
-            transition="curtain_open"
-            if layout == "title"
-            else "fade_black"
-            if layout == "end"
-            else "hard_cut",
+            transition="fade_black" if layout == "end" else "hard_cut",
             continuity="Warm glow from the right. Headband and sash stay consistent. House on the right of the path.",
             narration=r["line"],
             dialogue=r.get("dialogue", ""),

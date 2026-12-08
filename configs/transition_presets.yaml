@@ -2,8 +2,6 @@ hard_cut: 0
 fade_in: 0.8
 fade_black: 0.85
 cross_dissolve: 0.65
-curtain_open: 1.15
-curtain_close: 1.15
 darkness_reveal: 0.75
 foreground_wipe: 0.65
 doorway_reveal: 0.9

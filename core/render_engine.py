@@ -264,36 +264,6 @@ class Stage:
                 font(h * 0.025, False),
                 "#d6b581",
             )
-        curtain = (
-            s["transition"]
-            if s["transition"] in ("curtain_open", "curtain_close")
-            else next(
-                (
-                    v
-                    for v in ("curtain_open", "curtain_close")
-                    if v in s["background_action"].split()
-                ),
-                None,
-            )
-        )
-        if curtain:
-            p = min(1, u * 2.6)
-            p = p * p * (3 - 2 * p)
-            if curtain == "curtain_close":
-                p = 1 - p
-            extent = round(w * (1 - p) * 0.5)
-            for k in range(extent):
-                value = round(
-                    28
-                    + 23 * (0.5 + 0.5 * math.cos((k - extent) / max(1, w * 0.018))) ** 2
-                )
-                d.line(
-                    (k, 0, k, h), fill=(value, round(value * 0.56), round(value * 0.33))
-                )
-                d.line(
-                    (w - 1 - k, 0, w - 1 - k, h),
-                    fill=(value, round(value * 0.56), round(value * 0.33)),
-                )
         if self.previous is not None and seconds < 1:
             img = blend_cut(
                 img, self.previous.convert("RGBA"), s["transition"], u, seconds
