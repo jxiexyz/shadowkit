@@ -41,6 +41,13 @@ python main.py render --episode ember_demo
 python main.py validate --episode ember_demo
 ```
 
+For a location that needs more than a backdrop, use [environment worlds](docs/environment_worlds.md). The orchard builds rows of mixed trees, a residential lane builds houses and fenced parcels, and the city builds storefronts, sidewalks, signals, and a skyline at physical distances. Choose a recipe explicitly or tie it to an exact narration quote. These are reusable, optional Kelir perspective sets; they do not change existing episodes or generate VO.
+
+```bash
+python scripts/environment_demo.py --episode tiga_jalan_pulang
+python main.py render --episode tiga_jalan_pulang
+```
+
 *Ember dari Rumpun* shows one character in front, profile, and rear views through the same bamboo tunnel, then crossing a separate rice-field causeway. The example has sound effects but no voice or title card.
 
 ## Direct the picture from the narration

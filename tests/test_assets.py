@@ -41,7 +41,11 @@ class AssetTests(unittest.TestCase):
 
     def test_catalog(self):
         env = ROOT / "assets/environments"
-        for loc in load(env / "catalog.json"):
+        from core.perspective_stage import presets
+        for loc, spec in load(env / "catalog.json").items():
+            if spec.get("perspective_only"):
+                self.assertTrue(any(loc in r.get("locations",[]) for r in presets().values()))
+                continue
             self.assertTrue(
                 all((env / loc / (layer + ".png")).exists() for layer in NAMES)
             )

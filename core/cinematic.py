@@ -149,11 +149,22 @@ def weighted_pose(pose_map, t, phase, build, *, action, strength=1, offset=0.0,
         p["arms"][0]=two_bone_ik(j["shoulder"],target,P["upper_arm"],P["forearm"],False)
     return p
 
-def setting_evidence(quote):
+def match_places(quote, entries):
+    """Whole phrases; a specific place suppresses its shorter overlapping noun."""
     text=" ".join(quote.casefold().split())
-    return [sid for sid,item in presets()["settings"].items()
-            if any(re.search(r"(?<!\w)"+re.escape(term.casefold())+r"(?!\w)",text)
-                   for term in item["parameters"].get("evidence",()))]
+    hits=[(start,end,sid)
+          for sid,phrases in entries.items() for term in phrases
+          for match in re.finditer(r"(?<!\w)"+re.escape(term.casefold())+r"(?!\w)",text)
+          for start,end in [match.span()]]
+    return [sid for sid in entries if any(
+        key==sid and not any(other!=sid and left<=start and right>=end and
+                            (left,right)!=(start,end) for left,right,other in hits)
+        for start,end,key in hits)]
+
+
+def setting_evidence(quote):
+    return match_places(quote,{sid:item["parameters"].get("evidence",())
+                               for sid,item in presets()["settings"].items()})
 
 
 def visual_setting(visual):

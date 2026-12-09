@@ -1,6 +1,7 @@
 bamboo_arch:
   description: "An amber, arched bamboo tunnel; stations are fixed in the shared world."
   kind: bamboo
+  evidence: [kebun bambu, rumpun bambu, hutan bambu, bamboo grove, bamboo tunnel]
   path_half_width: 1.28
   start_z: -9.0
   end_z: 34.0
@@ -11,8 +12,65 @@ bamboo_arch:
 causeway:
   description: "A raised path between flooded plots, with stable bunds and marker stakes."
   kind: paddy
+  evidence: [sawah, pematang, pematang sawah, petak sawah, rice paddy, rice dike]
   path_half_width: 1.18
   start_z: -10.0
   end_z: 36.0
   spacing: 3.0
   fog_distance: 21
+orchard:
+  description: "Kebun buah dengan jalan tanah, baris pohon beragam, parit kecil, dan tanaman bawah."
+  kind: orchard
+  locations: [garden]
+  evidence: [kebun, kebun buah, kebun mangga, kebun pisang, orchard, fruit garden]
+  palette: orchard_dusk
+  seed: 483
+  path_half_width: 1.32
+  start_z: -15.0
+  end_z: 52.0
+  fog_distance: 21
+  planting:
+    rows: 4
+    setback: 0.89
+    row_spacing: 3.15
+    spacing: 3.65
+    trees: [round, round, column, banana]
+    height: {round: [3.1, 5.5], column: [4.3, 6.6], banana: [2.1, 4.0]}
+housing_lane:
+  description: "Gang perumahan: deretan rumah, pagar dan jalan masuk, pohon pekarangan dan lampu gang."
+  kind: residential
+  locations: [residential]
+  evidence: [perumahan, kompleks rumah, gang perumahan, permukiman, residential lane, housing estate]
+  palette: neighborhood_dusk
+  seed: 194
+  path_half_width: 2.0
+  start_z: -15.0
+  end_z: 56.0
+  fog_distance: 26
+  parcels:
+    spacing: 6.6
+    frontage: [3.55, 5.12]
+    depth: [3.6, 6.1]
+    height: [2.75, 3.65]
+    setback: [1.45, 2.45]
+    roofs: [gable, hip, shed, gable, flat]
+city_street:
+  description: "Jalan kota: pertokoan dan blok bertingkat, trotoar, zebra cross, lampu jalan dan lampu lalu lintas."
+  kind: city
+  locations: [city]
+  evidence: [kota, jalan kota, tengah kota, pusat kota, jalan perkotaan, city, downtown, urban street]
+  palette: urban_blue_hour
+  seed: 92
+  path_half_width: 3.08
+  start_z: -18.0
+  end_z: 73.0
+  fog_distance: 34
+  crossing_z: 6.8
+  parcels:
+    spacing: 9.4
+    frontage: [5.2, 8.05]
+    depth: [4.5, 8.7]
+    height: [6.3, 13.8]
+    setback: [1.72, 3.22]
+    roofs: [flat, shed, flat, flat]
+    skyline: [13.0, 23.0]

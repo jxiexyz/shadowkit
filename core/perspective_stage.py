@@ -6,7 +6,7 @@ from math import atan2, cos, floor, hypot, isfinite, pi, radians, sin, tan
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import cinematic, easing
+from . import cinematic, easing, environment_world
 from .common import config
 from .silhouette_rig import BUILDS, carry_index, figure_image, pose_at
 
@@ -20,6 +20,32 @@ def presets():
     return config("perspective_sets")
 
 
+def setting_evidence(quote):
+    return cinematic.match_places(quote,{key:spec.get("evidence",()) for key,spec in presets().items()})
+
+
+def resolve(world):
+    if world["preset"]!="auto":
+        return world["preset"]
+    matches=setting_evidence(world.get("quote",""))
+    if len(matches)!=1:
+        raise ValueError("world preset auto needs one unambiguous catalog place in the exact narration quote")
+    return matches[0]
+
+
+def dressing_signature(world):
+    preset=resolve(world)
+    spec=presets()[preset]
+    base = {k:world.get(k,spec.get(k,d)) for k,d in
+            (("seed",None),("density",1.),("haze",1.),("palette",None))}
+    return {"preset":preset,**base}
+
+
+def signature_files():
+    from .common import ROOT
+    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"configs/perspective_sets.yaml"]
+
+
 def continuity(before, after):
     """Compare shared ground marks across a cut, independent of framing."""
     a=before.get("kelir",{}).get("perspective")
@@ -30,13 +56,13 @@ def continuity(before, after):
     if "id" in wa or "id" in wb:
         same=wa.get("id")==wb.get("id")
     else:
-        same=before["location"]==after["location"] and wa["preset"]==wb["preset"]
+        same=before["location"]==after["location"] and resolve(wa)==resolve(wb)
     if not same:
         return []
     issues=[]
-    if wa["preset"]!=wb["preset"] or {p["id"]:p for p in wa.get("landmarks",[])} != {
+    if dressing_signature(wa)!=dressing_signature(wb) or {p["id"]:p for p in wa.get("landmarks",[])} != {
             p["id"]:p for p in wb.get("landmarks",[])}:
-        issues.append("A named location or landmark changed world position across the cut")
+        issues.append("A named location changed recipe/dressing or a landmark changed across the cut")
     old={p["id"]:p for p in a.get("actors",[])}
     for p in b.get("actors",[]):
         q=old.get(p["id"])
@@ -78,11 +104,38 @@ def check(shot, cast_ids=None):
     if "cut_reason" in raw and (not isinstance(raw["cut_reason"],str) or not raw["cut_reason"].strip()):
         fail("cut_reason needs an explanation")
     world=raw.get("world")
-    keys(world,("id","preset","landmarks"),"world")
+    keys(world,("id","preset","landmarks","quote","override_reason","seed","density","haze","palette"),"world")
     if "id" in world and (not isinstance(world["id"],str) or not world["id"].strip()):
         fail("world ID must be a non-empty name")
-    if not isinstance(world.get("preset"),str) or world["preset"] not in presets():
+    if not isinstance(world.get("preset"),str) or world["preset"] not in {*presets(),"auto"}:
         fail("unknown world preset")
+    for key in ("quote","override_reason"):
+        if key in world and (not isinstance(world[key],str) or not world[key].strip()):
+            fail(key+" needs text")
+    quote=world.get("quote","")
+    if quote and quote not in shot.get("narration",""):
+        fail("world quote must be an exact excerpt of this shot's narration")
+    try:
+        preset=resolve(world)
+    except ValueError as exc:
+        fail(str(exc))
+    spec=presets()[preset]
+    if spec["kind"] not in environment_world.KINDS | {"paddy","bamboo"}:
+        fail("world recipe has no supported drawing generator")
+    mismatch=(quote and setting_evidence(quote) and setting_evidence(quote)!=[preset]
+              or "locations" in spec and shot["location"] not in spec["locations"])
+    if mismatch and not world.get("override_reason"):
+        fail("world recipe disagrees with location or narration; stage the matching place or give override_reason")
+    controls={"seed","density","haze","palette"}
+    if world.keys() & controls and spec["kind"] not in environment_world.KINDS:
+        fail("dressing controls require a composed world recipe")
+    if "seed" in world and (type(world["seed"]) is not int or not 0<=world["seed"]<=2**31-1):
+        fail("seed must be an integer between 0 and 2147483647")
+    for name,lo,hi in (("density",.60,1.40),("haze",.55,1.70)):
+        if name in world and not _number(world[name],lo,hi):
+            fail(name+" out of bounds")
+    if "palette" in world and (not isinstance(world["palette"],str) or world["palette"] not in environment_world.PALETTES):
+        fail("unknown world palette")
     props=world.get("landmarks",[])
     if not isinstance(props,list):
         fail("landmarks must be a list")
@@ -202,7 +255,9 @@ class Camera:
         return (*self.pixels(local),local[2]) if local[2]>=NEAR else None
 
     def polygon(self,points):
-        src=[self.local(p) for p in points]
+        return self.clip_local([self.local(p) for p in points])
+
+    def clip_local(self,src):
         dest=[]
         for a,b in zip(src[-1:]+src[:-1],src):
             ia,ib=a[2]>=NEAR,b[2]>=NEAR
@@ -234,7 +289,10 @@ class Perspective:
         self.size=size
         self.people={p["id"]:p for p in people}
         self.world=self.raw["world"]
-        self.set=presets()[self.world["preset"]]
+        self.preset=resolve(self.world)
+        self.set=presets()[self.preset]
+        self.dressing=(environment_world.World(self.set,self.world)
+                       if self.set["kind"] in environment_world.KINDS else None)
         self.actors=[]
         self.plates={}
         for actor in self.raw.get("actors",[]):
@@ -297,7 +355,11 @@ class Perspective:
                     rows.append(dict(actor=a["id"],view=view,t=round(t,3),depth=round(base[2],3),
                         screen_base=[round(base[0]/self.size[0],4),round(base[1]/self.size[1],4)],
                         screen_height=round((base[1]-head[1])/self.size[1],4)))
-        return dict(set=self.world["preset"],landmarks=[a["id"] for a in self.world.get("landmarks",[])],samples=rows)
+        result=dict(set=self.preset,landmarks=[a["id"] for a in self.world.get("landmarks",[])],samples=rows)
+        if self.dressing or self.world.get("quote"):
+            result.update(dressing=dressing_signature(self.world),features=self.dressing.features if self.dressing else {},
+                          setting_quote=self.world.get("quote"),override_reason=self.world.get("override_reason"))
+        return result
 
     @staticmethod
     def _terrain(cam, style, spec):
@@ -331,7 +393,7 @@ class Perspective:
                 depth=sum(cam.local(p)[2] for p in coords)/len(coords)
                 slab.append((layer,depth,xy,c))
         # Broken strips on the dirt path establish perspective while keeping edge-to-edge picture.
-        for i in range(floor(start),floor(end),2):
+        for i in range(floor(start),floor(end),2) if self.dressing is None else ():
             for side in (-1,1):
                 lo,hi=sorted((side*(half-.03),side*(half+.025)))
                 color=(55,27,15) if kind=="bamboo" else (81,47,29)
@@ -371,6 +433,8 @@ class Perspective:
                             tip=(x+reach,y-.22-dy,zz+.16*j)
                             poly(1,[(x,y-dy,zz),tip,(x+reach*.48,y-.062-dy,zz+.12)],
                                  tint(cam.local((x,y,zz))[2]+1.2))
+        if self.dressing:
+            slab.extend(self.dressing.marks(cam))
         for p in self.world.get("landmarks",[]):
             x,z=p["position"]
             col=tint(cam.local((x,0,z))[2])
@@ -386,7 +450,7 @@ class Perspective:
         if key not in self.plates:
             if len(self.plates)>=6:
                 self.plates.clear()
-            image=self._terrain(cam,None,self.set).convert("RGBA")
+            image=(self.dressing.terrain(cam) if self.dressing else self._terrain(cam,None,self.set)).convert("RGBA")
             d=ImageDraw.Draw(image)
             marks=self._set_marks(cam,None)
             for layer,depth,pts,c in sorted(marks,key=lambda x:(x[0],-x[1])):

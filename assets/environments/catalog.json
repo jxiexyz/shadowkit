@@ -142,5 +142,13 @@
     "door": 0.78,
     "tree": 0.14,
     "path_y": 0.86
+  },
+  "residential": {
+    "family": "residential", "perspective_only": true, "variant": 18, "light_side": "right",
+    "door": 0.78, "tree": 0.14, "path_y": 0.86
+  },
+  "city": {
+    "family": "city", "perspective_only": true, "variant": 19, "light_side": "right",
+    "door": 0.78, "tree": 0.14, "path_y": 0.86
   }
 }

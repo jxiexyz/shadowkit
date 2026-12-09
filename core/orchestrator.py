@@ -178,6 +178,7 @@ def plan(ep, text, c):
         raise ValueError("Character ID in treatment/direction is not in the character bible")
     from .cinematic import check as check_direction
     from . import narration_sync, perspective_stage
+    env = load(ROOT / "assets/environments/catalog.json")
     for shot in shots:
         if shot.get("kelir", {}).get("direction_v2") is not None and c.get("style_preset")!="kelir_malam":
             raise ValueError(f'{shot["id"]} direction_v2 requires kelir_malam')
@@ -186,6 +187,8 @@ def plan(ep, text, c):
             if c.get("style_preset")!="kelir_malam" or not c.get("portrait_full_bleed"):
                 raise ValueError(f'{shot["id"]} perspective needs full-bleed Kelir Malam')
             perspective_stage.check(shot,cast)
+        if env[shot["location"]].get("perspective_only") and not shot.get("kelir",{}).get("perspective"):
+            raise ValueError(f'{shot["id"]}: {shot["location"]} needs an authored Kelir perspective world (see docs/environment_worlds.md)')
         narration_sync.check(shot)
     # Shot overrides can move a scene after planning; keep the derived manifest complete.
     for shot in shots:
@@ -211,7 +214,6 @@ def plan(ep, text, c):
     save(ep / "shots.json", shots)
     story_editorial.write(ep,story_pass)
     save(ep / "characters.json", characters)
-    env = load(ROOT / "assets/environments/catalog.json")
     save(ep / "environments.json", {s["location"]: env[s["location"]] for s in scenes})
     save(
         ep / "asset_requirements.json",
@@ -249,7 +251,8 @@ def signature(ep, gate):
         if any(s.get("narration_sync") for s in shots):
             files += sorted(p for p in (ep/"recordings").glob("*") if p.is_file())
     if isinstance(shots,list) and any(row.get("kelir",{}).get("perspective") for row in shots):
-        files += [ROOT/"core/perspective_stage.py",ROOT/"configs/perspective_sets.yaml"]
+        from .perspective_stage import signature_files
+        files += signature_files()
     if isinstance(shots,list) and any(row.get("kelir",{}).get("direction_v2") or
                                      row.get("kelir",{}).get("perspective") for row in shots):
         files += [ROOT/"configs/cinematic_presets.yaml",
@@ -291,8 +294,10 @@ def assets(ep, shots, c):
         if unknown:
             raise ValueError('Unknown base set: ' + ', '.join(sorted(unknown)))
     prepare(ep, shots, c)
+    environments=load(ROOT/"assets/environments/catalog.json")
     for loc, kind in sorted({(s["location"], s["lighting"]) for s in shots}):
-        environment_engine.build(ep / "assets" / loc / kind, loc, c, kind, recipes.get(loc, ()))
+        if not environments[loc].get("perspective_only"):
+            environment_engine.build(ep / "assets" / loc / kind, loc, c, kind, recipes.get(loc, ()))
     for p in load(ep / "characters.json"):
         folder = ep / "assets" / p["id"]
         marker = folder / "key.json"

@@ -136,14 +136,20 @@ def inspect(ep, path, shots, c, cues):
     }
     from .environment_engine import NAMES
 
-    missing = [
-        s["id"]
-        for s in shots
-        if not all(
-            (ep / "assets" / s["location"] / s["lighting"] / (n + ".png")).exists()
-            for n in NAMES
+    from .perspective_stage import check as check_perspective
+
+    def set_available(s):
+        if s.get("kelir",{}).get("perspective"):
+            try:
+                check_perspective(s)
+            except ValueError:
+                return False
+            return True
+        return all(
+            (ep/"assets"/s["location"]/s["lighting"]/(n+".png")).exists() for n in NAMES
         )
-    ]
+
+    missing = [s["id"] for s in shots if not set_available(s)]
     checks["assets"] = not missing
     parts = {p["id"] for p in load(ep / "characters.json")}
     checks["cast_ids"] = all(set(s["characters"]) <= parts for s in shots)

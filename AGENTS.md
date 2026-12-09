@@ -18,6 +18,8 @@ For a new story, start with the [episode development guide](docs/story_room.md).
 ## Voice
 The kit has no TTS/voice engine. Voice comes from user-supplied files in `episodes/NAME/recordings/` (`SHxxx-narration.mp3|wav`, `SHxxx-dialogue.mp3|wav`, see `docs/voice_audio.md`; `plan` writes `voice_script.md`). Do not add speech synthesis. Start new episodes with a narrated location/atmosphere picture; never add an automatic title card. Read `docs/visual_staging.md`: ground the set and action in quoted narration, and don't introduce an actor by popping into an unchanged gate. For external narration tied to actions, read `docs/narration_sync.md`: mark real phrases, stage each visual beat, and review actual frames. Missing audio remains silent; no simulated VO.
 
+When the setting must be unmistakable, use [environment worlds](docs/environment_worlds.md). Pick an appropriate world recipe from exact narration evidence (orchard, bamboo and paddy are different places). Stage foreground, midground and distance from the same world marks. Reuse the named world across cuts, but choose the camera after deciding which physical detail and action need to be visible.
+
 ## Workspace map
 - **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml` (classic) and in `docs/kelir_style.md` and `configs/style_presets.yaml` (kelir_malam). Stage kelir shots with a `kelir` block in `direction.json`.
 - **Episode decisions** live in `episodes/NAME/`. `treatment.yaml` structures beats, `direction.json` overrides specific shot details, and `project.yaml` configures production.

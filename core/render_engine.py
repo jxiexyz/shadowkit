@@ -1,5 +1,6 @@
 import math, random, subprocess, os
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
+from .perspective_stage import signature_files as perspective_signature_files
 from .common import ROOT, config, load, digest, font, run
 from .camera_engine import gate
 from .performance import score
@@ -355,12 +356,13 @@ def shot_clip(ep, s, c, cues):
     folder.mkdir(exist_ok=True)
     local_cues = [k for k in cues if k["shot"] == s["id"]]
     source = ep / "assets" / s["location"] / s["lighting"]
+    metric = s.get("kelir",{}).get("perspective")
     key = digest(
         s,
         c,
         local_cues,
         load(ep / "characters.json"),
-        *[source / (n + ".png") for n in NAMES],
+        *[source / (n + ".png") for n in NAMES if not metric],
         *sorted((ep / "overrides").glob(s["id"] + ".*")),
         load(ep / "shots.json")
         if (s["layout"] == "title" or s["transition"] in ("cross_dissolve", "foreground_wipe", "doorway_reveal")
@@ -386,7 +388,7 @@ def shot_clip(ep, s, c, cues):
         ROOT / "configs/visual_style.yaml",
         ROOT / "configs/style_presets.yaml",
         ROOT / "configs/cinematic_presets.yaml",
-        *([ROOT/"core/perspective_stage.py",ROOT/"configs/perspective_sets.yaml"]
+        *(perspective_signature_files()
           if s.get("kelir",{}).get("perspective") else []),
     )
     target = folder / (s["id"] + "-" + key[:16] + ".mp4")
