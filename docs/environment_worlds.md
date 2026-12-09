@@ -1,5 +1,8 @@
 # Latar yang terbaca sebagai tempat
 
+Pada set berlapis dan dunia buatan, [look Kelir amber](kelir_amber_look.md) mengikat palet pada cahaya rendah dan siluet; skala dan geometri tetap independen.
+
+
 Untuk membuat tokoh dan ruang yang bukan preset, pakai [fondasi produksi episode](production_foundation.md).
 
 Gambar kebun perlu jalur tanah, barisan tanam, pohon dengan bentuk berbeda, tanaman bawah, dan lapisan pepohonan di kejauhan. Gang perumahan memakai kavling, banyak rumah dengan atap berbeda, pagar, jalan masuk, pohon halaman, dan lampu gang. Jalan kota butuh skala berbeda: pertokoan, gedung bertingkat yang mundur ke kejauhan, trotoar dan kerb, tiang, zebra cross, dan lampu lalu lintas.

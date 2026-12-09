@@ -425,7 +425,7 @@ class World:
         self.ground_images[key]=Image.fromarray(np.uint8(np.clip(rgb,0,255)),mode="RGB")
         return self.ground_images[key]
 
-    def marks(self,cam):
+    def marks(self,cam,look=None):
         result=[]
         fog=self.spec["fog_distance"]/self.haze
         mist=self.palette["mist"]
@@ -455,5 +455,7 @@ class World:
             # Authored ground uses declared stack order (water, deck, seams).
             # Depth remains physical for distance shading, occluders and actors.
             order=-10000-i if f.layer==0 and i>=authored_start else depth
-            result.append((f.layer,order,xy,mix(color,mist,air*.89)))
+            effective=(look.material(color,depth,f.material,f.layer==0,fog_distance=fog)
+                       if look else mix(color,mist,air*.89))
+            result.append((f.layer,order,xy,effective))
         return result

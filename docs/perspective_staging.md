@@ -1,5 +1,8 @@
 # Kamera dari depan, samping, dan belakang
 
+Pada set berlapis dan dunia buatan, [look Kelir amber](kelir_amber_look.md) mengikat palet pada cahaya rendah dan siluet; skala dan geometri tetap independen.
+
+
 Untuk membuat tokoh dan ruang yang bukan preset, pakai [fondasi produksi episode](production_foundation.md).
 
 Pilih sudut karena tindakan: tatap orang yang datang dan apa yang dibawanya; lihat dari samping ketika ia melintasi patok; potong ke belakang ketika ia meninggalkan tempat. Kamera tidak bergoyang atau miring. Pergantian dibuat lewat blocking dan cut, bukan membalik bentuk karakter seenaknya.

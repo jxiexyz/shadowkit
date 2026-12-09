@@ -43,6 +43,8 @@ python main.py render --episode ember_demo
 python main.py validate --episode ember_demo
 ```
 
+The richer sets and authored worlds default to the [Kelir amber shadow look](docs/kelir_amber_look.md): low rear light, soft floor haze, and subdued material values. Location detail and camera depth stay available without turning silhouettes into brightly colored dioramas.
+
 For a location that needs more than a backdrop, use [environment worlds](docs/environment_worlds.md). The orchard builds rows of mixed trees, a residential lane builds houses and fenced parcels, and the city builds storefronts, sidewalks, signals, and a skyline at physical distances. Choose a recipe explicitly or tie it to an exact narration quote. These are reusable, optional Kelir perspective sets; they do not change existing episodes or generate VO.
 
 ```bash

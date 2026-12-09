@@ -1,0 +1,8 @@
+# Real shared full-bleed presentation for composed and episode-owned worlds.
+# These are lighting controls, not a second set recipe.
+amber_shadow:
+  backlight: 1.0
+  haze: 0.92
+  falloff: 0.69
+  detail: 0.75
+  accent: 0.85

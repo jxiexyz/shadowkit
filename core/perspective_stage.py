@@ -6,7 +6,7 @@ from math import atan2, cos, floor, hypot, isfinite, pi, radians, sin, tan
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import authored_world, cinematic, easing, environment_world
+from . import authored_world, cinematic, easing, environment_world, kelir_look
 from .common import config
 from .silhouette_rig import BUILDS, carry_index, figure_image, pose_at
 
@@ -57,7 +57,8 @@ def dressing_signature(world):
 
 def signature_files():
     from .common import ROOT
-    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"configs/perspective_sets.yaml"]
+    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"core/kelir_look.py",
+            ROOT/"configs/perspective_sets.yaml",ROOT/"configs/kelir_look.yaml"]
 
 
 def continuity(before, after):
@@ -114,7 +115,12 @@ def check(shot, cast_ids=None, definitions=None):
     def keys(obj,allowed,label):
         if not isinstance(obj,dict) or set(obj)-set(allowed):
             fail("invalid "+label)
-    keys(raw,("world","camera","actors","cut_reason"),"fields")
+    keys(raw,("world","camera","actors","cut_reason","look"),"fields")
+    if "look" in raw:
+        try:
+            kelir_look.check(raw["look"])
+        except ValueError as exc:
+            fail(str(exc))
     if "cut_reason" in raw and (not isinstance(raw["cut_reason"],str) or not raw["cut_reason"].strip()):
         fail("cut_reason needs an explanation")
     world=raw.get("world")
@@ -333,6 +339,8 @@ class Perspective:
             self.set=presets()[self.preset]
             self.dressing=(environment_world.World(self.set,self.world)
                            if self.set["kind"] in environment_world.KINDS else None)
+        self.look=(kelir_look.Look(self.raw.get("look"),self.dressing.palette if self.dressing else None)
+                   if self.dressing or "look" in self.raw else None)
         self.actors=[]
         self.plates={}
         for actor in self.raw.get("actors",[]):
@@ -401,6 +409,8 @@ class Perspective:
                           setting_quote=self.world.get("quote"),override_reason=self.world.get("override_reason"))
         if self.original:
             result.update(world_id=self.world["id"],world_name=self.original["name"],pieces=self.dressing.built)
+        if self.look:
+            result["look"]=self.look.summary()
         return result
 
     @staticmethod
@@ -429,11 +439,12 @@ class Perspective:
         dust=(109,53,24)
         def tint(z):
             return _mix(tone,dust,1-np.exp(-max(0,z)/fog))
-        def poly(layer, coords, c):
+        def poly(layer, coords, c, material="wood"):
             xy=cam.polygon(coords)
             if len(xy)>=3:
                 depth=sum(cam.local(p)[2] for p in coords)/len(coords)
-                slab.append((layer,depth,xy,c))
+                shaded=self.look.material(c,depth,material,layer==0,fog_distance=fog) if self.look else c
+                slab.append((layer,depth,xy,shaded))
         # Broken strips on the dirt path establish perspective while keeping edge-to-edge picture.
         for i in range(floor(start),floor(end),2) if self.dressing is None else ():
             for side in (-1,1):
@@ -476,14 +487,14 @@ class Perspective:
                             poly(1,[(x,y-dy,zz),tip,(x+reach*.48,y-.062-dy,zz+.12)],
                                  tint(cam.local((x,y,zz))[2]+1.2))
         if self.dressing:
-            slab.extend(self.dressing.marks(cam))
+            slab.extend(self.dressing.marks(cam,self.look))
         for p in self.world.get("landmarks",[]):
             x,z=p["position"]
             col=tint(cam.local((x,0,z))[2])
             height=1.24 if p["kind"]=="lantern" else .93
             poly(1,[(x-.055,0,z),(x+.06,0,z),(x+.06,height,z),(x-.055,height,z)],col)
             if p["kind"]=="lantern":
-                poly(1,[(x-.145,.86,z),(x+.15,.86,z),(x+.15,1.12,z),(x-.145,1.12,z)],(204,117,52))
+                poly(1,[(x-.145,.86,z),(x+.15,.86,z),(x+.15,1.12,z),(x-.145,1.12,z)],(204,117,52),"light")
         return slab
 
     def picture(self,t):
@@ -492,7 +503,7 @@ class Perspective:
         if key not in self.plates:
             if len(self.plates)>=6:
                 self.plates.clear()
-            image=(self.dressing.terrain(cam) if self.dressing else self._terrain(cam,None,self.set)).convert("RGBA")
+            image=(self.look.layers(cam)[0] if self.look else self._terrain(cam,None,self.set)).convert("RGBA")
             d=ImageDraw.Draw(image)
             marks=self._set_marks(cam,None)
             for layer,depth,pts,c in sorted(marks,key=lambda x:(x[0],-x[1])):
@@ -525,19 +536,20 @@ class Perspective:
                   if a.get("acting") else pose_at(action,t,phase_rad))
             if a.get("bucket"):
                 pose["arms"][carry_index(view,a["bucket"],facing)]=(3+6*sin(2*pi*phase/stride),10)
-            fill=_mix((23,15,10),(74,37,21),min(.47,max(0,(depth-5)/26)))
+            fill=kelir_look.INK if self.look else _mix((23,15,10),(74,37,21),min(.47,max(0,(depth-5)/26)))
             sprite,anchor=figure_image(person,a.get("motion","stand"),t,ht,facing,
                                         color="#%02x%02x%02x"%fill,
                                         extra={"view":view,"authored_pose":pose,"projected_feet":ank,
-                                               "bucket":a.get("bucket"),"no_pattern":True})
+                                               "bucket":a.get("bucket"),"no_pattern":True,
+                                               "bucket_light":.69 if self.look else 1.})
             radius=max(3,ht*.125)
             for j in (1.,.68,.40):
                 r=radius*j
-                d.ellipse((sx-r,sy-r*.14,sx+r,sy+r*.16),fill=_mix((67,28,15),(38,18,12),1-j))
+                d.ellipse((sx-r,sy-r*.14,sx+r,sy+r*.16),fill=_mix((46,23,13),(24,14,9),1-j) if self.look else _mix((67,28,15),(38,18,12),1-j))
             tasks.append((depth,1,(sprite,(round(sx-anchor[0]),round(sy-anchor[1])))))
         for _,kind,item in sorted(tasks,key=lambda x:-x[0]):
             if kind==0:
                 d.polygon(item[0],fill=item[1])
             else:
                 image.alpha_composite(*item)
-        return np.asarray(image.convert("RGB"))
+        return np.asarray(self.look.finish(image,cam) if self.look else image.convert("RGB"))

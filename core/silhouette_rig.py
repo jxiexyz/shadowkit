@@ -552,18 +552,20 @@ def carry_index(view, hand, facing=1):
     return 0 if hand=="right" else 1
 
 
-def draw_bucket(draw, center, scale):
+def draw_bucket(draw, center, scale, light=1.):
     """Outlined handle passes through the very same wrist used by the puppet."""
+    def metal(rgba):
+        return tuple(round(v*light) for v in rgba[:3])+(rgba[3],)
     x,y=center
     w=.079*scale
     h=.143*scale
     top=y+.053*scale
-    draw.arc((x-w,y-.004*scale,x+w,top+.052*scale),180,360,fill=(191,169,135,255),
+    draw.arc((x-w,y-.004*scale,x+w,top+.052*scale),180,360,fill=metal((191,169,135,255)),
              width=max(1,round(scale*.008)))
     draw.polygon([(x-w,top),(x+w,top),(x+w*.72,top+h),(x-w*.72,top+h)],
-                 fill=(142,129,105,255))
+                 fill=metal((142,129,105,255)))
     draw.ellipse((x-w,top-.010*scale,x+w,top+.019*scale),
-                 fill=(94,77,56,255),outline=(193,172,138,255),width=max(1,round(scale*.006)))
+                 fill=metal((94,77,56,255)),outline=metal((193,172,138,255)),width=max(1,round(scale*.006)))
 
 
 def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170F0A", extra=None, strength=1.0):
@@ -622,7 +624,7 @@ def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170
     small.putalpha(mask)
     if carry:
         bucket=Image.new("RGBA",img.size)
-        draw_bucket(ImageDraw.Draw(bucket),carry,s)
+        draw_bucket(ImageDraw.Draw(bucket),carry,s,extra.get("bucket_light",1.))
         small.alpha_composite(bucket.resize(small.size,Image.Resampling.LANCZOS))
     if kind != "human" and not extra.get("no_pattern"):
         small = _pattern(small, None, person.get("pattern", "plain"), "#5A4030")

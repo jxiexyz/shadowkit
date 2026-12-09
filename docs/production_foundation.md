@@ -1,5 +1,8 @@
 # Fondasi produksi ShadowKit: buat film baru, bukan variasi demo
 
+Pada set berlapis dan dunia buatan, [look Kelir amber](kelir_amber_look.md) mengikat palet pada cahaya rendah dan siluet; skala dan geometri tetap independen.
+
+
 ShadowKit menyediakan cara **membangun** tokoh, ruang, dan shot. Yang dibawa ke episode berikutnya adalah engine, metode, dan modul yang masih tepat, bukan alur, cast, komposisi atau suasana demo yang dipaksakan. Pekerjaan baru dimulai dari naskah dan kebutuhan visualnya.
 
 ## Mulai dari episode kosong
