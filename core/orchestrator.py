@@ -179,7 +179,7 @@ def plan(ep, text, c):
     if any(set(s["characters"]) - cast for s in shots):
         raise ValueError("Character ID in treatment/direction is not in the character bible")
     from .cinematic import check as check_direction
-    from . import authored_world, narration_sync, opening_title, perspective_stage, vehicle_stage, weather_stage
+    from . import authored_world, narration_sync, opening_title, perspective_stage, shadow_screen, vehicle_stage, weather_stage
     env = load(ROOT / "assets/environments/catalog.json")
     worlds = authored_world.read(ep)
     from .spirit_stage import KINDS as spirit_kinds
@@ -189,8 +189,11 @@ def plan(ep, text, c):
         if shot.get("kelir", {}).get("direction_v2") is not None and c.get("style_preset")!="kelir_malam":
             raise ValueError(f'{shot["id"]} direction_v2 requires kelir_malam')
         check_direction(shot,cast)
-        if designed.intersection(shot["characters"]) and not shot.get("kelir",{}).get("perspective"):
-            raise ValueError(f'{shot["id"]}: authored silhouette and spirit designs need Kelir perspective blocking')
+        screen=shadow_screen.exists(shot)
+        if screen:
+            shadow_screen.check(shot,c,characters)
+        if designed.intersection(shot["characters"]) and not (screen or shot.get("kelir",{}).get("perspective")):
+            raise ValueError(f'{shot["id"]}: authored silhouette and spirit designs need metric or shadow screen blocking')
         if shot.get("kelir",{}).get("perspective") is not None:
             if c.get("style_preset")!="kelir_malam" or not c.get("portrait_full_bleed"):
                 raise ValueError(f'{shot["id"]} perspective needs full-bleed Kelir Malam')
@@ -203,8 +206,8 @@ def plan(ep, text, c):
                        for a in shot["kelir"]["perspective"].get("actors",[]))):
                 # Resolve the live eye/target geometry before writing manifests.
                 perspective_stage.Perspective(shot,characters,(180,320),worlds)
-        if env[shot["location"]].get("perspective_only") and not shot.get("kelir",{}).get("perspective"):
-            raise ValueError(f'{shot["id"]}: {shot["location"]} needs an authored Kelir perspective world (see docs/environment_worlds.md)')
+        if env[shot["location"]].get("perspective_only") and not (screen or shot.get("kelir",{}).get("perspective")):
+            raise ValueError(f'{shot["id"]}: {shot["location"]} needs an authored Kelir world or shadow screen')
         narration_sync.check(shot)
     opening_title.read(ep,shots,c)
     from . import voice_direction
@@ -283,6 +286,9 @@ def signature(ep, gate):
     if gate in ("storyboard", "preview"):
         files += sorted((ep / "storyboard").glob("board*.jpg"))
     shots=load(ep/"shots.json")
+    from . import shadow_screen
+    if any(shadow_screen.exists(s) for s in shots):
+        files += shadow_screen.signature_files()
     if gate == "preview":
         files += [ep / "final/preview.mp4"]
         if any(s.get("narration_sync") for s in shots):
@@ -332,7 +338,8 @@ def assets(ep, shots, c):
             raise ValueError('Unknown base set: ' + ', '.join(sorted(unknown)))
     prepare(ep, shots, c)
     environments=load(ROOT/"assets/environments/catalog.json")
-    for loc, kind in sorted({(s["location"], s["lighting"]) for s in shots}):
+    from . import shadow_screen
+    for loc, kind in sorted({(s["location"], s["lighting"]) for s in shots if not shadow_screen.exists(s)}):
         if not environments[loc].get("perspective_only"):
             environment_engine.build(ep / "assets" / loc / kind, loc, c, kind, recipes.get(loc, ()))
     for p in load(ep / "characters.json"):

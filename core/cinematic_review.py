@@ -109,7 +109,19 @@ def opening_findings(ep,shots,cfg):
     if first["shot_type"] in ("medium_close","close_up","extreme_close","insert","low_insert","over_shoulder"):
         problems.append("first narrative picture is framed as a close-up or insert")
     near=set()
-    for t in (0,first["duration"]*.25,first["duration"]*.55):
+    times=(0,first["duration"]*.25,first["duration"]*.55)
+    if st.screen is not None:
+        for t in times:
+            for mark in st.screen.raw.get("actors",[]):
+                if mark.get("enter",0)<=t<mark.get("exit",first["duration"]):
+                    x,_,h=st.screen.actor_mark(mark,t)
+                    if h>.22 and 0<x<1:
+                        near.add(mark["id"])
+        if near:
+            problems.append("foreground-size performer(s): "+", ".join(sorted(near)))
+        return [finding(first["id"],"opening",p,
+                  "Orient through an empty or distant shadow-screen composition before tight inserts.") for p in problems]
+    for t in times:
         cx,cy,cw,ch=st.rect
         _,zoom,_=st.camera(t)
         for mark in st.scene.get("actors",[]):
@@ -250,16 +262,29 @@ def analyze(ep, shots, cfg, save_frames=False):
     title,title_notes=opening_title_review(ep,shots,cfg)
     issues.extend(title_notes)
     from .perspective_stage import continuity as metric_continuity
+    from .screen_crossing import cut_issue
     for previous,current in zip(shots,shots[1:]):
+        if issue:=cut_issue(previous,current):
+            issues.append(finding(current["id"],"screen_geography",issue,
+                          "Keep bridge deck, channel, landings and flow consistent, or give an intentional reason."))
         issues.extend(finding(current["id"],"perspective_continuity",message,
                       "Carry over the world mark and hand or explain the cut explicitly.")
                       for message in metric_continuity(previous,current))
     report=[]
     for index,s in enumerate(shots):
         k=s.get("kelir",{}).get("direction_v2")
-        if k is None and not s.get("kelir",{}).get("perspective"):
+        if k is None and not any(n in s.get("kelir",{}) for n in ("perspective","screen")):
             continue
         stage=make_stage(ep,s,cfg,(180,320))
+        if stage.screen is not None:
+            summary=stage.screen.summary()
+            report.append(dict(shot=s["id"],screen=summary))
+            if save_frames:
+                folder=ep/"cinematic_review"
+                folder.mkdir(exist_ok=True)
+                for name,sample in zip(("in","mid","out"),summary["samples"]):
+                    stage.frame(sample["t"]).save(folder/f'{s["id"]}-{name}.jpg',quality=88)
+            continue
         if stage.perspective is not None:
             summary=stage.perspective.summary(s,cfg)
             report.append(dict(shot=s["id"],perspective=summary))

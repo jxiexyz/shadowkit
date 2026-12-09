@@ -9,7 +9,7 @@ from .effects import environment, blend_cut
 from .character_engine import puppet
 from .environment_engine import NAMES, W, H
 from .subtitle_engine import pages, styled_pages
-from . import opening_title
+from . import opening_title, shadow_screen
 
 
 def style(cfg):
@@ -37,6 +37,8 @@ def preview_size(cfg, longest):
 
 def make_stage(ep, shot, cfg, size, cues=(), caption_rows=None):
     """Pick the renderer for the project's style preset."""
+    if shadow_screen.exists(shot):
+        shadow_screen.check(shot,cfg)
     if style(cfg).get("renderer") == "kelir":
         from .kelir_stage import KelirStage
 
@@ -361,6 +363,7 @@ def shot_clip(ep, s, c, cues, caption_rows=None):
                     if caption_rows is not None else None)
     source = ep / "assets" / s["location"] / s["lighting"]
     metric = s.get("kelir",{}).get("perspective")
+    screen = shadow_screen.exists(s)
     people=load(ep/"characters.json")
     key = digest(
         s,
@@ -371,7 +374,8 @@ def shot_clip(ep, s, c, cues, caption_rows=None):
         people,
         *([ROOT/"core/character_design.py"] if any(p.get("design") for p in people if p["id"] in s["characters"]) else []),
         *([ep/"worlds.yaml",ROOT/"core/authored_world.py"] if is_authored_world(s) else []),
-        *[source / (n + ".png") for n in NAMES if not metric],
+        *[source / (n + ".png") for n in NAMES if not metric and not screen],
+        *(shadow_screen.signature_files() if screen else []),
         *sorted((ep / "overrides").glob(s["id"] + ".*")),
         load(ep / "shots.json")
         if (s["layout"] == "title" or s["transition"] in ("cross_dissolve", "foreground_wipe", "doorway_reveal")
@@ -423,6 +427,8 @@ def shot_clip(ep, s, c, cues, caption_rows=None):
             pass
     stage = make_stage(ep, s, c, size, local_cues,caption_rows=local_captions)
     external = ep / "overrides" / (s["id"] + ".source.mp4")
+    if external.is_file() and screen:
+        raise ValueError(f"{s['id']}: screen composition and external full shot override cannot coexist")
     if external.is_file() and getattr(stage,"opening_title",None):
         raise ValueError("opening_title.yaml: place-based title review needs a rendered set, not a video override")
     external_filter=(f"fps={c['fps']},scale={size[0]}:{size[1]}:force_original_aspect_ratio=decrease,"

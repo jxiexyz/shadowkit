@@ -28,6 +28,8 @@ When a beat depends on what someone sees, use [grounded POV or an optical insert
 
 For a scene described as indoors, use [interior enclosure](docs/interior_enclosure.md): joined walls, floor, ceiling and authored door/window apertures only. If using [subtitle authoring](docs/subtitle_authoring.md), protect diegetic text. [Spirit rigs](docs/spirit_kit.md) are optional; color is specific to spirits, not humans.
 
+Use [the shadow-screen mode](docs/shadow_screen.md) when the chosen reference calls for flat paper silhouettes and locked side-on composition. Match the visual principles with new scenery and blocking; keep the standard perspective mode for shots needing depth, POV or vehicles.
+
 Use [optional opening titles](docs/opening_title.md) only when requested. Keep the opening plate rooted in the story's setting, then fade the red lettering over clean negative space instead of making a black title card.
 
 Use [metric vehicles and weather](docs/ride_weather.md) only where the story needs them. Anchor the rider's hands and feet, and preserve the approved amber style. Before shrinking a subject, review its metre scale against an adjacent doorway/eave at a comparable camera depth. Weather should not move the camera.

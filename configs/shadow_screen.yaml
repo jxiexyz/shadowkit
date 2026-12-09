@@ -1,0 +1,29 @@
+# The light is on the screen, not a physically lit 3D set. Colors are earthy ink.
+lamp:
+  base: [22, 10, 5]
+  light: [156, 109, 55]
+  center: [0.54, 0.36]
+  radius: [0.63, 0.42]
+  rays: 0.24
+  floor: 0.14
+ember:
+  base: [19, 6, 4]
+  light: [168, 59, 23]
+  center: [0.48, 0.35]
+  radius: [0.66, 0.41]
+  rays: 0.27
+  floor: 0.16
+daybreak:
+  base: [30, 13, 6]
+  light: [245, 172, 82]
+  center: [0.65, 0.35]
+  radius: [0.70, 0.38]
+  rays: 0.32
+  floor: 0.09
+room:
+  base: [23, 10, 5]
+  light: [170, 100, 43]
+  center: [0.77, 0.57]
+  radius: [0.74, 0.50]
+  rays: 0.28
+  floor: 0.52

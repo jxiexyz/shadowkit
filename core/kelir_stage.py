@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 
-from . import easing, cinematic, opening_title
+from . import easing, cinematic, opening_title, shadow_screen
 from .common import ROOT, config, load
 from .silhouette_rig import figure_image
 from .subtitle_engine import styled_pages
@@ -425,6 +425,7 @@ class KelirStage:
         self.by_id = {p["id"]: p for p in self.people}
         self.styled_subs = styled_pages(cues, cfg)
         self.caption_rows=caption_rows
+        self.screen=(shadow_screen.Screen(shot,cfg,size,self.people) if shadow_screen.exists(shot) else None)
         self.full_bleed = cfg.get("portrait_full_bleed", False)
         self.rect = content_rect(size, self.st, self.full_bleed)
         _, _, cw0, ch0 = content_rect(size, self.st)
@@ -470,10 +471,11 @@ class KelirStage:
         self._bg_cache = {}
         self._grain = None
         cx, cy, cw, ch = self.rect
-        self.sky = self._sky(cw, ch)
-        self.vignette = self._vignette(cw, ch)
-        self.fog_tiles = self._fog(cw, ch)
-        self.paper = self._paper(cw, ch)
+        if self.screen is None:
+            self.sky = self._sky(cw, ch)
+            self.vignette = self._vignette(cw, ch)
+            self.fog_tiles = self._fog(cw, ch)
+            self.paper = self._paper(cw, ch)
 
     def _entrance_paths(self):
         """Prepend a position outside the actual gate, without switching actor visibility."""
@@ -1171,6 +1173,8 @@ class KelirStage:
         return self._incoming or None
 
     def picture(self, t, n):
+        if self.screen is not None:
+            return self.screen.picture(t)
         if self.perspective is not None:
             return self.perspective.picture(t)
         cx, cy, cw, ch = self.rect
@@ -1304,7 +1308,23 @@ class KelirStage:
         cx, cy, cw, ch = self.rect
         d = ImageDraw.Draw(out, "RGBA")
         sub = self.st["subtitle"]
-        if subtitles and self.c.get("subtitles",True) and self.caption_rows is not None:
+        if subtitles and self.c.get("subtitles", True) and self.screen is not None:
+            now=self.s["start"]+t
+            if self.caption_rows is not None:
+                for row in self.caption_rows:
+                    if row["burn"] and row["start"]<=now<row["end"]:
+                        if row["zone"]=="top":
+                            from .caption_track import burn
+                            burn(out,now,self.caption_rows)
+                        else:
+                            shadow_screen.caption(out,row["text"])
+                        break
+            else:
+                for start,end,line,speaker,_ in self.styled_subs:
+                    if start<=now<end:
+                        shadow_screen.caption(out,(speaker+": " if speaker else "")+line)
+                        break
+        elif subtitles and self.c.get("subtitles",True) and self.caption_rows is not None:
             from .caption_track import burn
             burn(out,self.s["start"]+t,self.caption_rows)
         elif subtitles and self.c.get("subtitles", True):

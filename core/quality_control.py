@@ -136,10 +136,17 @@ def inspect(ep, path, shots, c, cues):
     }
     from .environment_engine import NAMES
 
-    from . import authored_world
+    from . import authored_world,shadow_screen
+    people=load(ep/"characters.json")
     from .perspective_stage import check as check_perspective
 
     def set_available(s):
+        if shadow_screen.exists(s):
+            try:
+                shadow_screen.check(s,c,people)
+            except ValueError:
+                return False
+            return True
         if s.get("kelir",{}).get("perspective"):
             try:
                 check_perspective(s,definitions=authored_world.read(ep))
@@ -152,7 +159,7 @@ def inspect(ep, path, shots, c, cues):
 
     missing = [s["id"] for s in shots if not set_available(s)]
     checks["assets"] = not missing
-    parts = {p["id"] for p in load(ep / "characters.json")}
+    parts = {p["id"] for p in people}
     checks["cast_ids"] = all(set(s["characters"]) <= parts for s in shots)
     checks["lighting_presets"] = all(
         s["lighting"] in config("lighting_presets") for s in shots

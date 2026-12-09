@@ -47,6 +47,8 @@ The richer sets and authored worlds default to the [Kelir amber shadow look](doc
 
 Build a real [interior enclosure](docs/interior_enclosure.md) for scenes set inside. Timed [portrait subtitles](docs/subtitle_authoring.md) support authored cues and external SRT; the [spirit rigs](docs/spirit_kit.md) add optional pocong hops and veil drift without coloring human silhouettes.
 
+[Shadow screen](docs/shadow_screen.md) is an opt-in Kelir mode for flatter paper shadows: fixed side-on staging, a lit-paper grade, small silhouettes, clean caption space and hand-laid overhead inserts.
+
 [Optional opening titles](docs/opening_title.md) place timed, portrait-safe red Creepster lettering over a real story-selected establishing shot. No new title shot is inserted.
 
 [Metric vehicles and weather](docs/ride_weather.md) add rideable bicycles and small motorbikes with planted wheel contacts and depth-aware comparison to architecture, along with rooted tree wind, rain, flowing fog, isolated lightning, and timed practical lights. The features are optional, use the same camera, and do not change archived projects.
