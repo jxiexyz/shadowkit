@@ -247,6 +247,10 @@ def analyze(ep, shots, cfg, save_frames=False):
     cues=sheet(ep,shots)
     if cues:
         data["narration_cues"]=cues
+    from .story_editorial import for_review
+    story_pass=for_review(ep,shots)
+    if story_pass is not None:
+        data["story_edit"]=story_pass
     return data
 
 def should_warn_speed(samples):

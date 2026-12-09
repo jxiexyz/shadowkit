@@ -9,6 +9,10 @@ python main.py brief --episode kitchen_voice --story story.txt
 ```
 `brief` weighs keyword evidence in the story, opening choices from up to 12 local episodes that already have `shots.json`, and opening feedback from prior reviews. The score is a simple tally. Candidates whose opening framing is marked to avoid are ranked after other candidates. `brief` saves its history when created so replanning stays deterministic. Use `brief --refresh` with the same episode and story to pull in newer feedback.
 
+## Edit the story before animating
+
+Open the writer questions in `creative_brief.json` after `brief`. If useful, author a hook, stakes, turn, payoff, and the cause linking beats in `treatment.yaml`. After `plan`, read `story_editorial.md` and run `review` to see each annotated beat against the shot timeline. See the [story edit guide](story_editorial.md) for the exact fields, two original examples, and what the checks can and cannot tell you.
+
 ## Writing a treatment
 Pass `--draft` when running `brief` to create `episodes/kitchen_voice/treatment.yaml` with `source_hash` and editable starter beats. If authoring the file manually, copy `source_hash` from the brief. Write any beat count, order, narration lines, dialogue, and shot directions needed for your idea. Example snippet for two beats:
 

@@ -158,6 +158,7 @@ def main():
                         {
                             "source_hash": story["source_hash"],
                             "intent": "",
+                            "editorial": {},
                             "beats": rows,
                         },
                         f,

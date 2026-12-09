@@ -1,0 +1,62 @@
+rice_dike:
+  title: Tali Karung Rini
+  lines:
+    - "Di pematang, Rini menahan karung gabah dengan lutut. Talinya basah, padahal tanah kering."
+    - "Rini mau sampai ke rumah Ibu sebelum hujan. Begitu ia ikat ulang talinya, air merembes dari jahitan karung."
+    - "Ia taruh karung itu di tanah dan buka simpulnya. Sepasang sandal anak menggelinding keluar. Rini kenal jahitan biru di sandal kiri: punya adiknya, yang hanyut musim lalu."
+    - "Rini lap kedua sandal dengan ujung kain. Tali karungnya sudah kering. Air dari sandal masih menetes."
+  editorial:
+    hook:
+      beat: 1
+      quote: Talinya basah, padahal tanah kering.
+      question: Apa yang membasahi tali saat tanah masih kering?
+      image: Rini menjepit karung dengan lutut; tali meninggalkan garis basah di jarinya.
+    stakes:
+      beat: 2
+      want: Membawa gabah sampai ke rumah Ibu sebelum hujan.
+      risk: Jika terus dibawa tanpa diperiksa, gabah di dalamnya mungkin sudah sama-sama basah.
+    turn:
+      beat: 3
+      changes: Karung yang dibawa pulang ternyata menyimpan sandal yang Rini kenali.
+    payoff:
+      beat: 4
+      quote: Air dari sandal masih menetes.
+      answers: Sumber basahnya tali ada di dalam karung, bukan hujan di pematang.
+      callback: Tali mula-mula basah, lalu kering ketika sandal dikeluarkan.
+      image: Setetes air lepas dari jahitan biru; tali yang kering tergeletak di sampingnya.
+    links:
+      - {from: 1, to: 2, because: 'Rini mengikat ulang tali setelah merasakan basahnya.'}
+      - {from: 2, to: 3, because: 'Air yang merembes membuat Rini berhenti dan membuka karung.'}
+      - {from: 3, to: 4, because: 'Sandal dikenali dan menjadi satu-satunya benda yang masih basah.'}
+watchpost:
+  title: Dua Ketukan Pos Ronda
+  lines:
+    - "Di pos ronda, Banu dengar dua ketukan dari dalam. Kuncinya baru saja ia putar dari teras."
+    - "Ia sudah janji pulang tepat waktu. Tapi Sinta belum datang menggantikan, jadi Banu tetap di depan pintu."
+    - "Begitu jendela berderak kena angin, ketukannya terdengar lagi. Sinta sampai dari ujung gang dan ikut mendengarkan."
+    - "Sinta buka pintunya. Kancing kayu di ujung tali tirai menghantam kusen tiap jendela terembus. Banu ikat talinya ke paku. Sunyi."
+    - "Di ujung gang, Banu dengar dua ketukan lagi. Kali ini Sinta yang mengetuk, sambil melambaikan tangan."
+  editorial:
+    hook:
+      beat: 1
+      quote: Banu dengar dua ketukan dari dalam.
+      question: Siapa yang mengetuk dari ruang jaga yang baru dikunci?
+      image: Kunci masih di tangan Banu saat terdengar dua ketukan dari balik papan.
+    stakes:
+      beat: 2
+      want: Pulang tepat waktu tanpa meninggalkan pos kosong.
+      risk: Ia perlu tetap menunggu penggantinya meski suara itu bikin tak nyaman.
+    turn:
+      beat: 3
+      changes: Bunyi terdengar tepat sesudah jendela berderak; arahnya jadi masuk akal.
+    payoff:
+      beat: 5
+      quote: Kali ini Sinta yang mengetuk, sambil melambaikan tangan.
+      answers: Ketukan pertama berasal dari kancing kayu, sedangkan ketukan kedua sengaja dibuat orang yang terlihat.
+      callback: Dua ketukan yang semula mengganggu berubah jadi tanda pamit.
+      image: Sinta mengetuk kusen dua kali, sementara tangan satunya melambai.
+    links:
+      - {from: 1, to: 2, because: 'Belum dapat pergi dan kini Banu menunggu sambil menyimak.'}
+      - {from: 2, to: 3, because: 'Waktu menunggu memberi Banu kesempatan menghubungkan suara dengan angin.'}
+      - {from: 3, to: 4, because: 'Sesudah Sinta datang, mereka bisa membuka dan memeriksa sumber bunyi.'}
+      - {from: 4, to: 5, because: 'Suara tak disengaja dihentikan, lalu Sinta sengaja mengulang ketukan sebagai salam.'}

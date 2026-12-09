@@ -1,6 +1,7 @@
 """Editorial context shared by local planning, agent-authored beats and providers."""
 
 from .common import config, digest, load, save
+from . import story_editorial
 from .screenplay_engine import location_intro
 
 
@@ -55,6 +56,7 @@ def brief(ep, story, cfg, refresh=False):
     use_establishing=cfg.get("location_first",True)
     key = digest(story["source_hash"], cfg["seed"], angles, lang, use_establishing)
     prose = " ".join(story["beats"]).casefold()
+    writer_pass=story_editorial.brief(story,lang)
     reference_lessons = [
         note for note in config("reference_lessons")
         if any(cue in prose for cue in note["cues"])
@@ -66,6 +68,9 @@ def brief(ep, story, cfg, refresh=False):
             and old.get("reference_lessons", []) == reference_lessons
             and "reference_lessons" in old
         ):
+            if old.get("writer_pass")!=writer_pass:
+                old["writer_pass"]=writer_pass
+                save(path,old)
             return old
     history = recent(ep)
     candidates = []
@@ -108,6 +113,7 @@ def brief(ep, story, cfg, refresh=False):
         candidates=candidates,
         history=history,
         reference_lessons=reference_lessons,
+        writer_pass=writer_pass,
     )
     save(path, result)
     return result

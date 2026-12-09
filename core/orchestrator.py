@@ -141,6 +141,8 @@ def plan(ep, text, c):
     brief = story_development.brief(ep, story, c)
     c["story_angle"] = brief["selected"]
     rows = screenplay_engine.screenplay(story, c)
+    from . import story_editorial
+    editorial = {}
     authored = ep / "treatment.yaml"
     if authored.exists():
         treatment = load(authored)
@@ -150,6 +152,7 @@ def plan(ep, text, c):
                 "treatment.yaml references a different story version. Refresh from brief or use a new episode."
             )
         rows = treatment["beats"]
+        editorial = treatment.get("editorial",{})
     elif c["provider"] == "command":
         from providers.adapter import invoke
 
@@ -161,6 +164,7 @@ def plan(ep, text, c):
         )
         rows = load(ep / "provider-script.json")
     validate("treatment", {"source_hash": story["source_hash"], "beats": rows})
+    story_editorial.check(editorial,rows)
     c, rows = audio_timing(ep, rows, c)
     shots, scenes = shot_planner.plan(rows, c)
     if (ep / "direction.json").exists():
@@ -198,7 +202,10 @@ def plan(ep, text, c):
     for scene in scenes:
         validate("scene", scene)
     save(ep / "scenes.json", scenes)
+    story_editorial.check(editorial,shots)
+    story_pass=story_editorial.bind(editorial,shots,c.get("language","en"))
     save(ep / "shots.json", shots)
+    story_editorial.write(ep,story_pass)
     save(ep / "characters.json", characters)
     env = load(ROOT / "assets/environments/catalog.json")
     save(ep / "environments.json", {s["location"]: env[s["location"]] for s in scenes})
