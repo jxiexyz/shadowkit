@@ -172,6 +172,8 @@ def plan(ep, text, c):
         for shot in shots:
             shot.update(edits.get(shot["id"], {}))
     quality_control.timeline(shots, c)
+    from .caption_track import read as read_captions
+    read_captions(ep,shots,c)
     characters = character_engine.bible(c, story=story, ep=ep)
     cast = {p["id"] for p in characters}
     if any(set(s["characters"]) - cast for s in shots):
@@ -180,18 +182,25 @@ def plan(ep, text, c):
     from . import authored_world, narration_sync, perspective_stage
     env = load(ROOT / "assets/environments/catalog.json")
     worlds = authored_world.read(ep)
-    designed = {p["id"] for p in characters if p.get("design")}
+    from .spirit_stage import KINDS as spirit_kinds
+    supernatural={p["id"] for p in characters if p.get("kind") in spirit_kinds}
+    designed = {p["id"] for p in characters if p.get("design")}|supernatural
     for shot in shots:
         if shot.get("kelir", {}).get("direction_v2") is not None and c.get("style_preset")!="kelir_malam":
             raise ValueError(f'{shot["id"]} direction_v2 requires kelir_malam')
         check_direction(shot,cast)
         if designed.intersection(shot["characters"]) and not shot.get("kelir",{}).get("perspective"):
-            raise ValueError(f'{shot["id"]}: authored silhouette designs need Kelir perspective blocking')
+            raise ValueError(f'{shot["id"]}: authored silhouette and spirit designs need Kelir perspective blocking')
         if shot.get("kelir",{}).get("perspective") is not None:
             if c.get("style_preset")!="kelir_malam" or not c.get("portrait_full_bleed"):
                 raise ValueError(f'{shot["id"]} perspective needs full-bleed Kelir Malam')
             perspective_stage.check(shot,cast,worlds)
-            if shot["kelir"]["perspective"].get("pov"):
+            raw=shot["kelir"]["perspective"]
+            shell=(raw["world"]["preset"]=="authored" and "enclosure" in
+                   perspective_stage.authored_spec(raw["world"],worlds))
+            if (raw.get("pov") or shell or supernatural.intersection(shot["characters"])
+                or any(a.get("motion") in {"hop","drift"} or "spirit_motion" in a
+                       for a in shot["kelir"]["perspective"].get("actors",[]))):
                 # Resolve the live eye/target geometry before writing manifests.
                 perspective_stage.Perspective(shot,characters,(180,320),worlds)
         if env[shot["location"]].get("perspective_only") and not shot.get("kelir",{}).get("perspective"):
@@ -255,6 +264,13 @@ def signature(ep, gate):
 
     if (ep / "script.json").exists():
         files.append(ep / "script.json")
+    if (ep/"subtitles.yaml").is_file():
+        from .caption_track import external_path
+        cfg=load(ep/"subtitles.yaml")
+        files += [ep/"subtitles.yaml",ROOT/"core/caption_track.py",ROOT/"core/subtitle_engine.py"]
+        if cfg.get("source")=="srt":
+            files.append(external_path(ep,cfg.get("file")))
+
     if gate in ("storyboard", "preview"):
         files += sorted((ep / "storyboard").glob("board*.jpg"))
     shots=load(ep/"shots.json")
@@ -316,12 +332,13 @@ def assets(ep, shots, c):
         key = digest(
             p, ROOT / "core/character_engine.py", ROOT / "core/animation_engine.py"
         )
-        if p.get("design"):
-            key=digest(key,ROOT/"core/character_design.py",ROOT/"core/silhouette_rig.py")
-        if marker.exists() and load(marker) == key and (folder / ("profile.png" if p.get("design") else "side.png")).exists():
+        rigged=p.get("design") or "spirit" in p
+        if rigged:
+            key=digest(key,ROOT/"core/character_design.py",ROOT/"core/silhouette_rig.py",ROOT/"core/spirit_stage.py")
+        if marker.exists() and load(marker) == key and (folder / ("profile.png" if rigged else "side.png")).exists():
             continue
         folder.mkdir(exist_ok=True)
-        if p.get("design"):
+        if rigged:
             from .silhouette_rig import figure_image
             for view in ("front","profile","rear"):
                 figure_image(p,"stand",0,240,extra={"view":view})[0].save(folder/(view+".png"))
@@ -365,13 +382,15 @@ def render(ep, c, mode, one=None):
     from .performance import score
     cast = load(ep / 'characters.json')
     save(ep / 'blocking.json', {s['id']: score(s, cues, cast) for s in shots})
-    subtitle_engine.write(ep, cues, c)
+    from .caption_track import compile as compile_captions
+    captions=compile_captions(ep,shots,c)
+    subtitle_engine.write(ep, cues, c, authored=captions)
     selected = [s for s in shots if not one or s["id"] == one]
     if not selected:
         raise ValueError("Unknown shot " + str(one))
 
     def make(s):
-        return render_engine.shot_clip(ep, s, c, cues)
+        return render_engine.shot_clip(ep, s, c, cues, caption_rows=captions["rows"] if captions else None)
 
     with ThreadPoolExecutor(max_workers=workers(c)) as pool:
         clips = list(pool.map(make, selected))

@@ -6,13 +6,13 @@ from math import atan2, cos, floor, hypot, isfinite, pi, radians, sin, tan
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import authored_world, cinematic, easing, environment_world, kelir_look, pov_stage
+from . import authored_world, cinematic, easing, environment_world, kelir_look, pov_stage, spirit_stage
 from .common import config
 from .silhouette_rig import BUILDS, carry_index, figure_image, pose_at
 
 NEAR=.40
 VIEWS={"auto","front","profile","rear"}
-MOVES={"stand","walk","run"}
+MOVES={"stand","walk","run","hop","drift"}
 
 
 @lru_cache(maxsize=1)
@@ -57,7 +57,7 @@ def dressing_signature(world):
 
 def signature_files():
     from .common import ROOT
-    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"core/kelir_look.py",ROOT/"core/pov_stage.py",
+    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"core/kelir_look.py",ROOT/"core/pov_stage.py",ROOT/"core/spirit_stage.py",ROOT/"core/room_shell.py",
             ROOT/"configs/perspective_sets.yaml",ROOT/"configs/kelir_look.yaml"]
 
 
@@ -218,7 +218,7 @@ def check(shot, cast_ids=None, definitions=None):
         fail("actors must be a list")
     present=set()
     for a in actors:
-        keys(a,("id","path","motion","height","heading","view","view_at","phase_m","bucket","ease","acting"),"actor")
+        keys(a,("id","path","motion","height","heading","view","view_at","phase_m","bucket","ease","acting","spirit_motion"),"actor")
         name=a.get("id")
         if (not isinstance(name,str) or name in present or name not in shot["characters"]
             or cast_ids is not None and name not in cast_ids):
@@ -228,7 +228,7 @@ def check(shot, cast_ids=None, definitions=None):
             fail("actor path must start at second zero with [x,z] keys")
         if (not isinstance(a.get("motion","stand"),str) or a.get("motion","stand") not in MOVES
           or not isinstance(a.get("view","auto"),str) or a.get("view","auto") not in VIEWS):
-            fail("actor needs stand/walk/run and auto/front/profile/rear")
+            fail("actor needs stand/walk/run/hop/drift and auto/front/profile/rear")
         if (a.get("heading","auto")!="auto" and not _number(a["heading"],-360,360)
             or len(a["path"])==1 and a.get("heading","auto")=="auto"):
             fail("a stationary actor needs a heading in degrees")
@@ -368,15 +368,31 @@ class Perspective:
         self.look=(kelir_look.Look(self.raw.get("look"),self.dressing.palette if self.dressing else None)
                    if self.dressing or "look" in self.raw else None)
         self.evidence={p["id"]:p for p in self.world.get("evidence",[])}
+        self.room=getattr(self.dressing,"room",None)
+        if self.room:
+            for prop in self.evidence.values():
+                if any(not self.room.point_inside(*q) for q in pov_stage.corners(prop)[0]):
+                    raise ValueError(f'{shot["id"]}: {prop["id"]} leaves its enclosure')
+
         self.pov=self.raw.get("pov")
         self.viewer=self.pov.get("viewer") if self.pov else None
         self.paths={a["id"]:(a,GroundPath(a["path"],a.get("ease","sine")))
                     for a in self.raw.get("actors",[])}
         self.actors=[]
         self.plates={}
-        if self.pov:
+        for name,(actor,path) in self.paths.items():
             try:
-                for t in np.linspace(0,shot["duration"],9):
+                spirit_stage.check_actor(actor,self.people[name],shot["duration"],path)
+            except ValueError as exc:
+                raise ValueError(f'{shot["id"]} {name}: {exc}') from exc
+
+        if self.room:
+            for actor,path in self.paths.values():
+                if any(not self.room.point_inside(x,0,z) for x,z in path.points):
+                    raise ValueError(f'{shot["id"]}: {actor["id"]} leaves its enclosure')
+        if self.pov or self.room:
+            try:
+                for t in np.linspace(0,shot["duration"],17):
                     self.camera(t)
             except ValueError as exc:
                 raise ValueError(f'{shot["id"]} kelir.perspective: {exc}') from exc
@@ -390,11 +406,13 @@ class Perspective:
             self.actors.append((actor,p,view,sign))
 
     def actor_height(self,a):
-        return a.get("height",self.people[a["id"]].get("design",{}).get("height_m",1.66))
+        person=self.people[a["id"]]
+        default=person.get("spirit",{}).get("height_m",person.get("design",{}).get("height_m",1.66))
+        return a.get("height",default)
 
     def camera(self,t):
         if not self.pov:
-            return Camera(self.raw["camera"],self.size,t)
+            return self.inside(Camera(self.raw["camera"],self.size,t))
         if self.viewer:
             a,p=self.paths[self.viewer]
             x,z=self.position(a,p,t)[0]
@@ -406,7 +424,12 @@ class Perspective:
             target=self.evidence[target]["at"]
         x,y,z=origin
         lens={**self.raw.get("camera",{}),"position":[x,z],"aim":[target[0],target[2]],"eye":y}
-        return Camera(lens,self.size,t,pitch=pov_stage.geometry(origin,target),near=.09)
+        return self.inside(Camera(lens,self.size,t,pitch=pov_stage.geometry(origin,target),near=.09))
+
+    def inside(self,cam):
+        if self.room:
+            self.room.check_camera(cam)
+        return cam
 
     def pov_diagnostics(self,shot,cfg):
         if not self.pov:
@@ -436,13 +459,26 @@ class Perspective:
             h=(sin(heading),cos(heading))
         return xy,h
 
+    def spirit_pose(self,a,p,t):
+        if self.people[a["id"]].get("kind") not in spirit_stage.KINDS:
+            return None
+        v=spirit_stage.state(a,p,t)
+        v["xz"]=p.point(v["d"])[0]
+        return v
+
     def sample_actor(self,a,p,t,cam):
         (x,z),h=self.position(a,p,t)
         d=p.distance(t)
-        base=cam.project((x,0,z))
-        head=cam.project((x,self.actor_height(a),z))
+        spirit=self.spirit_pose(a,p,t)
+        y=0.
+        if spirit:
+            (x,z),y=spirit["xz"],spirit["y"]
+        base=cam.project((x,y,z))
+        head=cam.project((x,self.actor_height(a)+y,z))
         if base is None or head is None:
             return None
+        if spirit:
+            return base,head,[],spirit["d"],1.
         phase=d+a.get("phase_m",0)
         stride=1.55 if a.get("motion")=="run" else 1.22
         foot=[]
@@ -477,6 +513,11 @@ class Perspective:
                     rows.append(dict(actor=a["id"],view=view,t=round(t,3),depth=round(base[2],3),
                         screen_base=[round(base[0]/self.size[0],4),round(base[1]/self.size[1],4)],
                         screen_height=round((base[1]-head[1])/self.size[1],4)))
+                    v=self.spirit_pose(a,p,t)
+                    if v:
+                        rows[-1].update(spirit=self.people[a["id"]]["kind"],lift_m=round(v["y"],3),
+                                        visibility=round(v["opacity"],3),contact=v["y"]<.001)
+
         result=dict(set=self.preset,landmarks=[a["id"] for a in self.world.get("landmarks",[])],samples=rows)
         if self.dressing or self.world.get("quote"):
             result.update(dressing=dressing_signature(self.world),features=self.dressing.features if self.dressing else {},
@@ -487,6 +528,10 @@ class Perspective:
             result["look"]=self.look.summary()
         if self.pov:
             result["pov"]=self.pov_diagnostics(shot,cfg)
+        if self.room:
+            result["enclosure"]=dict(walls=4,openings=[p["id"] for p in self.room.openings],
+                open_frame_samples=[round(self.room.coverage(self.camera(t)),5)
+                  for t in (0.,shot["duration"]*.50,(shot["frames"]-1)/cfg["fps"])])
         return result
 
     @staticmethod
@@ -564,6 +609,8 @@ class Perspective:
                                  tint(cam.local((x,y,zz))[2]+1.2))
         if self.dressing:
             slab.extend(self.dressing.marks(cam,self.look))
+            if self.room:
+                slab.extend(self.dressing.shell_marks(cam,self.look))
         for p in self.world.get("landmarks",[]):
             x,z=p["position"]
             col=tint(cam.local((x,0,z))[2])
@@ -580,10 +627,15 @@ class Perspective:
             if len(self.plates)>=6:
                 self.plates.clear()
             image=(self.look.layers(cam)[0] if self.look else self._terrain(cam,None,self.set)).convert("RGBA")
+            if self.room:
+                # No exposed outdoor pixel can come from a rasterized corner seam.
+                rgb=image.convert("RGB")
+                backing=Image.new("RGB",self.size,(48,29,19))
+                image=Image.composite(rgb,backing,self.room.aperture_mask(cam)).convert("RGBA")
             d=ImageDraw.Draw(image)
             marks=self._set_marks(cam,None)
             for layer,depth,pts,c in sorted(marks,key=lambda x:(x[0],-x[1])):
-                if layer==0:
+                if layer<=0:
                     d.polygon(pts,fill=c)
             self.plates[key]=(image,[m for m in marks if m[0]==1])
         plate,marks=self.plates[key]
@@ -600,6 +652,20 @@ class Perspective:
             if ht<6 or ht>3*cam.h or not -ht<sx<cam.w+ht:
                 continue
             person=self.people[a["id"]]
+            spirit=self.spirit_pose(a,p,t)
+            if spirit:
+                if spirit["opacity"]<=.001:
+                    continue
+                sprite,anchor=spirit_stage.sprite(person,ht,view,sign if view=="profile" else 1,t,spirit)
+                gx,gz=spirit["xz"]
+                ground=cam.project((gx,0,gz))
+                if ground:
+                    tx,ty,_=ground
+                    radius=max(3,ht*(.11-min(.066,spirit["y"]*.13)))
+                    shade=_mix((47,23,14),(29,18,12),1-spirit["opacity"]*.8)
+                    d.ellipse((tx-radius,ty-radius*.19,tx+radius,ty+radius*.18),fill=shade)
+                tasks.append((depth,1,(sprite,(round(sx-anchor[0]),round(sy-anchor[1])))))
+                continue
             hts=ht*(1. if person.get("design") else BUILDS.get(person.get("build","adult"),BUILDS["adult"])["height"])
             facing=sign if view=="profile" else 1
             ank=[]

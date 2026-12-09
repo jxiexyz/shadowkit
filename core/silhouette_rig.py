@@ -574,6 +574,10 @@ def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170
     The anchor is the ground point below the hip (or between the bike wheels).
     """
     extra = extra or {}
+    from .spirit_stage import KINDS, sprite
+    if person.get("kind") in KINDS:
+        return sprite(person,height_px,extra.get("view","profile"),facing,t,
+                      extra.get("spirit_state",{}))
     build = person.get("build", "adult")
     scale_h = 1. if person.get("design") else BUILDS.get(build, BUILDS["adult"])["height"]
     s = height_px * scale_h * SS

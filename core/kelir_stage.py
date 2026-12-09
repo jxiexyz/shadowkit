@@ -417,12 +417,13 @@ def _draw_tracked(d, centre, text, ft, track, fill):
 
 
 class KelirStage:
-    def __init__(self, ep, shot, cfg, size, cues=()):
+    def __init__(self, ep, shot, cfg, size, cues=(), caption_rows=None):
         self.ep, self.s, self.c, self.size = ep, shot, cfg, size
         self.st = preset(cfg)
         self.people = load(ep / "characters.json")
         self.by_id = {p["id"]: p for p in self.people}
         self.styled_subs = styled_pages(cues, cfg)
+        self.caption_rows=caption_rows
         self.full_bleed = cfg.get("portrait_full_bleed", False)
         self.rect = content_rect(size, self.st, self.full_bleed)
         _, _, cw0, ch0 = content_rect(size, self.st)
@@ -1300,7 +1301,10 @@ class KelirStage:
         cx, cy, cw, ch = self.rect
         d = ImageDraw.Draw(out, "RGBA")
         sub = self.st["subtitle"]
-        if subtitles and self.c.get("subtitles", True):
+        if subtitles and self.c.get("subtitles",True) and self.caption_rows is not None:
+            from .caption_track import burn
+            burn(out,self.s["start"]+t,self.caption_rows)
+        elif subtitles and self.c.get("subtitles", True):
             now = self.s["start"] + t
             for start, end, line, speaker, kind in self.styled_subs:
                 if start <= now < end:

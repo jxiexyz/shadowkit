@@ -45,6 +45,8 @@ python main.py validate --episode ember_demo
 
 The richer sets and authored worlds default to the [Kelir amber shadow look](docs/kelir_amber_look.md): low rear light, soft floor haze, and subdued material values. Location detail and camera depth stay available without turning silhouettes into brightly colored dioramas.
 
+Build a real [interior enclosure](docs/interior_enclosure.md) for scenes set inside. Timed [portrait subtitles](docs/subtitle_authoring.md) support authored cues and external SRT; the [spirit rigs](docs/spirit_kit.md) add optional pocong hops and veil drift without coloring human silhouettes.
+
 Use a [grounded POV or optical insert](docs/pov_inserts.md) only when a beat needs it. Eye POV takes its origin from the cast's ground marks and yaws/pitches toward a real target; phone or note copy lives on a projected object. The example includes both a phone POV and a physical paper insert, with surrounding story coverage.
 
 For a location that needs more than a backdrop, use [environment worlds](docs/environment_worlds.md). The orchard builds rows of mixed trees, a residential lane builds houses and fenced parcels, and the city builds storefronts, sidewalks, signals, and a skyline at physical distances. Choose a recipe explicitly or tie it to an exact narration quote. These are reusable, optional Kelir perspective sets; they do not change existing episodes or generate VO.

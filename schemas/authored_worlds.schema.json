@@ -19,6 +19,8 @@
           "fog_distance": {"type": "number", "minimum": 4, "maximum": 95},
           "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
           "base": {"type": "string"},
+          "setting": {"enum": ["interior", "exterior"]},
+          "enclosure": {"type": "object"},
           "objects": {"$ref": "#/$defs/objects"}
         }
       }

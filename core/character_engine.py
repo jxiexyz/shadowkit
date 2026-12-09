@@ -141,6 +141,7 @@ def make_character(
     appearance="",
     accent_color="",
     design=None,
+    spirit=None,
 ):
     cat = parts_catalog()
     build_info = cat["builds"].get(build, cat["builds"]["adult"])
@@ -164,6 +165,9 @@ def make_character(
     )
     if accent_color:
         person["accent_color"] = accent_color
+    from .spirit_stage import KINDS, check_design as check_spirit
+    if kind in KINDS or spirit is not None:
+        person["spirit"]=check_spirit(kind,{} if spirit is None else spirit)
     if design is not None:
         from .character_design import validate_design
         if kind!="human":
@@ -195,6 +199,7 @@ def bible(cfg, story=None, ep=None):
                     appearance=entry.get("appearance", ""),
                     accent_color=entry.get("accent_color", ""),
                     design=entry.get("design"),
+                    spirit=entry.get("spirit"),
                 )
                 cast.append(person)
             if len({p["id"] for p in cast})!=len(cast):

@@ -55,4 +55,6 @@ python main.py render --episode pesan_pos
 python main.py validate --episode pesan_pos
 ```
 
-*Pesan dari Pos* mengawali dengan selasar, menampilkan Wira mendekati meja, membuka informasi melalui POV ponsel, kembali ke gerak ke pintu, lalu memperlihatkan label sebagai insert. Cut terakhir membawa penonton kembali ke reaksi dan ruang. Demo memakai efek ambience/langkah, tanpa judul dan tanpa rekaman VO. Untuk narasi asli lihat [sinkronisasi eksternal](narration_sync.md).
+*Pesan dari Pos* mengawali dengan ruang jaga tertutup, menampilkan Wira mendekati meja, membuka informasi melalui POV ponsel, kembali ke gerak ke pintu, lalu memperlihatkan label sebagai insert. Cut terakhir membawa penonton kembali ke reaksi dan ruang. Demo memakai efek ambience/langkah, tanpa judul dan tanpa rekaman VO. Untuk narasi asli lihat [sinkronisasi eksternal](narration_sync.md).
+
+Jika kamera berada di dalam, buat [ruang tertutup](interior_enclosure.md) terlebih dulu; bukaan sah hanya pintu/jendela yang dirancang.

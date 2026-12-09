@@ -209,6 +209,9 @@ def inspect(ep, path, shots, c, cues):
         report["cinematic"] = analyze(ep, shots, c)
     if full_bleed:
         report["matte_frames"]=bars
+    if (ep/"subtitles.yaml").is_file() and (ep/"subtitles/caption_plan.json").is_file():
+        report["captions"]=load(ep/"subtitles/caption_plan.json")
+
     save(ep / "quality_report.json", report)
     (ep / "production_report.md").write_text(
         f"# {c['title']}\n\n{len(shots)} shots, {v['nb_frames']} frames. Output {v['width']} × {v['height']}, {v['avg_frame_rate']} fps, H.264 + AAC.\n\nLayered procedural assets. Narration from supplied recordings (silence where none). Loudness {report['lufs']} LUFS, true peak {report['true_peak_dbtp']} dBTP.\n\nTechnical check results: {checks}. Artistic review uses docs/review.md.\n"

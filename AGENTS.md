@@ -26,6 +26,8 @@ Start original productions from the [production foundation](docs/production_foun
 
 When a beat depends on what someone sees, use [grounded POV or an optical insert](docs/pov_inserts.md). Show the eyeline/space first, use a prop or world landmark that actually exists, and decide what changes after the information appears. POV is never mandatory.
 
+For a scene described as indoors, use [interior enclosure](docs/interior_enclosure.md): joined walls, floor, ceiling and authored door/window apertures only. If using [subtitle authoring](docs/subtitle_authoring.md), protect diegetic text. [Spirit rigs](docs/spirit_kit.md) are optional; color is specific to spirits, not humans.
+
 ## Workspace map
 - **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml` (classic) and in `docs/kelir_style.md` and `configs/style_presets.yaml` (kelir_malam). Stage kelir shots with a `kelir` block in `direction.json`.
 - **Episode decisions** live in `episodes/NAME/`. `treatment.yaml` structures beats, `direction.json` overrides specific shot details, and `project.yaml` configures production.

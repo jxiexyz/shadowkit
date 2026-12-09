@@ -42,22 +42,27 @@ def pages(cues, cfg):
     return [(a, b, text) for a, b, text, _, _ in styled_pages(cues, cfg)]
 
 
-def write(ep, cues, cfg):
+def write(ep, cues, cfg, authored=None):
     folder = ep / "subtitles"
     folder.mkdir(exist_ok=True)
-    p = pages(cues, cfg)
+    p = [(r["start"],r["end"],r["text"]) for r in authored["rows"]] if authored else pages(cues, cfg)
     (folder / "episode.srt").write_text(
         "\n\n".join(
             f"{i + 1}\n{stamp(a, ',')} --> {stamp(b, ',')}\n{t}"
             for i, (a, b, t) in enumerate(p)
         )
-        + "\n"
+        + "\n", encoding="utf-8"
     )
-    (folder / "episode.vtt").write_text(
-        "WEBVTT\n\n"
-        + "\n\n".join(f"{stamp(a)} --> {stamp(b)}\n{t}" for a, b, t in p)
-        + "\n"
-    )
+    (folder/"episode.vtt").write_text("WEBVTT\n\n"+"\n\n".join(
+        f"{stamp(a)} --> {stamp(b)}" + (
+            (" line:12% align:center" if authored["rows"][i]["zone"]=="top" else " line:84% align:center")
+            if authored else "") + f"\n{t}"
+        for i,(a,b,t) in enumerate(p)) + "\n",encoding="utf-8")
+    if authored:
+        from .caption_track import plan_file
+        plan_file(ep,authored)
+        write_ass(folder/"episode.ass",authored["rows"])
+        return
     from .common import run
 
     if p:
@@ -74,3 +79,20 @@ def write(ep, cues, cfg):
         )
     else:
         (folder / "episode.ass").write_text("[Script Info]\nScriptType: v4.00+\n")
+
+
+
+def write_ass(path,rows):
+    from .caption_track import CENTER
+    header=("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n"
+            "\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+            "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, "
+            "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+            "Style: Kelir,DejaVu Sans,46,&H00D7ECF7,&H00D7ECF7,&H00100B08,&H3520110D,0,0,0,0,100,100,0,0,3,3,0,5,108,108,0,1\n"
+            "\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+    lines=[]
+    for row in rows:
+        a,b=(stamp(t)[:-1] for t in (row["start"],row["end"]))
+        placement=r"{\an5\pos(540,"+str(round(1920*CENTER[row["zone"]]))+")}"
+        lines.append(f"Dialogue: 0,{a},{b},Kelir,,0,0,0,,"+placement+row["text"].replace("\n",r"\N"))
+    path.write_text(header+"\n".join(lines)+"\n",encoding="utf-8")

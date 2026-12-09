@@ -2,13 +2,13 @@ intent: Penonton ikut mendapat petunjuk, bukan membaca teks yang menyela setiap 
 beats:
   - act: 0
     layout: routine
-    line: Cuma lampu ujung selasar yang masih menyala.
+    line: Di ruang jaga, cahaya halaman masuk dari jendela.
     duration_frames: 65
     direction:
       location: authored
       shot_type: establishing
       movement: static
-      angle: jauh dari luar, selasar dan ujungnya terbaca
+      angle: dari dalam, dinding dan pintu halaman menetapkan geografi
       characters: []
       kelir:
         perspective:
@@ -93,13 +93,13 @@ beats:
           pov: {mode: insert, eye_point: [0.70,1.52,7.13], target: kertas, intent: Tulisan mengalihkan Wira ke arah luar.}
   - act: 6
     layout: routine
-    line: Wira memandang ujung selasar, ke arah lampu yang belum padam.
+    line: Wira memandang ke arah halaman, dari balik pintu ruang jaga.
     duration_frames: 70
     direction:
       location: authored
       shot_type: medium
       movement: static
-      angle: balik ke tubuh, pintu dekat dan selasar gelap di belakang
+      angle: balik ke tubuh, pintu dekat dan dinding ruang jaga di belakang
       characters: [WIRA]
       kelir:
         perspective:

@@ -9,7 +9,7 @@ def main():
     p = argparse.ArgumentParser(description="Shadow Folklore Studio • shadow theater")
     p.add_argument(
         "command",
-        choices="doctor init brief learn plan cast design review storyboard generate-assets animate preview render resume validate approve auto".split(),
+        choices="doctor init brief learn plan cast design captions review storyboard generate-assets animate preview render resume validate approve auto".split(),
     )
     p.add_argument("gate", nargs="?", choices=["script", "storyboard", "preview"])
     p.add_argument(
@@ -127,6 +127,7 @@ def main():
                     pattern=a.pattern,
                     height=a.height,
                     design=next((row.get("design") for row in existing if row["id"]==a.char_id),None),
+                    spirit=next((row.get("spirit") for row in existing if row["id"]==a.char_id and row.get("kind")==a.kind),None),
                 )
                 existing = [row for row in existing if row["id"] != person["id"]]
                 existing.append(person)
@@ -142,6 +143,15 @@ def main():
                 else studio.character_engine.bible(c, ep=ep)
             )
             print(json.dumps(current, indent=2, ensure_ascii=False))
+            return
+        if cmd == "captions":
+            from core.caption_track import compile as compile_captions
+            from core.subtitle_engine import write
+            plan=compile_captions(ep,load(ep/"shots.json"),c)
+            if plan is None:
+                raise ValueError("Add subtitles.yaml to author or import a timed track")
+            write(ep,[],c,authored=plan)
+            print(json.dumps(plan,indent=2,ensure_ascii=False))
             return
         if cmd == "design":
             from core import authored_world, character_design

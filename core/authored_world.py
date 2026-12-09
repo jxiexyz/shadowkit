@@ -6,6 +6,7 @@ from random import Random
 
 from . import environment_world as ew
 from .common import config, load, validate
+from .room_shell import Room
 
 FIELDS={
     "box":({"at","size","material"},{"base_y","tone"}),
@@ -90,6 +91,12 @@ def check(data):
         if base and (base not in base_sets or base_sets[base]["kind"] not in ew.KINDS):
             raise ValueError(f"{key}: base must use a composed environment recipe")
         materials=set(ew.PALETTES[palette])|world.get("materials",{}).keys()
+        if world.get("setting")=="interior" and "enclosure" not in world:
+            raise ValueError(f"{key}: interior requires enclosure (walls, floor and ceiling)")
+        if "enclosure" in world:
+            if base or world.get("setting")=="exterior":
+                raise ValueError(f"{key}: an enclosure is interior and does not inherit an outdoor base")
+            Room(world["enclosure"],materials)
         total=0
         for n in nodes:
             group=[n]
@@ -123,6 +130,8 @@ class AuthoredWorld(ew.World):
             self.faces.extend(base.faces)
             self.features.update(base.features)
         self.authored_start=len(self.faces)
+        self.room=Room(world["enclosure"],self.palette) if "enclosure" in world else None
+
         for node in world["objects"]:
             if node["kind"]!="module":
                 self.make(node)
@@ -134,6 +143,27 @@ class AuthoredWorld(ew.World):
                 self.built.append(node["id"]+"/"+member["id"])
             self.move_faces(start,node)
             self.mark("module_instances")
+        if self.room:
+            if any(not self.room.point_inside(*p) for face in self.faces for p in face.points):
+                raise ValueError("authored scenery extends outside its closed enclosure")
+            self.features["enclosure_walls"]=4
+            self.features["intentional_openings"]=len(self.room.openings)
+
+    def shell_marks(self,cam,look):
+        result=[]
+        if not self.room:
+            return result
+        for points,material,tone in self.room.faces:
+            xy=cam.polygon(points)
+            if len(xy)<3:
+                continue
+            depth=sum(cam.local(p)[2] for p in points)/len(points)
+            floor=all(p[1]==0 for p in points)
+            c=look.material(ew.tint(self.palette[material],tone),depth,material,floor,
+                            fog_distance=self.spec["fog_distance"])
+            result.append((-1,depth,xy,c))
+        return result
+
 
     def make(self,n):
         kind=n["kind"]

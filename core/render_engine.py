@@ -34,12 +34,12 @@ def preview_size(cfg, longest):
     return max(2, round(w * k / 2) * 2), max(2, round(h * k / 2) * 2)
 
 
-def make_stage(ep, shot, cfg, size, cues=()):
+def make_stage(ep, shot, cfg, size, cues=(), caption_rows=None):
     """Pick the renderer for the project's style preset."""
     if style(cfg).get("renderer") == "kelir":
         from .kelir_stage import KelirStage
 
-        return KelirStage(ep, shot, cfg, size, cues)
+        return KelirStage(ep, shot, cfg, size, cues, caption_rows=caption_rows)
     return Stage(ep, shot, cfg, size, cues)
 
 
@@ -349,13 +349,15 @@ def raster_size(c):
     return max(2,round(w*factor/2)*2),max(2,round(h*factor/2)*2)
 
 
-def shot_clip(ep, s, c, cues):
+def shot_clip(ep, s, c, cues, caption_rows=None):
     w,h=dimensions(c)
     size=raster_size(c)
     native=style(c)["renderer"]=="kelir" and c.get("portrait_full_bleed")
     folder = ep / "cache"
     folder.mkdir(exist_ok=True)
     local_cues = [k for k in cues if k["shot"] == s["id"]]
+    local_captions=([r for r in caption_rows if r["start"]<s["start"]+s["duration"] and r["end"]>s["start"]]
+                    if caption_rows is not None else None)
     source = ep / "assets" / s["location"] / s["lighting"]
     metric = s.get("kelir",{}).get("perspective")
     people=load(ep/"characters.json")
@@ -363,6 +365,7 @@ def shot_clip(ep, s, c, cues):
         s,
         c,
         local_cues,
+        *([local_captions,ROOT/"core/caption_track.py"] if local_captions is not None else []),
         people,
         *([ROOT/"core/character_design.py"] if any(p.get("design") for p in people if p["id"] in s["characters"]) else []),
         *([ep/"worlds.yaml",ROOT/"core/authored_world.py"] if is_authored_world(s) else []),
@@ -416,7 +419,7 @@ def shot_clip(ep, s, c, cues):
                 return target
         except (ValueError, subprocess.CalledProcessError):
             pass
-    stage = make_stage(ep, s, c, size, local_cues)
+    stage = make_stage(ep, s, c, size, local_cues,caption_rows=local_captions)
     external = ep / "overrides" / (s["id"] + ".source.mp4")
     external_filter=(f"fps={c['fps']},scale={size[0]}:{size[1]}:force_original_aspect_ratio=decrease,"
                      f"pad={size[0]}:{size[1]}:(ow-iw)/2:(oh-ih)/2")
@@ -495,7 +498,10 @@ def shot_clip(ep, s, c, cues):
                 frame = Image.frombytes(
                     "RGB", size, reader.stdout.read(size[0] * size[1] * 3)
                 )
-                if c["subtitles"]:
+                if c["subtitles"] and local_captions is not None:
+                    from .caption_track import burn
+                    burn(frame,s["start"]+sec,local_captions)
+                elif c["subtitles"]:
                     draw = ImageDraw.Draw(frame)
                     for start, end, words in stage.subs:
                         if start <= s["start"] + sec < end:

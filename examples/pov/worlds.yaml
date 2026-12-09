@@ -1,46 +1,60 @@
+# One real interior; all six shots keep these world marks.
 modules:
   tiang:
-    - {id: kaki, kind: box, at: [0,0], size: [0.13,2.85,0.13], material: timber}
-    - {id: siku, kind: box, at: [0,0], size: [0.24,0.18,0.24], base_y: 2.49, material: wood}
+    - {id: kaki, kind: box, at: [0, 0], size: [0.13, 2.85, 0.13], material: timber}
+    - {id: siku, kind: box, at: [0, 0], size: [0.24, 0.18, 0.24], base_y: 2.49, material: wood}
   meja:
-    - {id: permukaan, kind: box, at: [0,0], size: [0.90,0.088,0.54], base_y: 0.98, material: timber}
-    - {id: kiri, kind: box, at: [-0.33,0], size: [0.11,0.99,0.43], material: wood}
-    - {id: kanan, kind: box, at: [0.33,0], size: [0.11,0.99,0.43], material: wood}
-    - {id: dudukan_ponsel, kind: box, at: [0.05,0.01], size: [0.13,0.13,0.16], base_y: 1.068, material: metal}
+    - {id: permukaan, kind: box, at: [0, 0], size: [0.9, 0.088, 0.54], base_y: 0.98, material: timber}
+    - {id: kiri, kind: box, at: [-0.33, 0], size: [0.11, 0.99, 0.43], material: wood}
+    - {id: kanan, kind: box, at: [0.33, 0], size: [0.11, 0.99, 0.43], material: wood}
+    - {id: dudukan_ponsel, kind: box, at: [0.05, 0.01], size: [0.13, 0.13, 0.16], base_y: 1.068, material: metal}
 worlds:
   pos:
-    name: Selasar pos jaga lama
+    name: Ruang jaga tertutup
     palette: neighborhood_dusk
     fog_distance: 23
-    materials: {timber: [103,67,43], lane: [82,66,51], wet: [114,84,54], stone: [57,48,44]}
+    materials: {timber: [103, 67, 43], lane: [82, 66, 51], wet: [114, 84, 54], stone: [57, 48, 44], plester: [113, 82, 64], lis: [75, 48, 34]}
+    setting: interior
+    enclosure:
+      bounds: [[-2.78, -1.8], [2.78, 12.45]]
+      height: 3.1
+      wall: plester
+      floor: lane
+      ceiling: roof
+      frame: timber
+      openings:
+        - {id: pintu_halaman, side: far, kind: door, center: -0.36, width: 1.05, height: 2.18}
+        - {id: jendela_samping, side: right, kind: window, center: 6.01, width: 1.29, sill: 1.34, height: 0.78}
     objects:
-      - {id: jalur, kind: surface, layer: ground, material: lane, points: [[-1.8,0,-5],[1.8,0,-5],[1.8,0,22],[-1.8,0,22]]}
-      - {id: basah_1, kind: surface, layer: ground, material: wet, points: [[-0.68,0.012,4.12],[0.5,0.012,4.27],[0.76,0.012,5.7],[0.24,0.012,5.86],[-0.57,0.012,5.07]]}
-      - {id: basah_2, kind: surface, layer: ground, material: wet, points: [[-0.45,0.013,7.36],[0.35,0.013,7.51],[0.73,0.013,8.28],[0.32,0.013,9.15],[-0.50,0.013,8.67]]}
-      - {id: kiri_1, kind: module, name: tiang, at: [-1.38,1.7]}
-      - {id: kiri_2, kind: module, name: tiang, at: [-1.38,4.75]}
-      - {id: kiri_3, kind: module, name: tiang, at: [-1.38,7.78]}
-      - {id: kiri_4, kind: module, name: tiang, at: [-1.38,10.8]}
-      - {id: kanan_1, kind: module, name: tiang, at: [1.36,1.7]}
-      - {id: kanan_2, kind: module, name: tiang, at: [1.36,4.75]}
-      - {id: kanan_3, kind: module, name: tiang, at: [1.36,7.78]}
-      - {id: kanan_4, kind: module, name: tiang, at: [1.36,10.8]}
-      - {id: palang_kiri, kind: box, at: [-1.38,6.2], size: [0.14,0.18,9.4], base_y: 2.72, material: wood}
-      - {id: palang_kanan, kind: box, at: [1.36,6.2], size: [0.14,0.18,9.4], base_y: 2.72, material: wood}
-      - {id: melintang_1, kind: box, at: [0,1.7], size: [2.89,0.17,0.13], base_y: 2.7, material: roof}
-      - {id: melintang_2, kind: box, at: [0,4.75], size: [2.89,0.17,0.13], base_y: 2.7, material: roof}
-      - {id: melintang_3, kind: box, at: [0,7.78], size: [2.89,0.17,0.13], base_y: 2.7, material: roof}
-      - {id: melintang_4, kind: box, at: [0,10.8], size: [2.89,0.17,0.13], base_y: 2.7, material: roof}
-      - {id: meja_jaga, kind: module, name: meja, at: [-0.33,6.39]}
-      - {id: pintu_panel, kind: box, at: [0.87,7.85], size: [0.72,2.08,0.14], material: timber}
-      - {id: kisi_atas, kind: box, at: [0.87,7.799], size: [0.72,0.092,0.08], base_y: 1.82, material: wood}
-      - {id: kisi_silang, kind: box, at: [0.82,7.80], size: [0.72,0.054,0.08], base_y: 1.18, material: wood}
-      - {id: bingkai_pintu_kiri, kind: box, at: [0.465,7.85], size: [0.10,2.16,0.22], material: metal}
-      - {id: bingkai_pintu_kanan, kind: box, at: [1.28,7.85], size: [0.095,2.16,0.22], material: metal}
-      - {id: bingkai_pintu_atas, kind: box, at: [0.873,7.85], size: [0.87,0.14,0.23], base_y: 2.08, material: metal}
-      - {id: gagang, kind: box, at: [1.12,7.726], size: [0.074,0.07,0.07], base_y: 0.97, material: trim}
-      - {id: pagar_luar, kind: fence, at: [1.72,10.4], length: 4.7}
-      - {id: lampu_kecil, kind: lamp, at: [-1.75,9.1], height: 2.57}
-      - {id: tiang_jauh, kind: lamp, at: [1.79,15.2], height: 3.1}
-      - {id: pohon_samping, kind: tree, at: [2.8,10.1], height: 4.8, form: column}
-      - {id: pohon_seberang, kind: tree, at: [-3.2,13.5], height: 4.9, form: round}
+      - {id: basah_1, kind: surface, layer: ground, material: wet, points: [[-0.68, 0.012, 4.12], [0.5, 0.012, 4.27], [0.76, 0.012, 5.7], [0.24, 0.012, 5.86], [-0.57, 0.012, 5.07]]}
+      - {id: basah_2, kind: surface, layer: ground, material: wet, points: [[-0.45, 0.013, 7.36], [0.35, 0.013, 7.51], [0.73, 0.013, 8.28], [0.32, 0.013, 9.15], [-0.5, 0.013, 8.67]]}
+      - {id: kiri_1, kind: module, name: tiang, at: [-1.38, 1.7]}
+      - {id: kiri_2, kind: module, name: tiang, at: [-1.38, 4.75]}
+      - {id: kiri_3, kind: module, name: tiang, at: [-1.38, 7.78]}
+      - {id: kiri_4, kind: module, name: tiang, at: [-1.38, 10.8]}
+      - {id: kanan_1, kind: module, name: tiang, at: [1.36, 1.7]}
+      - {id: kanan_2, kind: module, name: tiang, at: [1.36, 4.75]}
+      - {id: kanan_3, kind: module, name: tiang, at: [1.36, 7.78]}
+      - {id: kanan_4, kind: module, name: tiang, at: [1.36, 10.8]}
+      - {id: palang_kiri, kind: box, at: [-1.38, 6.2], size: [0.14, 0.18, 9.4], base_y: 2.72, material: wood}
+      - {id: palang_kanan, kind: box, at: [1.36, 6.2], size: [0.14, 0.18, 9.4], base_y: 2.72, material: wood}
+      - {id: melintang_1, kind: box, at: [0, 1.7], size: [2.89, 0.17, 0.13], base_y: 2.7, material: roof}
+      - {id: melintang_2, kind: box, at: [0, 4.75], size: [2.89, 0.17, 0.13], base_y: 2.7, material: roof}
+      - {id: melintang_3, kind: box, at: [0, 7.78], size: [2.89, 0.17, 0.13], base_y: 2.7, material: roof}
+      - {id: melintang_4, kind: box, at: [0, 10.8], size: [2.89, 0.17, 0.13], base_y: 2.7, material: roof}
+      - {id: meja_jaga, kind: module, name: meja, at: [-0.33, 6.39]}
+      - {id: pintu_panel, kind: box, at: [0.87, 7.85], size: [0.72, 2.08, 0.14], material: timber}
+      - {id: kisi_atas, kind: box, at: [0.87, 7.799], size: [0.72, 0.092, 0.08], base_y: 1.82, material: wood}
+      - {id: kisi_silang, kind: box, at: [0.82, 7.8], size: [0.72, 0.054, 0.08], base_y: 1.18, material: wood}
+      - {id: bingkai_pintu_kiri, kind: box, at: [0.465, 7.85], size: [0.1, 2.16, 0.22], material: metal}
+      - {id: bingkai_pintu_kanan, kind: box, at: [1.28, 7.85], size: [0.095, 2.16, 0.22], material: metal}
+      - {id: bingkai_pintu_atas, kind: box, at: [0.873, 7.85], size: [0.87, 0.14, 0.23], base_y: 2.08, material: metal}
+      - {id: gagang, kind: box, at: [1.12, 7.726], size: [0.074, 0.07, 0.07], base_y: 0.97, material: trim}
+      - {id: lampu_kecil, kind: lamp, at: [-1.29, 9.1], height: 2.57}
+      - {id: partisi_kiri, kind: box, at: [0.126, 7.85], size: [0.62, 2.29, 0.13], material: plester}
+      - {id: partisi_kanan, kind: box, at: [1.98, 7.85], size: [1.32, 2.29, 0.13], material: plester}
+      - {id: partisi_atas, kind: box, at: [1.28, 7.85], size: [2.72, 0.85, 0.13], material: plester, base_y: 2.23}
+      - {id: lis_lantai_kiri, kind: box, at: [-2.725, 5.2], size: [0.058, 0.14, 13.82], material: lis}
+      - {id: lis_lantai_kanan, kind: box, at: [2.725, 5.2], size: [0.058, 0.14, 13.82], material: lis}
+      - {id: daun_jendela, kind: box, at: [2.725, 6.01], size: [0.054, 0.78, 0.062], material: timber, base_y: 1.34}
+      - {id: tangkai_jendela, kind: box, at: [2.725, 6.01], size: [0.052, 0.058, 1.29], material: timber, base_y: 1.715}

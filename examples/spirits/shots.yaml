@@ -1,0 +1,104 @@
+intent: Perkenalkan jalur dan ambang, biarkan bentuk dan perbedaan bunyi langkah membuka kejadian, lalu kembalikan arah pandang ke penjaga.
+beats:
+  - act: 0
+    layout: routine
+    line: Gerbang itu terbuka.
+    duration_frames: 60
+    direction:
+      location: authored
+      shot_type: establishing
+      angle: jauh, gerbang di antara batang dan nisan
+      movement: static
+      characters: []
+      kelir:
+        perspective:
+          world: &gerbang {preset: authored, id: gerbang}
+          camera: {position: [[0,[-0.46,0.10]],[1.96,[0.41,0.10]]], aim: [0.07,13.0], eye: 1.73, fov: 54}
+  - act: 1
+    layout: routine
+    line: Arif berhenti saat mendengar ketukan di batu.
+    duration_frames: 62
+    direction:
+      location: authored
+      shot_type: wide
+      angle: belakang rendah, arah kaki ke ambang
+      movement: static
+      characters: [ARIF]
+      kelir:
+        perspective:
+          world: *gerbang
+          camera: {position: [0.62,1.26], aim: [0.03,7.2], eye: 1.63, fov: 51}
+          actors:
+            - {id: ARIF, motion: walk, path: [[0,[-0.42,3.32]],[2.03,[-0.48,4.71]]], acting: {preset: vigilant, head: [[0,-7],[1.54,14]]}}
+  - act: 2
+    layout: routine
+    line: Di balik ambang, kain kafan bertali meloncat pendek.
+    duration_frames: 85
+    direction:
+      location: authored
+      shot_type: wide
+      angle: depan selepas gerbang, jarak mengecil saat mendarat
+      movement: static
+      characters: [IKAT]
+      kelir:
+        perspective:
+          world: *gerbang
+          camera: {position: [-0.03,3.58], aim: [0.36,8.5], fov: 54, eye: 1.62}
+          actors:
+            - id: IKAT
+              motion: hop
+              path: [[0,[0.45,9.43]],[2.80,[0.31,7.67]]]
+              spirit_motion: {stride: 0.58, lift: 0.23}
+  - act: 3
+    layout: routine
+    line: Ketukannya makin dekat.
+    duration_frames: 65
+    direction:
+      location: authored
+      shot_type: medium_wide
+      angle: dari tepian jalan, ikatan kaki berada dekat ambang dengan penjaga di sisi lain
+      movement: static
+      characters: [ARIF, IKAT]
+      kelir:
+        perspective:
+          world: *gerbang
+          camera: {position: [-4.14,5.75], aim: [-0.05,6.22], fov: 62, eye: 1.63, horizon: 0.456}
+          actors:
+            - {id: ARIF, motion: stand, heading: 18, path: [[0,[-0.48,4.71]]], acting: {preset: dread}}
+            - {id: IKAT, motion: hop, view: profile, path: [[0,[0.31,7.67]],[2.13,[0.16,6.52]]], spirit_motion: {stride: 0.57, lift: 0.20}}
+  - act: 4
+    layout: routine
+    line: Di balik pagar, kain lain melintas tanpa menyentuh tanah.
+    duration_frames: 80
+    direction:
+      location: authored
+      shot_type: full_body
+      angle: di balik palang, kain bergerak melintang di antara nisan
+      movement: static
+      characters: [KABUT]
+      kelir:
+        perspective:
+          world: *gerbang
+          camera: {position: [0.40,6.2], aim: [2.42,10.1], fov: 54, eye: 1.61, horizon: 0.46}
+          actors:
+            - id: KABUT
+              motion: drift
+              view: profile
+              path: [[0,[3.67,11.22]],[2.63,[2.04,9.66]]]
+              spirit_motion: {hover: 0.35, visibility: [[0,0.12],[0.91,0.93],[2.45,0.83]]}
+  - act: 6
+    layout: reaction
+    line: Arif mundur, masih menghadap gerbang.
+    duration_frames: 68
+    direction:
+      location: authored
+      shot_type: medium
+      angle: profil reaksi, satu ruang dengan ambang tanpa close-up arwah
+      movement: static
+      characters: [ARIF]
+      kelir:
+        perspective:
+          world: *gerbang
+          camera: {position: [1.22,5.92], aim: [-0.44,4.55], fov: 54, eye: 1.57, horizon: 0.47}
+          actors:
+            - {id: ARIF, motion: walk, heading: 28, view: profile, path: [[0,[-0.48,4.71]],[2.23,[-0.8,3.89]]], acting: {preset: dread}}

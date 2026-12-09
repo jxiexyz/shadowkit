@@ -1,0 +1,21 @@
+characters:
+  - id: ARIF
+    name: Arif
+    kind: human
+    build: adult
+    headgear: short_hair
+    outfit: wrap_shirt
+    prop: none
+    appearance: Penjaga jalan setapak, dengan pakaian kerja gelap.
+  - id: IKAT
+    name: Yang Terikat
+    kind: pocong
+    prop: none
+    appearance: Kafan kusam, simpul di atas kepala dan ikatan tunggal di ujung kaki.
+    spirit: {height_m: 1.67, garment: "#B5AA8D", accent: "#807C69", opacity: 0.94}
+  - id: KABUT
+    name: Kain di Seberang
+    kind: veil_spirit
+    prop: none
+    appearance: Tudung pucat kehijauan; ujung kain robek tidak menyentuh tanah.
+    spirit: {height_m: 1.51, garment: "#8E9C95", accent: "#667771", opacity: 0.75}

@@ -1,0 +1,10 @@
+source: authored
+zone: auto
+overflow: error
+cues:
+  - {shot: SH001, start: 0.35, end: 1.92, text: Gerbang itu terbuka.}
+  - {shot: SH002, start: 0.09, end: 1.98, text: Arif berhenti. Ada suara ketukan.}
+  - {shot: SH003, start: 0.16, end: 2.64, text: Kain kafan bertali meloncat dari balik ambang.}
+  - {shot: SH004, start: 0.24, end: 2.07, text: Ketukannya makin dekat.}
+  - {shot: SH005, start: 0.20, end: 2.54, text: Kain lain melintas tanpa menyentuh tanah.}
+  - {shot: SH006, start: 0.19, end: 2.13, text: Arif mundur tanpa berpaling.}
