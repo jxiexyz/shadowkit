@@ -32,7 +32,7 @@ beats:
       sound: whisper
       action: look_back
 ```
-Available layouts are `omen`, `title`, `routine`, `encounter`, `reaction`, `empty`, `aftermath`, and `end`. Reuse layouts at any position. `act` (0–7) labels the story phase. To give a beat a longer hold, set a positive `weight`. Two beats weighted 3 and 1 receive roughly three-quarters and one-quarter of total duration, rounded to whole frames. The `direction` fields follow `schemas/treatment.schema.json`. Rig motion and character counts follow asset capabilities. Add assets or plates if a required detail is not yet available. For testimony-based stories, keep added dialogue grounded in the source.
+Open on a narrated view of the place, not a card or a close-up. Use `omen`, `routine`, `encounter`, `reaction`, `empty`, and `aftermath`; old explicitly authored `title`/ `end` layouts still play. Use [narration sync](narration_sync.md) for externally recorded timing. `act` (0–7) labels the story phase. To give a beat a longer hold, set a positive `weight`. Two beats weighted 3 and 1 receive roughly three-quarters and one-quarter of total duration, rounded to whole frames. The `direction` fields follow `schemas/treatment.schema.json`. Rig motion and character counts follow asset capabilities. Add assets or plates if a required detail is not yet available. For testimony-based stories, keep added dialogue grounded in the source.
 
 ```bash
 python main.py plan --episode kitchen_voice --story story.txt

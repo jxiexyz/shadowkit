@@ -130,16 +130,21 @@ class PresetTests(unittest.TestCase):
     def test_dimensions(self):
         c = kelir_cfg()
         self.assertEqual(c["style_preset"], "kelir_malam")
-        self.assertEqual(dimensions(c), (1920, 1080))
-        self.assertEqual(dimensions(dict(c, quality="low")), (960, 540))
-        self.assertEqual(dimensions(dict(c, aspect="9:16")), (1080, 1920))
+        self.assertEqual(c["aspect"], "9:16")
+        self.assertEqual(dimensions(c), (1080, 1920))
+        self.assertEqual(dimensions(dict(c, quality="low")), (540, 960))
+        from jsonschema import ValidationError
+        with self.assertRaisesRegex(ValueError, "9:16"):
+            dimensions(dict(c, aspect="16:9"))
+        with self.assertRaises(ValidationError):
+            validate("project", dict(c, aspect="16:9"))
         with self.assertRaises(ValueError):
-            dimensions(dict(c, resolution=[1080, 1920]))
+            dimensions(dict(c, resolution=[1920, 1080]))
         classic = config("project")
         with self.assertRaises(ValueError):
             dimensions(dict(classic, aspect="16:9"))
         validate("project", c)
-        self.assertEqual(preview_size(c, 480), (480, 270))
+        self.assertEqual(preview_size(c, 480), (270, 480))
 
     def test_letterbox_ratio(self):
         st = preset(kelir_cfg())
@@ -178,8 +183,8 @@ class KelirStageTests(unittest.TestCase):
         st = make_stage(self.ep, self.shots[1], self.c, (320, 180))
         self.assertIsInstance(st, KelirStage)
 
-    def test_letterbox_palette_and_glow(self):
-        st = KelirStage(self.ep, self.shots[1], self.c, (640, 360))
+    def test_legacy_letterbox_palette_and_glow(self):
+        st = KelirStage(self.ep, self.shots[1], dict(self.c,portrait_full_bleed=False), (640, 360))
         a = np.asarray(st.frame(0.5), int)
         x, y, w, h = st.rect
         self.assertTrue(np.all(a[: y - 1] == 0) or a[: y - 1].mean() < 8)  # bars (watermark may sit here)
@@ -193,8 +198,8 @@ class KelirStageTests(unittest.TestCase):
         far = a[y + int(sy), int(sx) - w // 4]
         self.assertGreater(lamp.sum(), far.sum() + 200)
 
-    def test_lamp_flickers(self):
-        st = KelirStage(self.ep, self.shots[1], self.c, (320, 180))
+    def test_legacy_lamp_flickers(self):
+        st = KelirStage(self.ep, self.shots[1], dict(self.c,portrait_full_bleed=False), (320, 180))
         st.frame(0)
         arr = np.zeros((st.rect[3], st.rect[2], 3), np.float32)
         sums = []
@@ -203,6 +208,16 @@ class KelirStageTests(unittest.TestCase):
             st.glow(b, n / 30)
             sums.append(b.sum())
         self.assertGreater(max(sums) / min(sums), 1.05)
+
+    def test_full_bleed_lamp_does_not_wobble(self):
+        st = KelirStage(self.ep,self.shots[1],self.c,(180,320))
+        st.lamps=[(.5,.52)]  # isolated, on-screen practical
+        a=np.zeros((320,180,3),np.float32)
+        b=a.copy()
+        st.glow(a,0.)
+        st.glow(b,.27)
+        self.assertGreater(a.sum(),0.)
+        self.assertTrue(np.array_equal(a,b))
 
     def test_continuous_motion_every_frame(self):
         c = dict(self.c, pose_fps=10)

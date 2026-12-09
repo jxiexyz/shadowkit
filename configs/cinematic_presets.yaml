@@ -1,0 +1,101 @@
+performance:
+  vigilant:
+    description: "Hening waspada; kepala maju tanpa memindahkan langkah."
+    compatible: kelir_malam
+    parameters: {lean: 6, head: 9}
+  dread:
+    description: "Menahan napas dan menarik dada saat ancaman mendekat."
+    compatible: kelir_malam
+    parameters: {lean: -8, head: -7, arm: [24, 51]}
+  relief:
+    description: "Bahu turun, kepala sedikit tertunduk setelah bahaya lewat."
+    compatible: kelir_malam
+    parameters: {lean: 3, head: -9, arm: [5, 13]}
+  exhaustion:
+    description: "Beban terletak di depan pinggul; kepala tertunduk."
+    compatible: kelir_malam
+    parameters: {lean: 16, head: -20}
+  curiosity:
+    description: "Badan mencondong, kepala tetap mengamati benda."
+    compatible: kelir_malam
+    parameters: {lean: 11, head: 7}
+camera:
+  hold:
+    description: "Tahan komposisi agar penonton menemukan petunjuk sendiri."
+    compatible: kelir_malam
+    parameters: {ease: smooth}
+  discovery:
+    description: "Gerak dan pemindahan fokus pelan untuk mengikuti penemuan."
+    compatible: kelir_malam
+    parameters: {ease: sine, blur: 1.4}
+  retreat:
+    description: "Satu gerak mulus menjauh dari ancaman."
+    compatible: kelir_malam
+    parameters: {ease: ease_out}
+gestures:
+  wave:
+    description: "Angkat pergelangan, goyang singkat, lalu turunkan."
+    compatible: kelir_malam
+    parameters: {arm: [[0, [5,14]], [.3, [73,129]], [.47, [69,109]], [.65, [75,132]], [.85, [69,108]], [1.2, [5,14]]]}
+  cross_arms:
+    description: "Tutup dada dengan dua lengan pada kedalaman berbeda."
+    compatible: kelir_malam
+    parameters: {arm: [[0, [4,14]], [.42, [25,106]], [1, [25,106]]], far_arm: [[0, [-4,10]], [.48, [35,111]], [1, [35,111]]]}
+  shrug:
+    description: "Naikkan lengan satu demi satu dan miringkan kepala."
+    compatible: kelir_malam
+    parameters: {arm: [[0,[5,12]],[.35,[36,79]],[.9,[5,12]]], far_arm: [[0,[0,13]],[.42,[28,73]],[1,[0,13]]], head: [[0,0],[.45,12],[1,0]]}
+  hesitate:
+    description: "Lengan mulai terulur, berhenti, lalu ditarik balik."
+    compatible: kelir_malam
+    parameters: {arm: [[0,[2,12]],[.46,[38,66]],[.68,[35,60]],[1.0,[6,15]]], lean: [[0,0],[.47,5],[.62,6],[1.0,-3]]}
+setups:
+  paddy_lateral:
+    description: "Pandangan jauh dari seberang petak sawah; pohon dekat lewat lebih cepat dari atap kampung."
+    compatible: kelir_malam
+    parameters:
+      scene: {set: grove, paddy: true, house_scale: 0.72}
+      camera: {zoom: 0.79, anchor_y: 0.60, focus: far, blur: 1.35, ease: sine}
+      travel: 0.098
+      depth: {far: 0.57, mid: 0.82}
+      foreground:
+        - {kind: tree, offset: -0.191, height: 0.74, angle: 0, sink: -0.045, layer: front}
+  path_profile:
+    description: "Pandangan sisi jalan yang lebih dekat untuk mengikuti langkah masuk, tanpa menyeberang sumbu."
+    compatible: kelir_malam
+    parameters:
+      scene: {set: village, house_scale: 0.78}
+      camera: {zoom: 1.28, anchor_y: 0.84, ease: sine}
+      travel: 0.146
+settings:
+  rice_dike:
+    description: "Pematang rendah dan petak sawah berundak. Tidak ada rumah latar dominan."
+    compatible: kelir_malam
+    parameters:
+      locations: [footpath]
+      evidence: [pematang, petak sawah, rice dike, rice paddy]
+      scene: {set: grove, paddy: true, rice_dike: true, houses: false, grove_trees: false}
+  bamboo_edge:
+    description: "Tepi rumpun bambu; batang dan daun, bukan latar rumah."
+    compatible: kelir_malam
+    parameters:
+      locations: [bamboo_grove, garden]
+      evidence: [rumpun bambu, hutan bambu, bamboo grove]
+      scene: {set: grove, houses: false, bamboo: true, grove_trees: false, palms: false}
+  night_room:
+    description: "Ruang malam dengan dinding dan jendela redup."
+    compatible: kelir_malam
+    parameters:
+      locations: [living_room, bedroom, hallway, kitchen]
+      evidence: [di dalam rumah, ruang jaga, inside the house, watch room]
+      scene: {set: interior, time: night}
+visual_environment_actions:
+  reveal_place:
+    compatible: kelir_malam
+    parameters: {}
+  fog_drift:
+    compatible: kelir_malam
+    parameters: {fog: 1.10, wind: 1.25}
+  wind_stirs:
+    compatible: kelir_malam
+    parameters: {wind: 1.65}

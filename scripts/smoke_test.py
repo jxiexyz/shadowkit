@@ -6,6 +6,8 @@ import yaml
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from core.render_engine import dimensions
 
 
 def main():
@@ -37,7 +39,7 @@ def main():
             return result
 
         cli("doctor")
-        cli("init", "--name", "test", "--template", "cinematic_intro")
+        cli("init", "--name", "test", "--template", "cinematic_intro", "--style", "classic")
         ep = root / "episodes/test"
         cfg = yaml.safe_load((ep / "project.yaml").read_text())
         cfg.update(approval_mode="manual", resolution=[144, 256], duration=10, fps=12)
@@ -68,20 +70,41 @@ def main():
             assert thumbnail.width * 16 == thumbnail.height * 9
         assert checks["passed"] and checks["frames"] == "120"
 
-        # kelir_malam (default `init` template): 16:9 letterboxed silhouette renderer
-        cli("init", "--name", "kelir")
+        # Both the implicit and explicit template initialize portrait Kelir Malam.
+        cli("init", "--name", "kelir_default")
+        default = yaml.safe_load((root / "episodes/kelir_default/project.yaml").read_text())
+        cli("init", "--name", "kelir", "--template", "kelir_malam")
         kp = root / "episodes/kelir"
         kcfg = yaml.safe_load((kp / "project.yaml").read_text())
-        assert kcfg["style_preset"] == "kelir_malam" and kcfg["aspect"] == "16:9"
-        kcfg.update(resolution=[256, 144], duration=8, fps=12, quality="low")
+        for cfg in (default, kcfg):
+            assert cfg["style_preset"] == "kelir_malam" and cfg["aspect"] == "9:16"
+            assert cfg["portrait_full_bleed"] is True
+            assert dimensions(cfg) == (1080, 1920)
+        for extra in ("cinematic_intro", "cinematic_outro", "folklore_episode",
+                      "horror_short", "shadow_narrative"):
+            cli("init", "--name", extra, "--template", extra)
+            cfg = yaml.safe_load((root / "episodes" / extra / "project.yaml").read_text())
+            assert cfg["style_preset"] == "kelir_malam" and cfg["aspect"] == "9:16"
+            assert cfg["portrait_full_bleed"] is True
+            assert dimensions(cfg) == (1080, 1920)
+        cli("init", "--name", "invalid", "--template", "kelir_malam",
+            "--aspect", "16:9", success=False)
+        assert not (root / "episodes/invalid").exists()
+        cli("render", "--episode", "kelir", "--aspect", "16:9", success=False)
+        for invalid_cfg in (dict(kcfg, aspect="16:9"), dict(kcfg, resolution=[1920, 1080])):
+            (kp / "project.yaml").write_text(yaml.safe_dump(invalid_cfg))
+            r = cli("render", "--episode", "kelir", success=False)
+            assert "9:16" in r.stderr
+        kcfg.update(resolution=[144, 256], duration=8, fps=12, quality="low")
         (kp / "project.yaml").write_text(yaml.safe_dump(kcfg))
         cli("plan", "--episode", "kelir", "--story", "templates/horror_short/demo.txt")
         cli("render", "--episode", "kelir")
         cli("validate", "--episode", "kelir")
         kchecks = json.loads((kp / "quality_report.json").read_text())
-        assert kchecks["passed"] and kchecks["size"] == [256, 144]
+        assert kchecks["passed"] and kchecks["size"] == [144, 256]
+        assert kchecks["checks"]["portrait_display"] and kchecks["checks"]["no_embedded_mattes"]
         with Image.open(kp / "final/thumbnail.jpg") as thumbnail:
-            assert thumbnail.width * 9 == thumbnail.height * 16
+            assert thumbnail.width * 16 == thumbnail.height * 9
         print(
             json.dumps(
                 {

@@ -23,10 +23,17 @@ def plan(rows, cfg):
     if total < len(rows):
         raise ValueError("Duration is too short for the number of beats")
     frames = []
-    acc = 0
-    for w in weights:
-        acc += w
-        frames.append(len(frames) + 1 + round(acc / sum(weights) * (total - len(rows))))
+    fixed = [r.get("duration_frames") for r in rows]
+    if any(n is not None for n in fixed):
+        if any(type(n) is not int or n<1 for n in fixed) or sum(fixed)!=total:
+            raise ValueError("duration_frames is required on every beat and must sum to duration × fps")
+        for n in fixed:
+            frames.append((frames[-1] if frames else 0)+n)
+    else:
+        acc = 0
+        for w in weights:
+            acc += w
+            frames.append(len(frames) + 1 + round(acc / sum(weights) * (total - len(rows))))
     shots = []
     scenes = {}
     camera = config("camera_presets")
@@ -71,6 +78,7 @@ def plan(rows, cfg):
             ),
             place,
         )
+        motivates_actor = False
         for verb, motion in [
             ("sweep", "sweep"),
             ("swept", "sweep"),
@@ -100,7 +108,24 @@ def plan(rows, cfg):
         ]:
             if verb in line:
                 action = motion
+                motivates_actor = True
                 break
+        if cfg.get("language")=="id":
+            for term,loc in (("pematang","footpath"),("teras","porch"),("lorong","hallway"),
+                             ("kebun","garden"),("makam","graveyard"),("dapur","kitchen"),
+                             ("kamar tidur","bedroom"),("rumah kosong","empty_house")):
+                if term in location_hint:
+                    place=loc
+                    break
+            for term,act in (("melangkah mundur","backstep"),("mundur","backstep"),
+                             ("berlari","run"),("berjalan","walk"),("menoleh","turn_head"),
+                             ("menyapu","sweep"),("berlutut","kneel"),("duduk","sit"),
+                             ("meraih","reach"),("menunjuk","point"),("mengintip","peek"),
+                             ("membuka pintu","open_door"),("menutup pintu","close_door")):
+                if term in line:
+                    action=act
+                    motivates_actor = True
+                    break
         extra_bg = ""
         if action == "peek":
             framing, move = "doorway_frame", "static"
@@ -156,6 +181,9 @@ def plan(rows, cfg):
             layout=layout,
         )
         shot.update(direction)
+        if r.get("location_intro") and motivates_actor:
+            # Keep the establishing location, with the named physical action seen at a distance.
+            shot.update(characters=[cfg["actor_id"]], action=action, distant_cast=True)
         validate("shot", shot)
         shots.append(shot)
     return shots, list(scenes.values())

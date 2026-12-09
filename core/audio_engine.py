@@ -2,7 +2,7 @@ import sys
 import wave
 import numpy as np
 from .common import config, save, run, load, digest, ROOT
-from . import voice_audio
+from . import narration_sync, voice_audio
 
 TRACKS = [
     "narration",
@@ -17,7 +17,8 @@ TRACKS = [
 
 def wav(path, x, sr):
     with wave.open(str(path), "wb") as f:
-        f.setparams((1, 2, sr, 0, "NONE", "NONE"))
+        channels=x.shape[1] if np.ndim(x)==2 else 1
+        f.setparams((channels, 2, sr, 0, "NONE", "NONE"))
         f.writeframes(np.int16(np.clip(x, -0.999, 0.999) * 32767).tobytes())
 
 
@@ -86,7 +87,63 @@ def effect(name, t, rng):
     )
 
 
-def sound_layer(ep, shots, sr):
+def sound_time(item, shots):
+    if not item.get("shot"):
+        if "event" in item:
+            raise ValueError("named SFX event requires a shot")
+        return item.get("time", item.get("start", 0.0))
+    shot = shots[item["shot"]]
+    instant = item.get("at", 0.0)
+    if "event" in item:
+        events=shot.get("kelir",{}).get("direction_v2",{}).get("events",{})
+        instant += events[item["event"]]
+    return shot["start"]+instant
+
+
+def sound_pan(item):
+    """Linear stereo balance for explicitly authored non-voice sources."""
+    pan=item.get("pan")
+    if pan is None:
+        pos=item.get("position",.5)
+        if not isinstance(pos,(float,int)) or not 0<=pos<=1:
+            raise ValueError("sound position must be 0–1")
+        pan=2*pos-1
+    if not isinstance(pan,(float,int)) or not -1<=pan<=1:
+        raise ValueError("sound pan must be -1–1")
+    return np.asarray([1-max(pan,0),1+min(pan,0)])
+
+
+def sound_diagnostics(ep, shots):
+    """Inspect authored non-voice cues without changing stems or VO loading."""
+    from .cinematic_review import finding
+    from pathlib import Path
+    index={s["id"]:s for s in shots}
+    spec=load(ep/"sfx.json")
+    total=shots[-1]["start"]+shots[-1]["duration"] if shots else 0
+    result=[]
+    for group in ("bed","cues"):
+        for item in spec.get(group,[]):
+            name=item.get("file","")
+            try:
+                t=sound_time(item,index)
+                sound_pan(item)
+                if not 0<=t<total:
+                    raise ValueError("outside film")
+                if not name or Path(name).is_absolute() or not (ep/name).resolve().is_relative_to(ep.resolve()):
+                    raise ValueError("file must stay inside episode")
+                if not (ep/name).is_file():
+                    raise ValueError("asset missing")
+                if any(item.get(k,0)<0 for k in ("offset","fade_in","fade_out","gain")):
+                    raise ValueError("negative envelope/gain")
+                if item.get("duck_bed",0) < 0 or item.get("duck_bed",0) > 1:
+                    raise ValueError("duck_bed must be 0–1")
+            except (KeyError,TypeError,ValueError) as exc:
+                result.append(finding(item.get("shot"),"sound",f"{name}: {exc}",
+                                      "Check the episode-local WAV, shot/event name and mix values."))
+    return result
+
+
+def sound_layer(ep, shots, sr, *, stereo=False):
     """Episode-level sound design from ``sfx.json`` (optional): ``(bed, cues)`` timeline arrays.
 
     Unlike the per-shot procedural layers these run across cuts without dips, so an azan,
@@ -105,21 +162,22 @@ def sound_layer(ep, shots, sr):
         return None
     spec = load(spec_path)
     total = round((shots[-1]["start"] + shots[-1]["duration"]) * sr) if shots else 0
-    starts = {s["id"]: s["start"] for s in shots}
-    layers = {"bed": np.zeros(total), "cues": np.zeros(total)}
+    starts = {s["id"]: s for s in shots}
+    duck = np.ones(total)
+    shape=(total,2) if stereo else total
+    layers = {name:np.zeros(shape,dtype=np.float32 if stereo else np.float64) for name in ("bed","cues")}
 
     def place(item, out, loop=False):
         f = ep / item["file"]
+        if not f.resolve().is_relative_to(ep.resolve()):
+            raise ValueError("SFX must be inside the episode")
         if not f.is_file():
             print(f"warning: sfx file {f} not found; skipped", file=sys.stderr)
             return
         x = voice_audio.load(f, sr)[round(item.get("offset", 0) * sr):]
         if item.get("length"):
             x = x[: round(item["length"] * sr)]
-        if item.get("shot"):
-            at = starts[item["shot"]] + item.get("at", 0.0)
-        else:
-            at = item.get("time", item.get("start", 0.0))
+        at = sound_time(item,starts)
         a = max(0, round(at * sr))
         b = total if item.get("end") is None else min(total, round(item["end"] * sr))
         if loop and len(x):
@@ -135,13 +193,21 @@ def sound_layer(ep, shots, sr):
         if fo:
             k[len(x) - fo :] *= np.linspace(1, 0, fo)
         gain = item.get("gain", 1.0) if "gain_db" not in item else 10 ** (item["gain_db"] / 20)
-        out[a : a + len(x)] += x * k * gain
+        signal=x*k*gain
+        if stereo:
+            signal=signal[:,None]*sound_pan(item)
+        out[a : a + len(x)] += signal
+        if item.get("duck_bed"):
+            ratio=item["duck_bed"]
+            if not 0<=ratio<=1:
+                raise ValueError("duck_bed must be 0–1")
+            duck[a:a+len(x)] = np.minimum(duck[a:a+len(x)],1-ratio*k)
 
     for item in spec.get("bed", []):
         place(item, layers["bed"], loop=item.get("loop", True))
     for item in spec.get("cues", []):
         place(item, layers["cues"])
-    return layers["bed"], layers["cues"]
+    return layers["bed"]*(duck[:,None] if stereo else duck), layers["cues"]
 
 
 def produce(ep, shots, cfg):
@@ -150,6 +216,8 @@ def produce(ep, shots, cfg):
     a = config("audio_presets")
     sr = a["working_rate"]
     cues = []
+    for s in shots:
+        narration_sync.check(s)
     fingerprint = digest(
         shots,
         cfg,
@@ -157,6 +225,7 @@ def produce(ep, shots, cfg):
         *sorted((ep / "overrides").glob("*.environment.wav")),
         ROOT / "core/audio_engine.py",
         ROOT / "core/voice_audio.py",
+        ROOT / "core/narration_sync.py",
         *[p for p in sorted((ep / "recordings").glob("*")) if p.is_file()],
         *[p for p in [ep / "sfx.json"] if p.is_file()],
         *[p for p in sorted((ep / "sfx").glob("*")) if p.is_file()],
@@ -169,7 +238,13 @@ def produce(ep, shots, cfg):
         and (ep / "cues.json").exists()
     ):
         return load(ep / "cues.json")
-    designed = sound_layer(ep, shots, sr)
+    sfx_spec=load(ep/"sfx.json") if (ep/"sfx.json").is_file() else {}
+    stereo=any(("pan" in item or "position" in item)
+               for group in ("bed","cues") for item in sfx_spec.get(group,[]))
+    designed = sound_layer(ep, shots, sr, stereo=stereo)
+    if stereo:
+        wav(folder/"sfx_bed_stereo.wav",designed[0],sr)
+        wav(folder/"sfx_cues_stereo.wav",designed[1],sr)
     procedural = cfg.get("procedural_ambience", True)
     # Designed cues replace the automatic per-shot foley hits unless asked for explicitly.
     auto_foley = cfg.get("auto_foley", designed is None)
@@ -177,7 +252,7 @@ def produce(ep, shots, cfg):
     try:
         for name in TRACKS + ["mix_raw"]:
             handles[name] = wave.open(str(folder / (name + ".wav")), "wb")
-            handles[name].setparams((1, 2, sr, 0, "NONE", "NONE"))
+            handles[name].setparams((2 if stereo and name=="mix_raw" else 1, 2, sr, 0, "NONE", "NONE"))
         for idx, s in enumerate(shots):
             rng = np.random.default_rng(cfg["seed"] + idx)
             start = round(s["start"] * sr)
@@ -189,8 +264,9 @@ def produce(ep, shots, cfg):
                 effect("wind", t, rng) * 0.18 + effect("crickets", t, rng) * 0.12
             ) * fade * (1.0 if procedural else 0.0)
             if designed is not None:
-                tracks["ambience"] += designed[0][start : start + n]
-                tracks["foley"] += designed[1][start : start + n]
+                bed,fx=(source[start:start+n] for source in designed)
+                tracks["ambience"] += bed.mean(axis=1) if stereo else bed
+                tracks["foley"] += fx.mean(axis=1) if stereo else fx
             tracks["music"] = (
                 effect("drone", t + s["start"], rng) * cfg["music_intensity"] * fade
             )
@@ -247,43 +323,57 @@ def produce(ep, shots, cfg):
                 if idx + 1 < len(shots) and shots[idx + 1]["layout"] == "empty"
                 else 0
             )
-            for k, line in items:
-                limit = (
-                    (s["duration"] - 0.22 - silence)
-                    * len(line)
-                    / sum(len(v) for _, v in items)
-                )
-                rec = voice_audio.find(ep, s["id"], k)
-                if rec:
-                    voice = voice_audio.trim(voice_audio.load(rec, sr), sr)
-                    if len(voice) > limit * sr:
-                        # keep pitch: speed the file up a little, otherwise cut with a fade
-                        tempo = min(1.3, len(voice) / (limit * sr))
-                        voice = voice_audio.trim(voice_audio.load(rec, sr, tempo), sr)
+            if s.get("narration_sync"):
+                # A locked shot is edited against its source waveform, not estimated per sentence.
+                silence=0
+                segments, spoken=narration_sync.audio_segments(ep,s,sr)
+                for k,at,pcm in segments:
+                    tracks[k][at:at+len(pcm)]=pcm*.83
+                for cue in spoken:
+                    lo=round((cue["start"]-s["start"])*sr)
+                    hi=round((cue["end"]-s["start"])*sr)
+                    tracks["music"][lo:hi]*=a["music_duck"]
+                    if cue["kind"]=="dialogue":
+                        cue["speaker"]=s.get("speaker") or cfg["actor_name"]
+                    cues.append(cue)
+            else:
+                for k, line in items:
+                    limit = (
+                        (s["duration"] - 0.22 - silence)
+                        * len(line)
+                        / sum(len(v) for _, v in items)
+                    )
+                    rec = voice_audio.find(ep, s["id"], k)
+                    if rec:
+                        voice = voice_audio.trim(voice_audio.load(rec, sr), sr)
                         if len(voice) > limit * sr:
-                            voice = voice[: int(limit * sr)]
-                            fade_n = min(len(voice), int(0.08 * sr))
-                            voice[-fade_n:] *= np.linspace(1, 0, fade_n)
-                            print(f"warning: {rec.name} is longer than shot {s['id']}; re-run `plan` to follow audio length", file=sys.stderr)
-                else:
-                    # No audio supplied: silent narration, subtitle timing estimated from the text.
-                    voice = np.zeros(max(1, round(min(limit, voice_audio.estimate(line)) * sr)))
-                at = round(pos * sr)
-                voice = voice[: n - at]
-                end = at + len(voice)
-                tracks[k][at:end] = voice * 0.83
-                tracks["music"][at:end] *= a["music_duck"]
-                cue = dict(
-                    shot=s["id"],
-                    start=(start + at) / sr,
-                    end=(start + end) / sr,
-                    text=line,
-                    kind=k,
-                )
-                if k == "dialogue":
-                    cue["speaker"] = s.get("speaker") or cfg["actor_name"]
-                cues.append(cue)
-                pos = end / sr + 0.025
+                            # keep pitch: speed the file up a little, otherwise cut with a fade
+                            tempo = min(1.3, len(voice) / (limit * sr))
+                            voice = voice_audio.trim(voice_audio.load(rec, sr, tempo), sr)
+                            if len(voice) > limit * sr:
+                                voice = voice[: int(limit * sr)]
+                                fade_n = min(len(voice), int(0.08 * sr))
+                                voice[-fade_n:] *= np.linspace(1, 0, fade_n)
+                                print(f"warning: {rec.name} is longer than shot {s['id']}; re-run `plan` to follow audio length", file=sys.stderr)
+                    else:
+                        # No audio supplied: silent narration, subtitle timing estimated from the text.
+                        voice = np.zeros(max(1, round(min(limit, voice_audio.estimate(line)) * sr)))
+                    at = round(pos * sr)
+                    voice = voice[: n - at]
+                    end = at + len(voice)
+                    tracks[k][at:end] = voice * 0.83
+                    tracks["music"][at:end] *= a["music_duck"]
+                    cue = dict(
+                        shot=s["id"],
+                        start=(start + at) / sr,
+                        end=(start + end) / sr,
+                        text=line,
+                        kind=k,
+                    )
+                    if k == "dialogue":
+                        cue["speaker"] = s.get("speaker") or cfg["actor_name"]
+                    cues.append(cue)
+                    pos = end / sr + 0.025
             total = np.zeros(n)
             for k, v in tracks.items():
                 if silence:
@@ -295,17 +385,27 @@ def produce(ep, shots, cfg):
                     np.int16(np.clip(v, -0.99, 0.99) * 32767).tobytes()
                 )
                 total += v
+            if stereo:
+                # Preserve the existing centred narration, dialogue and automatic stems;
+                # add only the difference between authored L/R and their mono fold-down.
+                fx_lr=bed+fx
+                delta=fx_lr-fx_lr.mean(axis=1,keepdims=True)
+                if silence:
+                    delta[stop:]=0
+                    delta[stop-win:stop]*=np.linspace(1,0,win)[:,None]
+                total=total[:,None]+delta
             handles["mix_raw"].writeframesraw(
                 np.int16(np.clip(total, -0.99, 0.99) * 32767).tobytes()
             )
     finally:
         for f in handles.values():
             f.close()
+    narration_sync.write_sheet(ep, shots)
     absent = voice_audio.missing(ep, shots)
     if absent:
         print(
             f"warning: {len(absent)} spoken line(s) have no audio in {ep / 'recordings'} and render as silence "
-            "with estimated subtitle timing. Expected files (MP3 or WAV):",
+            "with authored or estimated subtitle timing. Expected files (MP3 or WAV):",
             file=sys.stderr,
         )
         for stem_, kind, text in absent:
@@ -341,21 +441,12 @@ def produce(ep, shots, cfg):
             ("offset", "target_offset"),
         ]
     )
-    run(
-        [
-            "ffmpeg",
-            "-loglevel",
-            "error",
-            "-y",
-            "-i",
-            raw,
-            "-af",
-            target + measure + ":linear=true",
-            "-ar",
-            a["sample_rate"],
-            folder / "mix.wav",
-        ]
-    )
+    args = ["ffmpeg", "-loglevel", "error", "-y", "-i", raw]
+    # Complete silence has no LUFS measurement; preserve it instead of sending
+    # invalid infinite values to the loudness filter or manufacturing sound.
+    if np.isfinite(float(stats["input_i"])):
+        args += ["-af", target + measure + ":linear=true"]
+    run(args + ["-ar", a["sample_rate"], folder / "mix.wav"])
     raw.unlink()
     save(ep / "cues.json", cues)
     save(key, fingerprint)

@@ -24,6 +24,12 @@ def analyze(text, cfg):
         r"\b([A-Z][a-z]{2,})\s+(?:carries|carried|sweeps|swept|walks|walked|opens|opened|sits|sat|runs|ran|hears|heard|sees|saw|waits|waited|stops|stopped|lifts|lifted|peeks|peeked|pulls|pulled|turns|turned|brings|brought)\b",
         prose,
     )
+    if not actor and cfg.get("language")=="id":
+        actor = re.search(
+            r"\b((?:Pak |Bu |Mbak |Mas )?[A-Z][a-z]{2,})\s+"
+            r"(?:berjalan|berlari|menoleh|mendengar|melihat|mundur|menyapu|menunggu|berdiri|duduk|mengetuk|meraih)\b",
+            prose,
+        )
     return {
         "protagonist": actor.group(1) if actor else cfg["actor_name"],
         "title": cfg["title"] or heading or " ".join(beats[0].split()[:6]).strip("."),

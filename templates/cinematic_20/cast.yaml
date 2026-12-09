@@ -1,0 +1,4 @@
+characters:
+  - {id: NARA, name: Nara, kind: human, build: slim, headgear: headscarf, outfit: long_robe, prop: none}
+  - {id: DIMAS, name: Dimas, kind: human, build: adult, headgear: skullcap, outfit: wrap_shirt, prop: none}
+  - {id: BAYANG, name: Sosok, kind: shrouded_figure, height: 1.08, pattern: plain, prop: none}

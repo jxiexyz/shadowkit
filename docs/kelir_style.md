@@ -4,36 +4,40 @@
 silhouette shadow-theatre folk-horror clips that circulate on Indonesian social media:
 a warm monochrome sepia village, hazy palms and houses, ground fog drifting from right
 to left, true black-brown cut-out figures, a porch lamp that blooms and flickers,
-black letterbox bars, white subtitles in the bottom bar, and an optional plain serif title card.
+full-bleed portrait with white subtitles inside the safe image area, and no automatic title card for new episodes.
 
-It is the default for `python main.py init` (template `kelir_malam`). The original
-paper-cut portrait renderer still exists as the `classic` preset, and every older
-template and episode keeps using it.
+It is the default style for a newly initialized episode. The original paper-cut
+portrait renderer remains available as the explicit `classic` style; existing
+episode files retain their selected style.
+
+**New portrait gate.** `init` writes `portrait_full_bleed: true` for Kelir Malam. The renderer draws every chosen output size natively (standard: 1080×1920), extends the stage vertically rather than stretching actors or cropping the existing picture, and keeps captions inside the image. The camera stays upright; use a locked frame or a smooth intentional pan/push. No randomized grain or bloom wobble in the new gate; authored practical shadows, fog and lamp changes remain. External picture overrides must already be upright 9:16.
+Archived projects without this field keep their original letterbox and camera behavior; opt in deliberately and review framing before replacing an old release.
 
 ## Quick start
 
 ```bash
-python main.py init --name kampung            # kelir_malam, 16:9
-# edit episodes/kampung/project.yaml: title, duration, subtitle_line, watermark
+python main.py init --name kampung            # kelir_malam, 9:16 (1080 × 1920 at standard quality)
+# edit episodes/kampung/project.yaml: title metadata, duration, watermark
 python main.py plan   --episode kampung --story story.txt
 python main.py render --episode kampung       # -> episodes/kampung/final/episode.mp4
 ```
 
-Render the bundled demo (18 s, 1920 × 1080):
+Render the bundled portrait demo (1080 × 1920):
 
 ```bash
-python main.py render --episode kampung_senja
+python main.py render --episode hitungan_magrib
 ```
 
-Switch an existing episode with `--style kelir_malam --aspect 16:9` (or `--aspect 9:16`
-for a portrait version with bars above and below a 4:5 picture). `--style classic` goes
-back to the old look; `classic` only supports 9:16.
+Select `--style kelir_malam` for an existing portrait project or `--style classic` for
+the old paper-cut look. The kit exports only 9:16. Existing landscape episode files are
+not rewritten: before rendering one, set `aspect: "9:16"` in its project file and
+clear any landscape `resolution` or replace it with a 9:16 size.
 
 ## What the preset does (and what it turns off)
 
 | Trait | Implementation |
 |---|---|
-| Frame | 16:9 output, picture area 2.35:1 between pure-black bars (`letterbox_ratio`). 9:16 is still available. |
+| Frame | 9:16 output with a 4:5 picture area. |
 | Palette | Radial sky gradient per lighting key (`sky.dusk/night/interior/reveal/dawn`), bright lower-centre → dark edges. Silhouettes `#170F0A`. No cool colours. |
 | Depth / haze | Far plane (palms, power line) and mid plane (house row with pale door slots, fences) are flat colours = sky colour × `haze.far` / `haze.mid` with a saturation boost, so distance reads as warm haze, not grey. |
 | Fog | Two seamless wispy noise bands behind the actors and one thin band in front, scrolling right → left (`fog.speed`), anchored to the camera so pans feel right. |
@@ -42,8 +46,8 @@ back to the old look; `classic` only supports 9:16.
 | Lens | Heavy elliptical vignette, faint static paper texture, subtle animated grain. |
 | Camera | Locked like a stage. Shot types map to zoom levels (`camera.zoom`). Pan-type moves become flat, eased horizontal pans; push-type moves become a gentle eased push. No shake, no 3D. |
 | Editing | Dissolves and wipes become hard cuts (`hard_cuts`). Put each new subtitle line on a new shot to get the "cut on a new line" rhythm. `fade_black` works on the last shot (curtain transitions were removed). |
-| Title | `layout: title` draws the title on black in a bold horror face (Creepster, blood red `#B3121B`, dark red halo and shadow), a red rule with a diamond and the optional `subtitle_line` in muted-beige small caps; the title fades in with a slow scale-up, then the card fades into the next shot. No curtains. |
-| Subtitles | Alegreya Sans, near-white, centred in the bottom bar, no box or stroke. |
+| Explicit legacy title | Older authored `layout: title` still draws the title on black in a bold horror face (Creepster, blood red `#B3121B`, dark red halo and shadow), a red rule with a diamond and the optional `subtitle_line` in muted-beige small caps; the title fades in with a slow scale-up, then the card fades into the next shot. No curtains. |
+| Subtitles | Alegreya Sans, near-white, inside the lower safe area with a slim stroke and no box. Archived letterbox projects retain their prior caption placement. |
 | Watermark | Optional `watermark` text (60 % opacity) that alternates between the top bar and the left of the picture. Empty by default. |
 
 All numbers live in `configs/style_presets.yaml` under `kelir_malam`.
@@ -96,7 +100,7 @@ cloak, wrap_shirt, trousers_jacket), `prop` (cane, broom, lantern, none) and `pa
 | Key | Meaning |
 |---|---|
 | `style_preset` | `kelir_malam` or `classic` |
-| `aspect` | `16:9` (default for kelir) or `9:16` |
+| `aspect` | `9:16` only |
 | `subtitle_line` | Small-caps subtitle under the title rule (default empty). `byline` is still read as a deprecated alias. |
 | `title_font` | Title font path (default preset: `assets/fonts/Creepster-Regular.ttf`). Also `title_color`, `subtitle_line_font`, `subtitle_line_color`. |
 | `watermark` | Handle shown at 60 % opacity, e.g. `@yourchannel` |

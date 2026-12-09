@@ -1,7 +1,7 @@
 # Render style presets. `style_preset` in project.yaml picks one.
 # classic      -> the original paper-cut portrait renderer (core/render_engine.Stage)
 # kelir_malam  -> flat silhouette shadow-theatre look (core/kelir_stage.KelirStage):
-#                 letterboxed 16:9, warm monochrome sepia, hazy distant layers,
+#                 native full-bleed 9:16 by default in new Kelir projects; warm sepia, hazy layers,
 #                 scrolling ground fog, true #170F0A silhouettes, eased 2D pivot rigs,
 #                 glow only on practical lamps, heavy vignette, film grain.
 classic:
@@ -10,11 +10,11 @@ classic:
 
 kelir_malam:
   renderer: kelir
-  aspects: ["16:9", "9:16"]
-  default_aspect: "16:9"
-  # Working resolution (longest side) before the final bicubic upscale.
+  aspects: ["9:16"]
+  default_aspect: "9:16"
+  # Legacy-project working sizes only. New full-bleed projects draw natively.
   work_size: {low: 960, standard: 1280, high: 1920}
-  # Picture area inside the frame. 2.35 gives the black top/bottom bars of the reference.
+  # Legacy picture gate; also defines the unchanged actor/set projection in full bleed.
   letterbox_ratio: 2.35
   portrait_content_ratio: 0.8
   silhouette: "#170F0A"

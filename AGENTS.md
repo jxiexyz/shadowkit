@@ -1,8 +1,12 @@
 # Shadowkit • story agent workbench
 
-Compose blocking, storyboards, subtitles, and thumbnails. New episodes default to the `kelir_malam` style preset (16:9 letterboxed silhouette shadow theatre, see `docs/kelir_style.md`); the `classic` preset keeps the 9:16 portrait paper-cut screen.
+Compose blocking, storyboards, subtitles, and thumbnails. New episodes default to the `kelir_malam` style preset (native, full-bleed 9:16 silhouette shadow theatre, see `docs/kelir_style.md`); the `classic` preset keeps the 9:16 portrait paper-cut screen.
 
 For a working cast + layered set + VO blocking recipe, start with [the paper stage kit](docs/paper_stage.md).
+
+On new films, first orient the viewer: show an atmospheric place or wide geography, with no actor or only intentional distant silhouettes. Do not open on a close-up or a hero object. A distant ghost is fine if the composition still reads as a place. Preserve authored old episodes; treat opening-review warnings as advice, not a gate.
+
+For 2.0 authored story direction, use [the shared shot-clock guide](docs/SHADOWKIT_2_DIRECTING.md). Preserve the existing external VO path; do not treat it as a production step for the demo.
 
 For a new story, start with the [episode development guide](docs/story_room.md). Use a new episode directory. Treat every story as an opportunity to choose its own point of view, evidence of disturbance, and closing image.
 
@@ -12,7 +16,7 @@ For a new story, start with the [episode development guide](docs/story_room.md).
 4. After reviewing results, record one real observation, shot ID, and next experiment via `learn`. Never fabricate audience feedback. To lower priority for an opening framing in future local plans, add `--avoid-opening`.
 
 ## Voice
-The kit has no TTS/voice engine. Voice comes from user-supplied files in `episodes/NAME/recordings/` (`SHxxx-narration.mp3|wav`, `SHxxx-dialogue.mp3|wav`, see `docs/voice_audio.md`; `plan` writes `voice_script.md`). Do not add speech synthesis. Missing audio renders silent with estimated subtitle timing.
+The kit has no TTS/voice engine. Voice comes from user-supplied files in `episodes/NAME/recordings/` (`SHxxx-narration.mp3|wav`, `SHxxx-dialogue.mp3|wav`, see `docs/voice_audio.md`; `plan` writes `voice_script.md`). Do not add speech synthesis. Start new episodes with a narrated location/atmosphere picture; never add an automatic title card. Read `docs/visual_staging.md`: ground the set and action in quoted narration, and don't introduce an actor by popping into an unchanged gate. For external narration tied to actions, read `docs/narration_sync.md`: mark real phrases, stage each visual beat, and review actual frames. Missing audio remains silent; no simulated VO.
 
 ## Workspace map
 - **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml` (classic) and in `docs/kelir_style.md` and `configs/style_presets.yaml` (kelir_malam). Stage kelir shots with a `kelir` block in `direction.json`.

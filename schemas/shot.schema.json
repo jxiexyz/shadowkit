@@ -188,6 +188,60 @@
     },
     "layout": {
       "type": "string"
+    },
+    "narration_sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cues"
+      ],
+      "properties": {
+        "dialogue_at": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "in",
+              "out",
+              "text",
+              "event",
+              "visual"
+            ],
+            "properties": {
+              "in": {
+                "type": "number",
+                "minimum": 0
+              },
+              "out": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "event": {
+                "type": "string",
+                "minLength": 1
+              },
+              "visual": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "distant_cast": {
+      "type": "boolean",
+      "description": "Keep explicitly narrated physical action small and in the background of an establishing shot."
     }
   },
   "required": [

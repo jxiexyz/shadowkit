@@ -15,21 +15,11 @@ def style(cfg):
 
 
 def dimensions(cfg):
-    st = style(cfg)
-    aspect = cfg["aspect"]
-    if aspect not in st["aspects"]:
-        raise ValueError(
-            f"Style preset {cfg.get('style_preset', 'classic')!r} supports aspects {st['aspects']}; got {aspect!r}"
-        )
-    pw, ph = config("render_presets")[cfg["quality"]]
-    if aspect == "16:9":
-        pw, ph = ph, pw
-    w, h = cfg.get("resolution") or (pw, ph)
-    num, den = (9, 16) if aspect == "9:16" else (16, 9)
-    if w * den != h * num:
-        if aspect == "9:16":
-            raise ValueError("Shadowkit requires 9:16 portrait resolution [width, height], e.g. [1080, 1920]")
-        raise ValueError("16:9 output needs a landscape resolution [width, height], e.g. [1920, 1080]")
+    if cfg["aspect"] != "9:16":
+        raise ValueError("Shadowkit only supports 9:16 portrait; set aspect: '9:16'")
+    w, h = cfg.get("resolution") or config("render_presets")[cfg["quality"]]
+    if w * 16 != h * 9:
+        raise ValueError("Shadowkit requires 9:16 portrait resolution [width, height], e.g. [1080, 1920]")
     if min(w, h) < 64 or w % 2 or h % 2:
         raise ValueError("Dimensions must be even and >=64")
     return w, h
@@ -192,6 +182,9 @@ class Stage:
                         )
                         people.append((idx, h_act, hx, 486, 212, False))
                 for actor, act, x, base, height, is_entity in people:
+                    if s.get("distant_cast"):
+                        base-=H*.065
+                        height*=.49
                     pose_time = tick
                     if beat and beat['actor'] == self.people[actor]['id']:
                         act = beat['action']
@@ -344,12 +337,20 @@ class Stage:
         return img.convert("RGB")
 
 
+def raster_size(c):
+    w,h=dimensions(c)
+    st=style(c)
+    if st["renderer"]=="kelir" and c.get("portrait_full_bleed"):
+        return w,h
+    work=st.get("work_size",{}).get(c["quality"]) or (960 if c["quality"]!="high" else 1440)
+    factor=min(1,work/max(w,h))
+    return max(2,round(w*factor/2)*2),max(2,round(h*factor/2)*2)
+
+
 def shot_clip(ep, s, c, cues):
-    w, h = dimensions(c)
-    st = style(c)
-    work = st.get("work_size", {}).get(c["quality"]) or (960 if c["quality"] != "high" else 1440)
-    factor = min(1, work / max(w, h))
-    size = (max(2, round(w * factor / 2) * 2), max(2, round(h * factor / 2) * 2))
+    w,h=dimensions(c)
+    size=raster_size(c)
+    native=style(c)["renderer"]=="kelir" and c.get("portrait_full_bleed")
     folder = ep / "cache"
     folder.mkdir(exist_ok=True)
     local_cues = [k for k in cues if k["shot"] == s["id"]]
@@ -362,7 +363,8 @@ def shot_clip(ep, s, c, cues):
         *[source / (n + ".png") for n in NAMES],
         *sorted((ep / "overrides").glob(s["id"] + ".*")),
         load(ep / "shots.json")
-        if s["transition"] in ("cross_dissolve", "foreground_wipe", "doorway_reveal")
+        if (s["layout"] == "title" or s["transition"] in ("cross_dissolve", "foreground_wipe", "doorway_reveal")
+            or s.get("kelir",{}).get("direction_v2",{}).get("edit",{}).get("kind") in ("crossfade","object_wipe"))
         else None,
         *[
             ROOT / "core" / (n + ".py")
@@ -377,11 +379,13 @@ def shot_clip(ep, s, c, cues):
                 "kelir_stage",
                 "silhouette_rig",
                 "easing",
+                "cinematic",
             )
         ],
         ROOT / "configs/camera_presets.yaml",
         ROOT / "configs/visual_style.yaml",
         ROOT / "configs/style_presets.yaml",
+        ROOT / "configs/cinematic_presets.yaml",
     )
     target = folder / (s["id"] + "-" + key[:16] + ".mp4")
     if target.exists():
@@ -405,6 +409,17 @@ def shot_clip(ep, s, c, cues):
         except (ValueError, subprocess.CalledProcessError):
             pass
     stage = make_stage(ep, s, c, size, local_cues)
+    external = ep / "overrides" / (s["id"] + ".source.mp4")
+    external_filter=(f"fps={c['fps']},scale={size[0]}:{size[1]}:force_original_aspect_ratio=decrease,"
+                     f"pad={size[0]}:{size[1]}:(ow-iw)/2:(oh-ih)/2")
+    if native and external.is_file():
+        import json
+        info=json.loads(run(["ffprobe","-v","error","-select_streams","v:0",
+                             "-show_streams","-of","json",external]))["streams"][0]
+        if (info["width"]*16!=info["height"]*9 or info.get("sample_aspect_ratio","1:1") not in ("1:1","N/A")
+                or any(x.get("rotation",0) for x in info.get("side_data_list",[]))):
+            raise ValueError(f"{external.name}: export upright 9:16 with square pixels; full-bleed never pads an override")
+        external_filter=f"fps={c['fps']},scale={size[0]}:{size[1]}:flags=lanczos,setsar=1"
     tmp = target.with_suffix(".partial.mp4")
     cmd = [
         "ffmpeg",
@@ -423,7 +438,7 @@ def shot_clip(ep, s, c, cues):
         "-i",
         "-",
         "-vf",
-        f"scale={w}:{h}:flags=bicubic,setsar=1",
+        "setsar=1" if size==(w,h) else f"scale={w}:{h}:flags=bicubic,setsar=1",
         "-filter_threads",
         "1",
         "-threads",
@@ -431,9 +446,9 @@ def shot_clip(ep, s, c, cues):
         "-c:v",
         "libx264",
         "-preset",
-        "veryfast",
+        "medium" if native else "veryfast",
         "-crf",
-        "19",
+        "18" if native else "19",
         "-pix_fmt",
         "yuv420p",
         str(tmp),
@@ -441,7 +456,6 @@ def shot_clip(ep, s, c, cues):
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     reader = None
     try:
-        external = ep / "overrides" / (s["id"] + ".source.mp4")
         if external.is_file():
             reader = subprocess.Popen(
                 [
@@ -454,7 +468,7 @@ def shot_clip(ep, s, c, cues):
                     str(external),
                     "-an",
                     "-vf",
-                    f"fps={c['fps']},scale={size[0]}:{size[1]}:force_original_aspect_ratio=decrease,pad={size[0]}:{size[1]}:(ow-iw)/2:(oh-ih)/2",
+                    external_filter,
                     "-threads",
                     "1",
                     "-frames:v",

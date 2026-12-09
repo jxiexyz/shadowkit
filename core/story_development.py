@@ -1,6 +1,7 @@
 """Editorial context shared by local planning, agent-authored beats and providers."""
 
 from .common import config, digest, load, save
+from .screenplay_engine import location_intro
 
 
 def opening(shots):
@@ -50,7 +51,9 @@ def recent(ep):
 def brief(ep, story, cfg, refresh=False):
     path = ep / "creative_brief.json"
     angles = config("story_angles")
-    key = digest(story["source_hash"], cfg["seed"], angles)
+    lang=cfg.get("language","en")
+    use_establishing=cfg.get("location_first",True)
+    key = digest(story["source_hash"], cfg["seed"], angles, lang, use_establishing)
     prose = " ".join(story["beats"]).casefold()
     reference_lessons = [
         note for note in config("reference_lessons")
@@ -67,17 +70,18 @@ def brief(ep, story, cfg, refresh=False):
     history = recent(ep)
     candidates = []
     for name, option in angles.items():
-        hits = [word for word in option["cues"] if word in prose]
+        hits = [word for word in option["cues"]+ (option.get("cues_id",[]) if lang=="id" else []) if word in prose]
+        frame=location_intro("",name)["direction"]["shot_type"] if use_establishing else option["frame"]
         penalty = sum(
             1
             for old in history[:5]
-            if old["angle"] == name or old["opening"] == option["frame"]
+            if old["angle"] == name or old["opening"] == frame
         )
         avoid = [
             old["episode"]
             for old in history
             if any(
-                note.get("avoid_opening") == option["frame"] for note in old["lessons"]
+                note.get("avoid_opening") == frame for note in old["lessons"]
             )
         ]
         candidates.append(
@@ -85,7 +89,7 @@ def brief(ep, story, cfg, refresh=False):
                 avoid_from=avoid,
                 angle=name,
                 evidence=hits,
-                question=option["question"],
+                question=option.get("question_id",option["question"]) if lang=="id" else option["question"],
                 score=2 * len(hits) - penalty,
             )
         )
@@ -134,7 +138,7 @@ def comparison(shots, history):
     }
 
 
-def record(ep, lesson, shot_id, avoid_opening=False):
+def record(ep, lesson, shot_id, avoid_opening=False, *, subsystem=None, problem=None, correction=None, applied=False):
     if not lesson.strip():
         raise ValueError("Write an observation and next experiment")
     shots = load(ep / "shots.json")
@@ -143,6 +147,15 @@ def record(ep, lesson, shot_id, avoid_opening=False):
     path = ep / "lessons.json"
     entries = load(path) if path.exists() else []
     entry = dict(shot=shot_id, lesson=lesson.strip(), plan_hash=digest(shots))
+    for key,val in (("subsystem",subsystem),("problem",problem),("correction",correction)):
+        if val is not None:
+            if not isinstance(val,str) or not val.strip():
+                raise ValueError(f"Write a real {key} for the review")
+            entry[key]=val.strip()
+    if applied:
+        if not correction:
+            raise ValueError("Use --applied only with an actual --correction")
+        entry["applied"]=True
     if avoid_opening:
         if shot_id and shot_id != opening(shots)["id"]:
             raise ValueError("--avoid-opening applies only to the opening shot")

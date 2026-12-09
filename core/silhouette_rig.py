@@ -458,6 +458,63 @@ def bicycle_rider_skeleton(crank):
     return j, hip
 
 
+def draw_end_on(pen,j,person,view):
+    """A distinct flat, two-shoulder puppet for front/rear beats (no facial detail)."""
+    width=BUILDS.get(person.get("build","adult"),BUILDS["adult"])["width"]
+    hip,sh=j["hip"],j["shoulder"]
+    rear=view=="rear"
+    lw=P["limb"]*width
+    shoulder_w=.114*width
+    pelvis_w=.078*width
+    bend=.18 if rear else .24
+    feet=[]
+    for i,sign in enumerate((-1,1)):
+        knee,ankle=j["legs"][i]
+        thigh=(sign*pelvis_w*.65,hip[1])
+        kk=(sign*pelvis_w+knee[0]*bend,knee[1])
+        aa=(sign*pelvis_w+ankle[0]*bend,ankle[1])
+        feet.append(aa)
+        pen.limb(thigh,kk,lw*1.13,lw*.82)
+        pen.limb(kk,aa,lw*.82,lw*.61)
+        pen.ellipse((aa[0],max(.018,aa[1]-.019)),lw*(.66 if rear else .94),.024)
+    cx=sh[0]*.23
+    p=[(-pelvis_w,hip[1]-.025),(pelvis_w,hip[1]-.025),(cx+shoulder_w,sh[1]-.025),
+       (cx+shoulder_w*.8,sh[1]+.03),(cx-shoulder_w*.8,sh[1]+.03),(cx-shoulder_w,sh[1]-.025)]
+    pen.poly(p)
+    outfit=person.get("outfit","wrap_shirt")
+    if outfit in ("wrap_sash","long_robe","cloak"):
+        hem=min(f[1] for f in feet) + (.18 if outfit=="wrap_sash" else .042)
+        spread=pelvis_w*(1.42 if rear else 1.18)
+        pen.poly([(-pelvis_w,hip[1]),(pelvis_w,hip[1]),(spread,hem),(-spread,hem)])
+    for i,sign in enumerate((-1,1)):
+        elbow,wrist=j["arms"][i]
+        side=sign*shoulder_w
+        coeff=-.26 if rear else .53
+        arm=(cx+side,sh[1])
+        elbow=(cx+side+elbow[0]*coeff,elbow[1])
+        wrist=(cx+side+wrist[0]*coeff,wrist[1]+(.018 if rear else 0))
+        pen.limb(arm,elbow,lw*.92,lw*.71)
+        pen.limb(elbow,wrist,lw*.71,lw*.51)
+        pen.circle(wrist,P["hand"]*.58)
+    head=(j["head"][0]*.30,j["head"][1])
+    r=P["head"]
+    pen.limb((cx,j["neck"][1]),(head[0],head[1]-r*.59),.041,.039)
+    pen.ellipse(head,r*(1.04 if rear else .96),r)
+    gear=person.get("headgear","short_hair")
+    if gear=="headscarf":
+        top=(head[0],head[1]+r*.89)
+        half=r*(1.37 if rear else 1.12)
+        low=sh[1]-(.12 if rear else .034)
+        pen.poly([top,(head[0]+half,head[1]-.36*r),(cx+half*.74,low),
+                  (cx-half*.74,low),(head[0]-half,head[1]-.36*r)])
+    elif gear=="ponytail" and rear:
+        pen.limb((head[0]+r*.58,head[1]),(cx+shoulder_w*.72,sh[1]-.11),r*.49,r*.27)
+    elif gear=="knotted_bun" and rear:
+        pen.circle((head[0],head[1]+r*.84),r*.48)
+    elif gear not in ("knotted_bun","ponytail","long_hair"):
+        _headgear(pen,head,0,gear)
+
+
 def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170F0A", extra=None, strength=1.0):
     """Render one character at the given on-screen height. Returns (RGBA, (anchor_x, anchor_y)).
 
@@ -492,13 +549,17 @@ def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170
         p["arms"] = [(55, 70), (50, 66)]
         draw_human(pen, skeleton(p, build), dict(person, prop="none"))
     else:
-        j = skeleton(pose_at(action, t, phase, strength), build)
-        draw_human(pen, j, person)
+        j = skeleton(extra.get("authored_pose") or pose_at(action, t, phase, strength), build)
+        view=extra.get("view","profile")
+        if view in ("front","rear"):
+            draw_end_on(pen,j,person,view)
+        else:
+            draw_human(pen,j,person)
     # Anti-alias only the coverage mask, then fill one flat colour: a true silhouette
     # with no outline, rim light or internal shading (resampling never tints it).
     mask = img.getchannel("A").resize((max(1, W // SS), max(1, Hh // SS)), Image.Resampling.LANCZOS)
     small = Image.new("RGBA", mask.size, fill)
     small.putalpha(mask)
-    if kind != "human":
+    if kind != "human" and not extra.get("no_pattern"):
         small = _pattern(small, None, person.get("pattern", "plain"), "#5A4030")
     return small, (ox / SS, oy / SS)

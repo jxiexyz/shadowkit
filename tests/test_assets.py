@@ -85,5 +85,6 @@ class AssetTests(unittest.TestCase):
         story = analyze("Clara sweeps in the garden. Something moves.", c)
         self.assertEqual(story["protagonist"], "Clara")
         shots, _ = plan(screenplay(story, c), c)
-        self.assertEqual(shots[2]["action"], "sweep")
-        self.assertEqual(shots[3]["location"], "garden")
+        self.assertEqual(shots[0]["action"], "sweep")
+        self.assertTrue(shots[0]["distant_cast"])
+        self.assertEqual(shots[1]["location"], "garden")

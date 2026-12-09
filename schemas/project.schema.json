@@ -1,6 +1,10 @@
 {
   "type": "object",
   "properties": {
+    "portrait_full_bleed": {
+      "type": "boolean",
+      "description": "Render Kelir Malam native full-bleed with an upright steady camera."
+    },
     "title": {
       "type": "string"
     },
@@ -15,16 +19,17 @@
       "maximum": 3600
     },
     "aspect": {
-      "enum": [
-        "9:16",
-        "16:9"
-      ]
+      "const": "9:16"
     },
     "style_preset": {
       "enum": [
         "classic",
         "kelir_malam"
       ]
+    },
+    "location_first": {
+      "type": "boolean",
+      "description": "Stage a location-first opening for local drafts and show advisory review warnings."
     },
     "audio_timing": {
       "type": "boolean"

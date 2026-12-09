@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 
-from . import easing
+from . import easing, cinematic
 from .common import ROOT, config, load
 from .silhouette_rig import figure_image
 from .subtitle_engine import styled_pages
@@ -54,8 +54,10 @@ def _font(path, size):
         return ImageFont.truetype("DejaVuSans.ttf", max(8, int(size)))
 
 
-def content_rect(size, st):
+def content_rect(size, st, full_bleed=False):
     w, h = size
+    if full_bleed:
+        return 0, 0, w, h
     if w >= h:
         ch = min(h, round(w / st["letterbox_ratio"] / 2) * 2)
         return 0, (h - ch) // 2, w, ch
@@ -129,6 +131,66 @@ def porch_house(d, M, S, x, fill, plank, lamp_out):
     lamp = (wall_l + 0.04, 0.445)
     d.line([M(lamp[0], 0.39), M(lamp[0], lamp[1] - 0.01)], fill=fill, width=max(1, round(S * 0.003)))
     lamp_out.append(lamp)
+
+
+def portal_porch(d, M, S, left, right, top, ground, sil, lamps):
+    """A wooden wall and overhang on the same world plane as its working doorway."""
+    wall, edge = left - .045, left - .078
+    roof, bottom = top - .24, top - .065
+    end = left + .33
+    wood = lambda n: tuple(min(255, v+n) for v in sil)
+    warm = tuple(min(255, v+n) for v,n in zip(sil,(37,26,17)))
+    d.rectangle([M(wall, bottom), M(end, ground)], fill=warm)
+    for i in range(26):
+        x = wall + .013 * i
+        d.line([M(x, bottom), M(x, ground)], fill=wood(17),
+               width=max(1, round(S * .0017)))
+    d.polygon([M(edge, bottom), M(edge+.05, roof), M(end, roof), M(end, bottom)],
+              fill=wood(1))
+    d.line([M(edge, bottom), M(end, bottom)], fill=wood(18), width=max(1, round(S*.006)))
+    d.rectangle([M(edge+.006, bottom), M(edge+.012, ground)], fill=wood(4))
+    if lamps is not None:
+        lamp = (right + .022, top - .018)
+        d.line([M(lamp[0], bottom), M(lamp[0], lamp[1])], fill=wood(4), width=max(1, round(S*.004)))
+        d.rectangle([M(lamp[0]-.005, lamp[1]-.009), M(lamp[0]+.005, lamp[1]+.012)], fill=wood(5))
+        lamps.append(lamp)
+
+
+def rice_rows(d,M,S,x0,x1,earth,water,seedling):
+    """Read a flooded paddy in silhouette: water, dividing berms, rows of young rice."""
+    d.rectangle([M(x0,.64),M(x1,1.02)],fill=earth)
+    for j,(top,step) in enumerate(((.658,.019),(.697,.029),(.749,.048),(.820,.078))):
+        def yy(x):
+            return top+.045*(x-.5)
+        d.polygon([M(x0,yy(x0)),M(x1,yy(x1)),M(x1,yy(x1)+step),M(x0,yy(x0)+step)],fill=water)
+        d.line([M(x0,yy(x0)+step),M(x1,yy(x1)+step)],fill=seedling,width=max(1,round(S*(.001+j*.0007))))
+        spacing=.012+j*.009
+        for i in range(math.floor(x0/spacing),math.ceil(x1/spacing)):
+            x=i*spacing
+            y=yy(x)+step*.63
+            h=.006+j*.004+(i%3)*.0018
+            for side in (-1,1):
+                d.line([M(x,y),M(x+side*h*.30,y-h*.58),M(x+side*h*.50,y-h)],
+                       fill=seedling,width=max(1,round(S*.001)))
+    # Diagonal bunds mark the actual plots, readable even at phone preview size.
+    for near,far in ((.315,.594),(.574,.701)):
+        path=[M(far,.645),M(far+.012,.645),M(near+.032,.916),M(near,.916)]
+        d.polygon(path,fill=seedling)
+        d.line([M(far+.012,.645),M(near+.032,.916)],fill=earth,width=max(1,round(S*.0025)))
+
+
+def bamboo_border(d,M,S,x0,x1,color,rng):
+    for i in range(math.floor(x0/.095),math.ceil(x1/.095)):
+        x=i*.095+rng.uniform(-.025,.025)
+        shift=rng.uniform(-.018,.018)
+        y=rng.uniform(.12,.38)
+        d.line([M(x,HOUSE_BASE),M(x+shift,y)],fill=color,width=max(1,round(S*.006)))
+        for j in range(5):
+            t=(j+1)/6
+            px=x+shift*t
+            py=HOUSE_BASE+(y-HOUSE_BASE)*t
+            side=(-1)**j
+            d.polygon([M(px,py),M(px+side*.054,py-.045),M(px+side*.027,py+.005)],fill=color)
 
 
 def stump(d, M, x, fill, scale=1.0):
@@ -255,6 +317,8 @@ def derive_scene(shot, cfg, people):
         act = acts.get(cid, shot["action"] if i == 0 else "idle")
         x0 = positions.get(cid, shot.get("actor_x", 0.3) + i * 0.12)
         a = {"id": cid, "action": act, "x": x0, "facing": 1, "height": 0.34}
+        if shot.get("distant_cast"):
+            a.update(height=.155, ground=HOUSE_BASE+.023)
         if act in ("walk", "run") and cid not in positions:
             a["x"] = [[0, x0 - 0.06], [shot["duration"], x0 + 0.1]]
         actors.append(a)
@@ -291,7 +355,30 @@ def scene_for(shot, cfg, people):
     scene = derive_scene(shot, cfg, people)
     custom = shot.get("kelir")
     if custom:
+        direction=dict(custom.get("direction_v2",{}))
+        visual=direction.get("visual",{})
+        values,_,_=cinematic.resolve_setup(direction,shot)
+        scene.update(values)
+        scene.update(cinematic.catalog("settings",cinematic.visual_setting(visual)).get("scene",{}))
         scene.update(custom)
+        if values.get("props"):
+            scene["props"]=[*values["props"],*custom.get("props",[])]
+        if visual:
+            subject=visual["subject"]
+            if subject=="environment":
+                direction["environment"]={**cinematic.catalog("visual_environment_actions",visual["action"]),
+                                          **direction.get("environment",{})}
+            else:
+                explicit=next((a for a in custom.get("actors",[]) if a.get("id")==subject),{})
+                scene["actors"]=[dict(a) for a in scene["actors"]]
+                for actor in scene["actors"]:
+                    if actor["id"]==subject and "action" not in explicit:
+                        actor["action"]=visual["action"]
+                        x=actor.get("x",.4)
+                        if visual["action"] in cinematic.CONTACT and "x" not in explicit and isinstance(x,(float,int)):
+                            d=.06 if visual["action"]!="backstep" else -.035
+                            actor["x"]=[[0,x-d],[shot["duration"],x+d]]
+            scene["direction_v2"]=direction
     return scene
 
 
@@ -336,14 +423,38 @@ class KelirStage:
         self.people = load(ep / "characters.json")
         self.by_id = {p["id"]: p for p in self.people}
         self.styled_subs = styled_pages(cues, cfg)
-        self.rect = content_rect(size, self.st)
-        _, _, cw0, ch0 = self.rect
+        self.full_bleed = cfg.get("portrait_full_bleed", False)
+        self.rect = content_rect(size, self.st, self.full_bleed)
+        _, _, cw0, ch0 = content_rect(size, self.st)
+        # Keep the approved puppet and set projection; extend the picture above
+        # and below the legacy gate instead of stretching characters to fit.
+        self.unit_height = ch0
+        self.world_y = (-.68, 1.68) if self.full_bleed else (-.25, 1.25)
         # World x is in landscape picture widths. A portrait picture shows a narrower
         # slice of the same stage so sets, domes and actors keep their proportions.
         self.xs = 1.0 if cw0 >= ch0 else self.st.get("portrait_view_width") or (cw0 / ch0) / self.st["letterbox_ratio"]
+        cinematic.check(shot, set(self.by_id))
         self.scene = scene_for(shot, cfg, self.people)
+        self.direction = self.scene.get("direction_v2", {})
+        portal_id = (self.scene.get("porch") or {}).get("portal")
+        self.portal = next((p for p in self.scene.get("props", [])
+                            if portal_id and p.get("id") == portal_id), None)
+        self.scene["actors"]=[dict(a) for a in self.scene.get("actors",[])]
+        self._actor_specs = {a.get("id"): a for a in self.scene["actors"]}
+        authored_camera = self.direction.get("camera", {})
+        _,setup_camera,depth=cinematic.resolve_setup(self.direction,shot)
+        self.depth_planes={"far":.75,"mid":.9,**depth}
+        self.depth_overrides=set(depth)
+        self.camera_tracks = {**cinematic.catalog("camera", authored_camera.get("preset")),
+                              **setup_camera, **authored_camera}
+        self._entrance_paths()
+        self._incoming = None
         if self.xs < 1 and not shot.get("kelir"):
             self._portrait_compress()
+        if self.full_bleed:
+            views=[self.view(t) for t in np.linspace(0,shot["duration"],33)]
+            self.world_y=(min(self.world_y[0],min(v[1] for v in views)-.035),
+                          max(self.world_y[1],max(v[3] for v in views)+.035))
         self.timeline = None
         self._world = {}
         self._bg_cache = {}
@@ -353,6 +464,21 @@ class KelirStage:
         self.vignette = self._vignette(cw, ch)
         self.fog_tiles = self._fog(cw, ch)
         self.paper = self._paper(cw, ch)
+
+    def _entrance_paths(self):
+        """Prepend a position outside the actual gate, without switching actor visibility."""
+        for name, actor in self._actor_specs.items():
+            entry=self.direction.get("actors",{}).get(name,{}).get("entrance")
+            if not entry:
+                continue
+            first,mark=actor["x"][0]
+            inner_l,_,inner_r,_=self.view(first)
+            safety=.05*(inner_r-inner_l)
+            if not inner_l+safety <= mark <= inner_r-safety:
+                raise ValueError(f'{self.s["id"]} {name}: entrance first key must land inside the camera gate')
+            l,_,r,_=self.view(0)
+            gap=(r-l)*entry.get("clearance",.18)
+            actor["x"]=[[0,l-gap if entry["side"]=="left" else r+gap],*actor["x"]]
 
     def _portrait_compress(self):
         """Auto-staged shots (no `kelir` block): pull actors and pans toward the focus."""
@@ -419,6 +545,8 @@ class KelirStage:
         return ((np.asarray(n, np.float32) / 255 - 0.5) * 5 * self.c.get("film_grain", 0.7))[..., None]
 
     def _grain_frame(self, n):
+        if self.full_bleed:
+            return 0   # still paper texture, no compression-expensive changing grain
         cx, cy, cw, ch = self.rect
         if self._grain is None:
             rng = np.random.default_rng(self.c["seed"] + 5)
@@ -432,7 +560,18 @@ class KelirStage:
         ease = cam.get("ease", "ease_in_out")
         z = float(_val(cam.get("zoom", 1.0), t, ease))
         x = float(_val(cam.get("x", 0.5), t, ease))
-        ay = float(cam.get("anchor_y", 0.66))
+        ay = float(_val(cam.get("anchor_y", 0.66), t, ease))
+        key = self.camera_tracks
+        if key:
+            ce = key.get("ease", "smooth")
+            if "follow" in key:
+                a = self._actor_specs[key["follow"]]
+                x = float(_val(a.get("x", .4), t, a.get("ease", "ease_in_out")))
+                x += float(cinematic.sample(key.get("offset", 0), t, ce))
+            elif "x" in key:
+                x = float(cinematic.sample(key["x"], t, ce))
+            ay = float(cinematic.sample(key.get("anchor_y", ay), t, ce))
+            z = float(cinematic.sample(key.get("zoom", z), t, ce))
         half = 0.5 * self.xs / z
         x = min(max(x, half + self.scene.get("world_min", -0.6)), self.scene.get("world_max", 1.8) - half)
         return x, z, ay
@@ -440,12 +579,42 @@ class KelirStage:
     def view(self, t, parallax=1.0):
         x, z, ay = self.camera(t)
         x0 = 0.5 + (x - 0.5) * parallax
-        return (x0 - 0.5 * self.xs / z, ay - ay / z, x0 + 0.5 * self.xs / z, ay + (1 - ay) / z)
+        extension=(self.rect[3]-self.unit_height)/(2*self.unit_height*z)
+        return (x0 - 0.5 * self.xs / z, ay - ay / z - extension,
+                x0 + 0.5 * self.xs / z, ay + (1 - ay) / z + extension)
 
     def to_screen(self, t, x, y):
         l, tp, r, b = self.view(t)
         cx, cy, cw, ch = self.rect
         return ((x - l) / (r - l) * cw, (y - tp) / (b - tp) * ch)
+
+    def rolled(self,t,x,y):
+        """Map picture coordinates through opt-in camera roll and overscan."""
+        angle=math.radians(self.camera_roll(t))
+        co,si=math.cos(angle),math.sin(angle)
+        _,_,w,h=self.rect
+        k=max(co+abs(si)*h/w,co+abs(si)*w/h)
+        dx,dy=x-w/2,y-h/2
+        return w/2+k*(co*dx-si*dy),h/2+k*(si*dx+co*dy)
+
+    def camera_roll(self,t):
+        if self.full_bleed:
+            return 0.0
+        return float(cinematic.sample(self.camera_tracks.get("roll",0),t,
+                                      self.camera_tracks.get("ease","smooth")))
+
+    def rotate_picture(self,arr,t):
+        angle=math.radians(self.camera_roll(t))
+        if abs(angle)<1e-8:
+            return arr
+        co,si=math.cos(angle),math.sin(angle)
+        _,_,w,h=self.rect
+        k=max(co+abs(si)*h/w,co+abs(si)*w/h)
+        # inverse transform: output coordinates back into the overscanned source
+        aa,bb,dd,ee=co/k,si/k,-si/k,co/k
+        affine=(aa,bb,w/2-aa*w/2-bb*h/2,dd,ee,h/2-dd*w/2-ee*h/2)
+        return np.asarray(Image.fromarray(arr).transform(
+            (w,h),Image.Transform.AFFINE,affine,Image.Resampling.BICUBIC))
 
     # ---- world layers (rasterised once per shot)
     def _extent(self):
@@ -459,13 +628,16 @@ class KelirStage:
             return self._world[name]
         cx, cy, cw, ch = self.rect
         x0, x1, zmax = self._extent()
-        if name == "far":
-            x0, x1 = 0.5 + (x0 - 0.5) * 0.75 - 0.05, 0.5 + (x1 - 0.5) * 0.75 + 0.05
-        if name == "mid":
-            x0, x1 = 0.5 + (x0 - 0.5) * 0.9 - 0.05, 0.5 + (x1 - 0.5) * 0.9 + 0.05
+        if name in self.depth_overrides:
+            # A depth shift moves the center, not the lens width.
+            views=[self.view(t,self.depth_planes[name]) for t in np.linspace(0,self.s["duration"],33)]
+            x0,x1=min(v[0] for v in views)-.05,max(v[2] for v in views)+.05
+        elif name in self.depth_planes:
+            depth=self.depth_planes[name]
+            x0, x1 = .5+(x0-.5)*depth-.05, .5+(x1-.5)*depth+.05
         ss = 2 if cw / self.xs * zmax * (x1 - x0) * 2 < 7000 else 1
-        ppw, pph = cw * zmax * ss / self.xs, ch * zmax * ss
-        Y0, Y1 = -0.25, 1.25  # vertical world range (covers zoom < 1)
+        ppw, pph = cw * zmax * ss / self.xs, self.unit_height * zmax * ss
+        Y0, Y1 = self.world_y
         W, H = max(2, int((x1 - x0) * ppw)), max(2, int(pph * (Y1 - Y0)))
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
@@ -501,7 +673,7 @@ class KelirStage:
             col = hazed(haze["far"])
             d.line([M(x0, 0.16), M(x1, 0.13)], fill=col, width=1)
             if fam == "interior":
-                d.rectangle([M(x0, -0.25), M(x1, 1.25)], fill=sil + (90,))
+                d.rectangle([M(x0, self.world_y[0]), M(x1, self.world_y[1])], fill=sil + (90,))
             if fam in ("village", "grove", "graveyard") and sc.get("palms", True):
                 x = x0 - rng.uniform(0, 0.2)
                 while x < x1 + 0.2:
@@ -509,7 +681,7 @@ class KelirStage:
                     x += rng.uniform(0.26, 0.4)
             for m in [m for m in sc.get("mosques", []) if m.get("plane") == "far"]:
                 mosque(d, M, m.get("x", 0.6), HOUSE_BASE - 0.02, m.get("scale", 0.3), 1 / self.st["letterbox_ratio"], col, hazed(min(1.2, haze["far"] + 0.35)), m.get("lit", True), m.get("minaret", 1))
-            if fam == "grove":
+            if fam == "grove" and sc.get("grove_trees",True):
                 x = x0
                 while x < x1:
                     tree(d, M, S, x, HOUSE_BASE, rng.uniform(0.35, 0.55), col, rng)
@@ -517,7 +689,7 @@ class KelirStage:
         elif name == "mid":
             col = hazed(haze["mid"])
             hole = hazed(min(0.95, haze["mid"] + 0.28))
-            if fam in ("village", "graveyard", "grove"):
+            if fam in ("village", "graveyard", "grove") and sc.get("houses",True):
                 x = x0 - rng.uniform(0.05, 0.2)
                 while x < x1 + 0.1:
                     hs = sc.get("house_scale", 1.0)
@@ -526,13 +698,17 @@ class KelirStage:
                     if fam != "grove" or rng.random() < 0.4:
                         house(d, M, x, HOUSE_BASE, wdt, hgt, col, hole, fence=rng.random() < 0.6)
                     x += wdt + rng.uniform(0.04, 0.1) * hs
-            d.rectangle([M(x0, HOUSE_BASE), M(x1, 1.25)], fill=hazed(haze["mid"] + (1 - haze["mid"]) * 0.25))
+            d.rectangle([M(x0, HOUSE_BASE), M(x1, self.world_y[1])], fill=hazed(haze["mid"] + (1 - haze["mid"]) * 0.25))
+            if sc.get("rice_dike"):
+                rice_rows(d,M,S,x0,x1,hazed(.43),hazed(.60),hazed(.30))
+            if sc.get("bamboo"):
+                bamboo_border(d,M,S,x0,x1,col,rng)
             K = 1 / self.st["letterbox_ratio"]
             for m in [m for m in sc.get("mosques", []) if m.get("plane", "mid") == "mid"]:
                 mosque(d, M, m.get("x", 0.6), HOUSE_BASE + 0.002, m.get("scale", 0.4), K, hazed(m.get("haze", haze["mid"] * 0.8)),
                        hazed(min(1.2, haze["mid"] + 0.55)), m.get("lit", True), m.get("minaret", 1))
             if fam == "interior":
-                d.rectangle([M(x0, -0.25), M(x1, 1.25)], fill=sil + (200,))
+                d.rectangle([M(x0, self.world_y[0]), M(x1, self.world_y[1])], fill=sil + (200,))
                 win = sc.get("window_x", 0.5)
                 d.rectangle([M(win - 0.14, 0.2), M(win + 0.14, 0.62)], fill=(0, 0, 0, 0))  # window shows the sky
                 for i in range(1, 4):
@@ -541,11 +717,19 @@ class KelirStage:
             fill = sil + (255,)
             plank = tuple(min(255, c + 16) for c in sil) + (255,)
             ground = rgb(self.st["ground"]) + (255,)
-            d.rectangle([M(x0, GROUND_Y), M(x1, 1.25)], fill=ground)
+            d.rectangle([M(x0, GROUND_Y), M(x1, self.world_y[1])], fill=ground)
             d.rectangle([M(x0, GROUND_Y), M(x1, GROUND_Y + 0.006)], fill=fill)
+            if sc.get("rice_dike"):
+                d.rectangle([M(x0,GROUND_Y+.008),M(x1,GROUND_Y+.075)],fill=tuple(min(255,c+8) for c in ground[:3]))
+                d.line([M(x0,GROUND_Y+.066),M(x1,GROUND_Y+.075)],fill=fill,width=max(1,round(S*.003)))
             porch = sc.get("porch")
             if porch and fam != "interior":
-                porch_house(d, M, S, porch.get("x", 0.72), fill, plank, lamps if porch.get("lamp", True) else [])
+                if self.portal:
+                    door = self.portal_geometry(0)
+                    portal_porch(d, M, S, door["left"], door["right"], door["top"], door["ground"], sil,
+                                 lamps if porch.get("lamp", True) else None)
+                else:
+                    porch_house(d, M, S, porch.get("x", 0.72), fill, plank, lamps if porch.get("lamp", True) else [])
             st = sc.get("stump")
             if st:
                 stump(d, M, st.get("x", 0.4), fill, st.get("scale", 1.0))
@@ -569,19 +753,21 @@ class KelirStage:
         l, tp, r, b = self.view(t, parallax)
         cx, cy, cw, ch = self.rect
         sx = img.width / (x1 - x0)
-        sy = img.height / 1.5
-        box = ((l - x0) * sx, (tp + 0.25) * sy, (r - x0) * sx, (b + 0.25) * sy)
+        y0,y1=self.world_y
+        sy = img.height / (y1-y0)
+        box = ((l - x0) * sx, (tp - y0) * sy, (r - x0) * sx, (b - y0) * sy)
         key = (name, tuple(round(v, 2) for v in box))
         hit = self._bg_cache.get(key)
         if hit is None:
-            hit = img.transform((cw, ch), Image.Transform.EXTENT, box, Image.Resampling.BILINEAR)
+            filt = Image.Resampling.BICUBIC if self.full_bleed else Image.Resampling.BILINEAR
+            hit = img.transform((cw, ch), Image.Transform.EXTENT, box, filt)
             if len(self._bg_cache) > 24:
                 self._bg_cache.clear()
             self._bg_cache[key] = hit
         return hit
 
     # ---- actors
-    def actors(self, canvas, t):
+    def actors(self, canvas, t, interior=False):
         cx, cy, cw, ch = self.rect
         _, z, _ = self.camera(t)
         for a in self.scene.get("actors", []):
@@ -602,9 +788,15 @@ class KelirStage:
             if isinstance(xv, list) and xv and isinstance(xv[0], (list, tuple)) and "facing" not in a:
                 facing = 1 if xv[-1][1] >= xv[0][1] else -1
             height_world = a.get("height", 0.34) * person.get("height", 1.0) if person.get("kind", "human") == "human" else a.get("height", 0.38)
-            hpx = height_world * ch * z
+            through = self.direction.get("actors", {}).get(a.get("id"), {}).get("through_door")
+            inside = self.portal is not None and through is not None and t >= through
+            if interior != inside:
+                continue
+            # A short recession after passing the jamb; pose/foot phase still use the same world path.
+            depth = easing.smoothstep((t-through)/.7) if inside else 0
+            hpx = height_world * self.unit_height * z * (1-.10*depth)
             dist = _path_distance(xv, t, ease) * cw / self.xs  # in px at zoom 1
-            stride = a.get("stride", 0.8 if act != "pull" else 0.66) * a.get("height", 0.34) * ch
+            stride = a.get("stride", 0.8 if act != "pull" else 0.66) * a.get("height", 0.34) * self.unit_height
             phase = 2 * math.pi * dist / max(1e-6, stride) + a.get("phase", 0.0)
             if act in ("walk", "pull", "bike_push") and dist == 0 and a.get("in_place"):
                 phase = 2 * math.pi * t / a.get("cycle", 1.15)
@@ -616,12 +808,22 @@ class KelirStage:
             if act == "bike_push":
                 extra["wheel"] = -math.degrees(dist * z / max(1e-6, 0.17 * hpx)) * facing
             strength = 1.0
+            authored = self.direction.get("actors", {}).get(a.get("id"))
+            visual=self.direction.get("visual",{})
+            default_view=visual.get("view","profile") if visual.get("subject")==a.get("id") else "profile"
+            extra["view"]=(authored or {}).get("view",default_view)
+            if self.direction:
+                extra["no_pattern"] = True
+            if authored is not None and person.get("kind", "human") == "human" and act not in ("bike","cycle","ride","bike_push"):
+                pose, status=self.authored_pose(a,person,t,height_world,x,facing)
+                extra["authored_pose"]=pose
+                facing=status["facing"]
             img, (ax, ay) = figure_image(person, act, t + a.get("t_offset", 0.0), hpx, facing, phase, self.st["silhouette"], extra, strength)
             if act in ("apparition", "reveal", "disappear"):
                 k = easing.ease_in_out(t / 2.0)
                 k = 1 - k if act == "disappear" else k
                 img.putalpha(img.getchannel("A").point(lambda v: int(v * k)))
-            sx, sy = self.to_screen(t, x, a.get("ground", GROUND_Y))
+            sx, sy = self.to_screen(t, x, a.get("ground", GROUND_Y) - .014 * depth)
             canvas.alpha_composite(img, (round(sx - ax), round(sy - ay)))
             rope = a.get("rope_to")
             if rope is not None:
@@ -630,11 +832,56 @@ class KelirStage:
                 tx, ty = self.to_screen(t, x + rope[0], rope[1])
                 d.line([(hx, hy), ((hx + tx) / 2, max(hy, ty) + hpx * 0.03), (tx, ty)], fill=rgb(self.st["silhouette"]), width=max(1, round(hpx * 0.012)))
 
-    def props(self, canvas, t):
+    def authored_pose(self,a,person,t,height_world,x,facing):
+        """Shared animation sample for both compositor and directing diagnostics."""
+        from .silhouette_rig import BUILDS
+        _,_,cw,ch=self.rect
+        authored=self.direction["actors"][a["id"]]
+        path=a.get("x",.4)
+        ease=a.get("ease","ease_in_out")
+        act=a.get("action","idle")
+        body=height_world*BUILDS.get(person.get("build"),BUILDS["adult"])["height"]
+        sz=body*self.unit_height
+        physical=cinematic.distance(path,t,ease)*cw/self.xs/max(sz,1e-6)
+        phase=2*math.pi*physical/.38+a.get("phase",0)
+        facing=cinematic.held(authored.get("facing",facing),t)
+        advance=float(_val(path,t+.02,ease))-float(_val(path,max(0,t-.02),ease))
+        binding=authored.get("hand_prop")
+        desired=None
+        weight=0
+        if binding:
+            prop=next(p for p in self.scene["props"] if p.get("id")==binding)
+            if prop is self.portal:
+                targetx, targety = self.portal_geometry(t)["handle"]
+            else:
+                hinge,free,bottom,ph=self.door_geometry(t,prop)
+                targetx=hinge+.82*(free-hinge)
+                targety=bottom-ph*.5
+            desired=[(targetx-x)*cw/self.xs/max(sz,1e-6)*facing,
+                     (a.get("ground",GROUND_Y)-targety)*self.unit_height/max(sz,1e-6)]
+            weight=cinematic.sample(authored.get("hand_weight",1),t)
+            original=cinematic.sample(authored.get("hand",[.08,.52]),t,authored.get("ease","smooth"))
+            authored=dict(authored,hand=[u+(v-u)*weight for u,v in zip(original,desired)])
+        else:
+            if "hand" in authored:
+                desired=cinematic.sample(authored["hand"],t,authored.get("ease","smooth"))
+                weight=1.
+        pose=cinematic.weighted_pose(
+            authored,t,phase,person.get("build","adult"),action=act,
+            grounded=authored.get("contact",False),distance_units=physical,
+            offset=a.get("phase",0)/(2*math.pi),backwards=advance*facing<0)
+        status=dict(facing=facing,world_body=body,stance_phase=physical/.38+a.get("phase",0)/(2*math.pi),
+                    advancing=abs(advance)>1e-5,desired_hand=desired,hand_weight=weight,
+                    action=cinematic.held(authored.get("pose",act),t),contact=authored.get("contact",False))
+        return pose,status
+
+    def props(self, canvas, t, front=False):
         """Moving set pieces scripted per shot (e.g. a log being dragged)."""
         d = ImageDraw.Draw(canvas)
         sil = rgb(self.st["silhouette"])
         for p in self.scene.get("props", []):
+            if (p.get("layer") == "front") != front:
+                continue
             x = float(_val(p.get("x", 0.5), t, p.get("ease", "ease_in_out")))
             w, h = p.get("w", 0.2), p.get("h", 0.03)
             if p.get("kind", "log") == "log":
@@ -642,6 +889,11 @@ class KelirStage:
                 d.rectangle([a, b], fill=sil)
             elif p["kind"] == "tree":
                 self._tree(canvas, t, p, x)
+            elif p["kind"] == "door":
+                if p is self.portal:
+                    continue
+                hinge,free,ground,h=self.door_geometry(t,p)
+                self._draw_door(d,t,hinge,free,hinge,p.get("w",.09),h,ground,sil)
             elif p["kind"] == "kite":
                 # diamond kite with a ragged tail, swaying a little on its snag
                 y = float(_val(p.get("y", 0.4), t))
@@ -666,17 +918,150 @@ class KelirStage:
                         pts.append((kx + (hx - kx) * u, ky + (hy - ky) * u + math.sin(math.pi * u) * abs(hx - kx) * 0.12))
                     d.line(pts, fill=sil, width=max(1, round(self.rect[3] * 0.0012)))
 
+    def door_geometry(self,t,p):
+        ease=p.get("ease","smooth")
+        hinge=float(_val(p.get("x",.5),t,ease))
+        opened=easing.clamp(_val(p.get("open",0),t,ease))
+        free=hinge+p.get("w",.09)*math.cos(1.46*opened)
+        return hinge,free,p.get("ground",GROUND_Y),p.get("h",.4)
+
+    def _draw_door(self, d, t, hinge, free, x, w, h, ground, sil):
+        M=lambda a,b:self.to_screen(t,a,b)
+        d.line([M(x,ground),M(x,ground-h),M(x+w,ground-h),M(x+w,ground)],
+               fill=sil,width=max(1,round(self.rect[3]*.008)))
+        d.polygon([M(hinge,ground),M(hinge,ground-h),M(free,ground-h*.96),
+                   M(free,ground-.008)],fill=sil)
+        px,py=M(hinge+.82*(free-hinge),ground-h*.5)
+        radius=max(1,self.rect[3]*.004)
+        d.ellipse((px-radius,py-radius,px+radius,py+radius),fill=(83,49,26))
+
+    def portal_geometry(self, t):
+        """Inward swing from a fixed right hinge, viewed nearly front-on (2.5D)."""
+        p = self.portal
+        x, w = p["x"], p["w"]
+        ground, h = p.get("ground", GROUND_Y), p["h"]
+        openness = easing.clamp(_val(p.get("open", 0), t, p.get("ease", "smooth")))
+        angle = math.radians(83) * openness
+        recede = math.sin(angle)
+        free = x - w * math.cos(angle) * (1-.17*recede)
+        # Uprights stay vertical; only the far edge recedes toward the picture's vanishing height.
+        top = ground - h
+        leaf = ((x, top), (free, top+.09*h*recede),
+                (free, ground-.16*h*recede), (x, ground))
+        def on_leaf(u, v):
+            (ax, ay), (bx, by), (_, cy), (_, dy) = leaf
+            return (ax+(bx-ax)*u, ay+(by-ay)*u+(dy-ay+(cy-by-dy+ay)*u)*v)
+        return dict(left=x-w, right=x, top=top, ground=ground, leaf=leaf,
+                    handle=on_leaf(.83,.54), on_leaf=on_leaf)
+
+    def draw_portal(self, layer, t):
+        """Interior plate, actual jamb occlusion, then the wooden slab in front."""
+        p = self.portal_geometry(t)
+        l,r,top,g = (p[k] for k in ("left", "right", "top", "ground"))
+        M = lambda x,y: self.to_screen(t,x,y)
+        sil=rgb(self.st["silhouette"])
+        wood = lambda n: tuple(min(255, max(0, v+n)) for v in sil)
+        d = ImageDraw.Draw(layer)
+        d.rectangle([M(l,top), M(r,g)], fill=wood(15))
+        d.polygon([M(l,top), M(r,top), M(r-.009,top+.025), M(r-.009,g-.018),
+                   M(l+.010,g-.018), M(l+.010,top+.025)], fill=wood(-9))
+        # Warm bounced light on the interior return/floor; there is no scenery behind the hole.
+        level=cinematic.sample(self.direction.get("environment",{}).get("lamp",1),t)
+        if level > 0:
+            d.polygon([M(l,top),M(l+.011,top+.024),M(r-.020,top+.072),
+                       M(r-.015,g-.031),M(l+.011,g-.026),M(l,g)],
+                      fill=tuple(min(255, v+round(level*n)) for v,n in zip(wood(5),(24,15,7))))
+        d.polygon([M(l,g), M(l+.011,g-.026), M(r-.011,g-.026), M(r,g)], fill=wood(8))
+        # Only the physical opening admits the puppet after it passes the wall plane.
+        # Updating where the actor walks does not move this set occluder.
+        box=tuple(round(v) for q in (M(l+.003,top+.006),M(r-.003,g-.002)) for v in q)
+        left,up,right,down = (max(0,box[0]),max(0,box[1]),
+                             min(layer.width,box[2]),min(layer.height,box[3]))
+        if left<right and up<down:
+            inside=Image.new("RGBA",layer.size)
+            self.actors(inside,t,interior=True)
+            layer.alpha_composite(inside.crop((left,up,right,down)),(left,up))
+        pts = [M(*point) for point in p["leaf"]]
+        d.polygon(pts, fill=wood(22))
+        d.line(pts + pts[:1], fill=wood(42), width=max(1,round(layer.height*.003)))
+        leaf = p["on_leaf"]
+        for u in (.2,.4,.6,.8):
+            d.line([M(*leaf(u,.04)),M(*leaf(u,.96))], fill=wood(11),width=max(1,round(layer.height*.0015)))
+        for v in (.12,.87):
+            d.line([M(*leaf(.04,v)),M(*leaf(.96,v))], fill=wood(34),width=max(1,round(layer.height*.004)))
+        # The knob is part of the moving slab and uses precisely the same target as the rig.
+        hx,hy=M(*p["handle"])
+        yrad=max(1,layer.height*.0048)
+        xrad=min(yrad,abs(hx-pts[1][0])*.9)
+        d.ellipse([hx-xrad,hy-yrad,hx+xrad,hy+yrad],fill=wood(62))
+        jamb=max(1,round(layer.height*.009))
+        rail=[M(l,g), M(l,top),M(r,top),M(r,g)]
+        d.line(rail,fill=wood(7),width=jamb)
+        d.line([M(l-.003,g),M(l-.003,top-.007),M(r+.003,top-.007),M(r+.003,g)],
+               fill=wood(45),width=max(1,round(layer.height*.0034)))
+        d.line([M(l-.004,g),M(r+.004,g)],fill=wood(28),width=max(1,round(layer.height*.004)))
+
+    def optics(self, layer, plane, t):
+        key=self.camera_tracks
+        target=key.get("focus")
+        if target is None:
+            return layer
+        nums={name:i for i,name in enumerate(cinematic.LAYERS)}
+        c=cinematic.sample([[a,nums[b]] for a,b in target],t,key.get("ease","smooth")) if isinstance(target,list) else nums[target]
+        radius=abs(nums[plane]-c)*cinematic.sample(key.get("blur",1.4),t,key.get("ease","smooth"))*self.rect[3]/600
+        return layer.filter(ImageFilter.GaussianBlur(radius)) if radius>.12 else layer
+
     def _tree(self, canvas, t, p, x):
         """Tall tree pivoting about its base. `angle` keyframes (degrees, clockwise = falls
         toward +x) default to ease-in, so the fall starts slowly and accelerates."""
         cx, cy, cw, ch = self.rect
         _, z, _ = self.camera(t)
-        H = int(p.get("height", 0.8) * ch * z)
+        H = int(p.get("height", 0.8) * self.unit_height * z)
         sprite = _tree_sprite(H, rgb(self.st["silhouette"]) + (255,), self.scene.get("seed", 7))
         ang = float(_val(p.get("angle", 0.0), t, p.get("angle_ease", "ease_in")))
         rot = sprite.rotate(-ang, resample=Image.Resampling.BICUBIC, center=(sprite.width / 2, sprite.height / 2))
         sx, sy = self.to_screen(t, x, p.get("ground", GROUND_Y) - p.get("sink", 0.0))
         canvas.alpha_composite(rot, (round(sx - sprite.width / 2), round(sy - sprite.height / 2)))
+
+    def ground_shadows(self,layer,t,level):
+        """A practical lamp casts approximate cutout shadows on the ground plane."""
+        lamps=getattr(self,"lamps",[])
+        if not lamps or level<=0:
+            return
+        shadow=Image.new("RGBA",layer.size)
+        draw=ImageDraw.Draw(shadow)
+        for a in self.scene.get("actors",[]):
+            if a.get("action")=="absence" or t<a.get("enter",0) or t>a.get("exit",self.s["duration"]):
+                continue
+            x=float(_val(a.get("x",.4),t,a.get("ease","ease_in_out")))
+            y=a.get("ground",GROUND_Y)
+            px,py=self.to_screen(t,x,y)
+            size=a.get("height",.34)
+            lx,ly=min(lamps,key=lambda p:abs(p[0]-x))
+            if ly>=y:
+                continue
+            direction=1 if x>=lx else -1
+            length=min(.18,abs(x-lx)*size/max(.15,y-ly))
+            endx,endy=self.to_screen(t,x+direction*length,y+length*.39)
+            fade=int(min(130,level*100/(1+abs(x-lx)*4)))
+            draw.polygon([(px-3,py),(px+3,py),(endx+1,endy+1),(endx-1,endy+1)],
+                         fill=(11,6,4,fade))
+        layer.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(max(.45,self.rect[3]*.002))))
+
+    def rain_layer(self,layer,t,level,wind):
+        """Repeatable angle/velocity streaks; no flash or sound is synthesized."""
+        if level<=0:
+            return
+        w,h=layer.size
+        rgba=Image.new("RGBA",(w,h))
+        d=ImageDraw.Draw(rgba)
+        rng=random.Random(self.scene.get("seed",7)+925)
+        for _ in range(round(75*level)):
+            v=rng.uniform(.45,.8)
+            x=((rng.random()+wind*.10*t)%1)*w
+            y=((rng.random()+v*t)%1)*h
+            d.line((x,y,x-w*.016*wind,y+h*.044*v),fill=(215,169,118,37),width=1)
+        layer.alpha_composite(rgba)
 
     # ---- glow
     def glow(self, arr, t):
@@ -686,10 +1071,12 @@ class KelirStage:
         core = np.array(rgb(g["core"]), np.float32)
         _, z, _ = self.camera(t)
         for i, (lx, ly) in enumerate(getattr(self, "lamps", [])):
-            fl = easing.value_noise(self.c["seed"] + i, t * g["flicker_hz"])
-            fl2 = easing.value_noise(self.c["seed"] + 99 + i, t * g["flicker_hz"] * 0.37)
+            fl = fl2 = .5
+            if not self.full_bleed:  # keep old lamp flicker for archived projects
+                fl = easing.value_noise(self.c["seed"] + i, t * g["flicker_hz"])
+                fl2 = easing.value_noise(self.c["seed"] + 99 + i, t * g["flicker_hz"] * 0.37)
             inten = g["flicker_min"] + (g["flicker_max"] - g["flicker_min"]) * (0.65 * fl + 0.35 * fl2)
-            R = g["radius"] * ch * z * (1 + g["radius_wobble"] * (fl2 - 0.5) * 2)
+            R = g["radius"] * self.unit_height * z * (1 + g["radius_wobble"] * (fl2 - 0.5) * 2)
             sx, sy = self.to_screen(t, lx, ly)
             x0, x1 = int(max(0, sx - R * 2.2)), int(min(cw, sx + R * 2.2))
             y0, y1 = int(max(0, sy - R * 2.2)), int(min(ch, sy + R * 2.2))
@@ -724,36 +1111,103 @@ class KelirStage:
                 out = Image.blend(out, Image.new("RGB", out.size), k)
         if s.get("transition") == "fade_in" and t < 0.8:
             out = Image.blend(Image.new("RGB", out.size), out, easing.ease_in_out(t / 0.8))
+        if self.direction.get("edit"):
+            edit = self.direction["edit"]
+            how, span = edit["kind"], edit.get("seconds", .55)
+            if how == "fade_in" and t < span:
+                out = Image.blend(Image.new("RGB", out.size),out,easing.smoothstep(t/span))
+            elif how == "fade_out" and t > s["duration"]-span:
+                out = Image.blend(out,Image.new("RGB",out.size),easing.smoothstep((t-s["duration"]+span)/span))
+            elif how in ("crossfade","object_wipe") and t < span:
+                plate = self.incoming_frame()
+                if plate is not None and how == "crossfade":
+                    out = Image.blend(plate,out,easing.smoothstep(t/span))
+                elif plate is not None:
+                    obj=next(p for p in self.scene["props"] if p.get("id")==edit["prop"])
+                    x=float(_val(obj.get("x",.5),t,obj.get("ease","smooth")))
+                    edge,_=self.to_screen(t,x,GROUND_Y)
+                    edge,_=self.rolled(t,edge,ch/2)
+                    edge=round(cx+edge)
+                    mask=Image.new("L",out.size)
+                    md=ImageDraw.Draw(mask)
+                    if edit.get("direction","right")=="right":
+                        if edge>0:md.rectangle((0,0,min(w,edge),h),fill=255)
+                    elif edge<w:
+                        md.rectangle((max(0,edge),0,w,h),fill=255)
+                    out=Image.composite(out,plate,mask)
         self.overlay_text(out, t)
         return out
+
+    def incoming_frame(self):
+        if self._incoming is None:
+            self._incoming = False
+            path=self.ep/"shots.json"
+            if path.exists():
+                timeline=load(path)
+                idx=next((i for i,r in enumerate(timeline) if r["id"]==self.s["id"]),0)
+                if idx:
+                    prior=timeline[idx-1]
+                    stage=KelirStage(self.ep,prior,self.c,self.size)
+                    sec=max(0,prior["duration"]-1/self.c["fps"])
+                    cx,cy,_,_=stage.rect
+                    plate=Image.new("RGB",self.size)
+                    if prior.get("layout")=="title":
+                        plate=stage.title_frame(sec, max(0,prior["frames"]-1))
+                    else:
+                        plate.paste(Image.fromarray(stage.picture(sec,max(0,prior["frames"]-1))),(cx,cy))
+                    self._incoming=plate
+        return self._incoming or None
 
     def picture(self, t, n):
         cx, cy, cw, ch = self.rect
         img = Image.fromarray(np.uint8(self.sky)).convert("RGBA")
-        img.alpha_composite(self._sample("far", t, 0.75))
-        img.alpha_composite(self._sample("mid", t, 0.9))
+        img.alpha_composite(self.optics(self._sample("far", t, self.depth_planes["far"]),"far",t))
+        img.alpha_composite(self.optics(self._sample("mid", t, self.depth_planes["mid"]),"mid",t))
         arr = np.asarray(img.convert("RGB"), np.float32)
         x, z, _ = self.camera(t)
         fogc = self.fog_color()
         density = self.scene.get("fog", 1.0) * self.c.get("fog_density", 0.6) / 0.6
+        env=self.direction.get("environment",{})
+        density *= cinematic.sample(env.get("fog",1),t)
+        wind=cinematic.sample(env.get("wind",1),t)
+        drift=cinematic.integral(env.get("wind",1),t)
         fg = self.st["fog"]
         for idx, (tile, op, speed) in enumerate(((self.fog_tiles[0], fg["back_opacity"], fg["speed"]), (self.fog_tiles[1], fg["back_opacity"] * 0.6, fg["speed"] * 0.6))):
-            off = int((t * speed * cw + x * cw / self.xs * z) % tile.shape[1])
+            off = int((drift * speed * cw + x * cw / self.xs * z) % tile.shape[1])
             a = np.roll(tile, -off, axis=1)[:, :cw] * op * density
             arr = arr * (1 - a[..., None]) + fogc * a[..., None]
         layer = Image.fromarray(np.uint8(np.clip(arr, 0, 255))).convert("RGBA")
         layer.alpha_composite(self._sample("fg", t, 1.0))
+        self.ground_shadows(layer,t,cinematic.sample(env.get("shadow",0),t)
+                            *cinematic.sample(env.get("lamp",1),t))
         self.props(layer, t)
-        self.actors(layer, t)
+        if self.portal:
+            self.draw_portal(layer,t)
+        if self.direction:
+            puppet_plane=Image.new("RGBA",(cw,ch))
+            self.actors(puppet_plane,t)
+            layer.alpha_composite(self.optics(puppet_plane,"actor",t))
+            occluders=Image.new("RGBA",(cw,ch))
+            self.props(occluders,t,front=True)
+            layer.alpha_composite(self.optics(occluders,"front",t))
+        else:
+            self.actors(layer, t)
+        self.rain_layer(layer,t,cinematic.sample(env.get("rain",0),t),wind)
         arr = np.asarray(layer.convert("RGB"), np.float32)
         tile = self.fog_tiles[0]
-        off = int((t * fg["speed"] * 1.6 * cw + x * cw / self.xs * z * 1.1 + cw * 0.5) % tile.shape[1])
+        off = int((drift * fg["speed"] * 1.6 * cw + x * cw / self.xs * z * 1.1 + cw * 0.5) % tile.shape[1])
         a = np.roll(tile, -off, axis=1)[:, :cw] * fg["front_opacity"] * density
         arr = arr * (1 - a[..., None]) + fogc * a[..., None]
         arr = arr * self.vignette
-        self.glow(arr, t)  # practical lights sit "in" the scene, after the lens vignette
+        lamp = cinematic.sample(env.get("lamp",1),t)
+        if lamp == 1:
+            self.glow(arr, t)
+        elif lamp > 0:
+            lit=arr.copy()
+            self.glow(lit,t)
+            arr += (lit-arr)*lamp
         arr = arr + self.paper + self._grain_frame(n)
-        return np.uint8(np.clip(arr, 0, 255))
+        return self.rotate_picture(np.uint8(np.clip(arr, 0, 255)),t)
 
     # ---- title card (plain fade; animated curtains were removed upstream)
     def title_frame(self, t, n):
@@ -847,10 +1301,17 @@ class KelirStage:
                     if speaker:
                         lines[0] = speaker + ": " + lines[0]
                     yc = (cy + ch + h) / 2 if bar > h * 0.06 else cy + ch * 0.92
-                    step = size * 1.2
+                    stroke = 0
+                    if self.full_bleed:
+                        max_w=w*.82
+                        ft=_fit(d,sub["font"],max(lines,key=lambda x:d.textlength(x,font=ft)),h*sub["size"],max_w)
+                        yc=h*.865
+                        stroke=max(1,round(h*.0012))
+                    step = ft.size * 1.2 if self.full_bleed else size * 1.2
                     for j, part in enumerate(lines):
                         y = yc + (j - (len(lines) - 1) / 2) * step
-                        d.text((w / 2, y), part, font=ft, fill=rgb(sub["color"]) + (255,), anchor="mm")
+                        d.text((w / 2, y), part, font=ft, fill=rgb(sub["color"]) + (255,), anchor="mm",
+                               stroke_width=stroke,stroke_fill=(14,8,5,255))
                     break
         wm = self.st["watermark"]
         text = self.c.get("watermark", wm.get("text", ""))

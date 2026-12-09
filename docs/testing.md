@@ -2,7 +2,7 @@
 
 | Check | Result |
 |---|---|
-| kelir_malam style | 18 tests in `tests/test_kelir_style.py`: easing curves, flicker noise, 2-bone IK, walk continuity at 30 fps and planted feet, single-colour silhouettes, pedal-driven bike legs, 16:9/9:16 dimensions, 2.35 letterbox, warm palette, lamp bloom and flicker, per-frame motion, curtain title, portrait option. The smoke test also renders and validates a 16:9 kelir episode. |
+| kelir_malam style | 18 tests in `tests/test_kelir_style.py`: easing curves, flicker noise, 2-bone IK, walk continuity at 30 fps and planted feet, single-colour silhouettes, pedal-driven bike legs, 9:16 export validation, frame geometry, warm palette, lamp bloom and flicker, per-frame motion, portrait title. The smoke test initializes each template, rejects landscape projects and renders a 9:16 Kelir Malam episode. |
 | Unit and component tests | 28 tests passed, covering frame budgets, JSON schemas, dialogue parsing, action/location binding, aspect ratios, camera gates, poses, pivots, subtitle pages, translations, approvals, and provider opt-in |
 | Environment library | 18 sets with 8 planes each. Test corrupts a fog file and repairs it without rewriting valid sky plates |
 | Initial smoke test | 8-second local production, 240 frames at 854 × 480. QC caught −16.98 LUFS; pre-normalization compression yielded −15.73 LUFS |

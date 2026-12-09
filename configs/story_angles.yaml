@@ -1,5 +1,7 @@
 sound:
   cues: [sound, hear, heard, knock, noise, whisper, drum, footsteps, call, called]
+  cues_id: [suara, dengar, ketuk, bisik, kentongan, langkah, panggil]
+  question_id: Apa yang terdengar sebelum penonton tahu sumber suaranya?
   opening: reaction
   frame: profile
   movement: static
@@ -7,6 +9,8 @@ sound:
   question: What does the character hear before the source of the sound is seen?
 threshold:
   cues: [door, hallway, window, house, room, porch, lock, locked, threshold]
+  cues_id: [pintu, lorong, jendela, rumah, kamar, teras, gagang, ambang]
+  question_id: Apa yang berubah saat tokoh menyeberangi ambang?
   opening: empty
   frame: negative_space
   movement: doorway_reveal
@@ -14,6 +18,8 @@ threshold:
   question: What changes when the character crosses the boundary of the space?
 witness:
   cues: [said, told, asked, answered, mother, brother, sister, they, witness]
+  cues_id: [berkata, jawab, tanya, ibu, kakak, saksi, melihat]
+  question_id: Siapa yang melihat sesuatu yang dilewatkan tokoh lain?
   opening: encounter
   frame: over_shoulder
   movement: static
@@ -21,6 +27,8 @@ witness:
   question: Who sees something that another character misses?
 tracks:
   cues: [ground, bamboo, garden, mark, tracks, trace, leaves, broom, mud]
+  cues_id: [tanah, bambu, kebun, tanda, jejak, daun, sapu, lumpur]
+  question_id: Jejak apa yang tersisa setelah tokohnya pergi?
   opening: routine
   frame: wide
   movement: track

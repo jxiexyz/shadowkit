@@ -55,6 +55,18 @@ def doctor():
 def init(name, template=None, style=None):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
         raise ValueError("Invalid episode name")
+    base = dict(config("project"), style_preset="kelir_malam")
+    if template:
+        base.update(load(ROOT / "templates" / template / "project.yaml"))
+    if style:
+        base["style_preset"] = style
+    base.setdefault("location_first", True)
+    if base["style_preset"] == "kelir_malam":
+        base.setdefault("portrait_full_bleed", True)
+        if base["portrait_full_bleed"]:
+            base["film_grain"] = min(base.get("film_grain",.12),.12)
+    render_engine.dimensions(base)
+    validate("project", base)
     ep = ROOT / "episodes" / name
     ep.mkdir(exist_ok=False)
     for sub in [
@@ -69,13 +81,6 @@ def init(name, template=None, style=None):
         "overrides",
     ]:
         (ep / sub).mkdir()
-    base = config("project")
-    if template:
-        base.update(load(ROOT / "templates" / template / "project.yaml"))
-    if style:
-        base["style_preset"] = style
-        if style == "classic":
-            base["aspect"] = "9:16"
     (ep / "project.yaml").write_text(
         yaml.safe_dump(base, allow_unicode=True, sort_keys=False)
     )
@@ -86,8 +91,8 @@ def init(name, template=None, style=None):
 
 def settings(ep):
     c = {**config("project"), **load(ep / "project.yaml")}
-    validate("project", c)
     render_engine.dimensions(c)
+    validate("project", c)
     if c.get("allow_external"):
         c["_budget_path"] = str(ep / "provider_budget.json")
     if (ep / "story.json").exists() and not c["title"]:
@@ -103,7 +108,8 @@ def audio_timing(ep, rows, c):
     from the treatment, or 3 s title / 2 s end / 2 s omen otherwise) and the project
     duration becomes their sum. Set `audio_timing: false` to keep the written duration.
     """
-    if c.get("audio_timing", True) is False or not (ep / "recordings").is_dir():
+    if (any("duration_frames" in r or r.get("direction",{}).get("narration_sync") for r in rows)
+        or c.get("audio_timing", True) is False or not (ep / "recordings").is_dir()):
         return c, rows
     fixed = {"title": 3.0, "end": 2.0, "omen": 2.0, "teaser": 1.5}
     lengths, any_audio = [], False
@@ -166,6 +172,22 @@ def plan(ep, text, c):
     cast = {p["id"] for p in characters}
     if any(set(s["characters"]) - cast for s in shots):
         raise ValueError("Character ID in treatment/direction is not in the character bible")
+    from .cinematic import check as check_direction
+    from . import narration_sync
+    for shot in shots:
+        if shot.get("kelir", {}).get("direction_v2") is not None and c.get("style_preset")!="kelir_malam":
+            raise ValueError(f'{shot["id"]} direction_v2 requires kelir_malam')
+        check_direction(shot,cast)
+        narration_sync.check(shot)
+    # Shot overrides can move a scene after planning; keep the derived manifest complete.
+    for shot in shots:
+        key=shot["scene_id"]
+        if not any(sc["id"]==key and sc["location"]==shot["location"] for sc in scenes):
+            prior=next(sc for sc in scenes if sc["id"]==key)
+            revised=key+"_"+shot["location"]
+            if not any(sc["id"]==revised for sc in scenes):
+                scenes.append(dict(prior,id=revised,location=shot["location"]))
+            shot["scene_id"]=revised
     save(
         ep / "story_comparison.json",
         story_development.comparison(shots, brief["history"]),
@@ -198,6 +220,7 @@ def plan(ep, text, c):
         ],
     )
     voice_audio.write_script(ep, shots)
+    narration_sync.write_sheet(ep, shots)
     save(ep / "state.json", {"step": "plan", "source_hash": story["source_hash"]})
 
 
@@ -209,8 +232,18 @@ def signature(ep, gate):
         files.append(ep / "script.json")
     if gate in ("storyboard", "preview"):
         files += sorted((ep / "storyboard").glob("board*.jpg"))
+    shots=load(ep/"shots.json")
     if gate == "preview":
         files += [ep / "final/preview.mp4"]
+        if any(s.get("narration_sync") for s in shots):
+            files += sorted(p for p in (ep/"recordings").glob("*") if p.is_file())
+    if isinstance(shots,list) and any(row.get("kelir",{}).get("direction_v2") for row in shots):
+        files += [ROOT/"configs/cinematic_presets.yaml",
+                  ROOT/"core/cinematic.py", ROOT/"core/kelir_stage.py",
+                  ROOT/"core/silhouette_rig.py"]
+        if (ep/"sfx.json").is_file():
+            files.append(ep/"sfx.json")
+        files += sorted(p for p in (ep/"sfx").rglob("*") if p.is_file())
     return digest(*files)
 
 

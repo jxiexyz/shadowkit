@@ -9,7 +9,7 @@ def main():
     p = argparse.ArgumentParser(description="Shadow Folklore Studio • shadow theater")
     p.add_argument(
         "command",
-        choices="doctor init brief learn plan cast storyboard generate-assets animate preview render resume validate approve auto".split(),
+        choices="doctor init brief learn plan cast review storyboard generate-assets animate preview render resume validate approve auto".split(),
     )
     p.add_argument("gate", nargs="?", choices=["script", "storyboard", "preview"])
     p.add_argument(
@@ -22,7 +22,7 @@ def main():
             "shadow_narrative",
             "kelir_malam",
         ],
-        help="Project template. `init` defaults to kelir_malam (16:9 letterboxed silhouette style).",
+        help="Project template. `init` defaults to kelir_malam (9:16 letterboxed silhouette style).",
     )
     p.add_argument(
         "--draft", action="store_true", help="Create an initial treatment.yaml if one does not exist"
@@ -39,10 +39,14 @@ def main():
     p.add_argument(
         "--lesson", help="Shot observation and next experiment for future episodes"
     )
+    p.add_argument("--subsystem", choices=["story","animation","camera","lighting","environment","continuity","sound","render"])
+    p.add_argument("--problem", help="Observed review problem")
+    p.add_argument("--correction", help="Authored correction")
+    p.add_argument("--applied", action="store_true", help="Mark a correction already applied by the reviewer")
     p.add_argument("--quality", choices=["low", "standard", "high"])
     p.add_argument("--duration", type=float)
     p.add_argument("--shot")
-    p.add_argument("--aspect", choices=["9:16", "16:9"])
+    p.add_argument("--aspect", choices=["9:16"])
     p.add_argument(
         "--style",
         choices=["classic", "kelir_malam"],
@@ -165,7 +169,7 @@ def main():
         if cmd == "learn":
             if not a.lesson:
                 raise ValueError("Missing --lesson")
-            studio.story_development.record(ep, a.lesson, a.shot, a.avoid_opening)
+            studio.story_development.record(ep, a.lesson, a.shot, a.avoid_opening, subsystem=a.subsystem, problem=a.problem, correction=a.correction, applied=a.applied)
             return
         if cmd in ("plan", "auto"):
             if not a.story:
@@ -187,6 +191,11 @@ def main():
                 return
         if cmd == "approve":
             studio.approve(ep, a.gate)
+            return
+        if cmd == "review":
+            from core.cinematic_review import write
+            shots=load(ep/"shots.json")
+            print(json.dumps(write(ep,shots,c),indent=2,ensure_ascii=False))
             return
         if cmd == "storyboard":
             studio.storyboard(ep, c)

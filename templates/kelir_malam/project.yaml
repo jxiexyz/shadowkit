@@ -2,17 +2,18 @@
   "template": "kelir_malam",
   "genre": "Kelir malam silhouette folk horror",
   "style_preset": "kelir_malam",
-  "aspect": "16:9",
+  "aspect": "9:16",
+  "portrait_full_bleed": true,
   "duration": 30,
   "fps": 30,
   "language": "id",
-  "film_grain": 0.7,
+  "film_grain": 0.12,
   "fog_density": 0.6,
   "camera_intensity": 1,
   "animation_intensity": 1,
   "music_intensity": 0.45,
-  "subtitle_wrap": 72,
+  "subtitle_wrap": 34,
   "subtitle_line": "",
   "watermark": "",
-  "style": "flat 2D silhouette shadow theatre, warm monochrome sepia, letterboxed, hazy village, ground fog, porch lamp glow"
+  "style": "flat 2D silhouette shadow theatre, warm monochrome sepia, full-bleed portrait, hazy village, ground fog, porch lamp glow"
 }
