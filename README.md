@@ -1,71 +1,84 @@
-# Shadow Folklore Studio
+# ShadowKit 2.0 · Shadow Folklore Studio
 
-A Linux production kit for turning stories into shadow theater horror films. The local pipeline combines a rule-based screenplay planner, hinged paper rigs, eight stage planes, a 2.5D camera, your own narration audio (e.g. ElevenLabs MP3/WAV dropped into `recordings/`; the kit has no voice engine), sound effects, subtitles, and MP4 rendering. Demo materials are original procedural assets. Every local stage runs without a GPU, vendor accounts, or API costs.
+Make short folklore films on Linux, from a written story to a portrait MP4. ShadowKit combines an editable screenplay and storyboard, articulated 2D silhouettes, layered sets, a 2.5D camera, sound effects, subtitles, and recordings you provide. The local pipeline runs on CPU, with no GPU, vendor account, or paid API required.
 
-**New default look: `kelir_malam`.** Episodes created with `init` now render as full-bleed 9:16 silhouette shadow theatre: warm sepia sky, hazy palms and houses, scrolling ground fog, true `#170F0A` silhouettes on 2D pivot rigs with eased 30 fps motion (walk cycles, bicycle riders, rope pulls), flickering porch-lamp bloom, vignette, grain, and clean safe, high-contrast subtitles within the image. See [docs/kelir_style.md](docs/kelir_style.md). Render the portrait demo with `python main.py render --episode hitungan_magrib`. The original portrait paper-cut look is the `classic` preset (`--style classic`, 9:16 only) and is still used by existing classic episodes such as *The Fourth Knock*.
+New projects default to **`kelir_malam`, native 1080 × 1920 (9:16), 30 fps**. The image fills the portrait frame without letterbox bars. The look uses warm light, atmospheric depth, and solid silhouettes. The camera stays upright: lock it or give it a deliberate, eased move. New narrated episodes open on the setting, not an automatic title card. A Markdown title names the project; it does not create an onscreen title.
 
-**Explore the demo episode** in `episodes/the_fourth_knock/`. *The Fourth Knock* follows Mara as she carries a lantern to the village watchpost. The episode folder contains the original story, shot directions, character bible, storyboard, state, and render configuration (`python main.py render --episode the_fourth_knock` renders `final/episode.mp4`).
+## Quick start
 
-## Cinematic Storytelling 2.0
-
-Start with the [directing recipe and demo](docs/SHADOWKIT_2_DIRECTING.md). The new nested shot contract drives independent animation, camera, lighting and non-voice cues from the same clock. Use `review` for sampled framing and continuity; still watch the rendered cut. [Read the baseline audit](docs/SHADOWKIT_2_AUDIT.md).
-
-## For writer agents
-
-[Build a new cast and set, and direct a spoken scene](docs/paper_stage.md) with the runnable ferry-landing example.
-
-Start from the [agent workbench](AGENTS.md) and the [treatment example](docs/story_room.md). The `brief` command compares story angles against previous episodes, `plan` uses per-story authored beats, and `learn` stores corrections from reviewed shots.
-
-## Start with one story
-
-Follow [installation](docs/install.md), then run from the repo root.
-
-```bash
-python main.py init --name new_story
-python main.py auto --episode new_story --story story.txt
-```
-
-`init` uses the `kelir_malam` template: 30 seconds, native 9:16 (1080 × 1920) full-bleed, 30 fps. All templates produce 9:16; unsupported aspect or landscape resolution fails validation. Newly initialized projects use `kelir_malam` unless a different style is explicitly chosen. Existing episode files are not changed. For a fast, CPU-friendly short test, pass `--duration 42 --quality low` to `auto`. Text sources use UTF-8. A Markdown title gives the episode a name, not a title card. New narrated episodes open on location and atmosphere. Output files land in `episodes/new_story/final/episode.mp4`.
-
-## Voice audio (bring your own)
-Shadowkit never synthesises speech. Generate narration/dialogue in ElevenLabs, export MP3 or WAV, and save one file per line in `episodes/NAME/recordings/`, e.g. `SH002-narration.mp3`, `SH005-dialogue.mp3`. `plan` writes `voice_script.md` with every file name and its text; re-run `plan` after adding files so shot lengths follow the audio. Missing files render as silence with subtitle timing estimated from the text, and `render` lists the missing files. For fixed cue-to-action timing without automatic retiming, see [narration sync](docs/narration_sync.md). For the older recording workflow, see [docs/voice_audio.md](docs/voice_audio.md).
-
-## Work stage by stage
+Follow the [Linux installation guide](docs/install.md), then run these commands from the repository root. Replace the sample story path with your own UTF-8 text when ready.
 
 ```bash
 python main.py doctor
-python main.py init --name night_watch --template horror_short
-python main.py plan --story templates/horror_short/demo.txt --duration 42
-python main.py storyboard
-python main.py generate-assets
-python main.py animate --shot SH004
-python main.py preview
-python main.py render --quality standard
-python main.py validate
-python main.py resume
+python main.py init --name new_story
+python main.py auto --episode new_story --story templates/horror_short/demo.txt
+python main.py validate --episode new_story
 ```
 
-For manual approvals, set `approval_mode` to `manual` after `init`. Run `approve script`, `approve storyboard`, and `approve preview` after reviewing each output. Preview uses `low` quality unless an explicit `resolution` is specified. Render replaces the final file after QC passes. Original sources, recordings, and cache-keyed clips are preserved.
+The video is saved to `episodes/new_story/final/episode.mp4`. The default Kelir template starts at 30 seconds. For a smaller blocking check, add `--quality low` to `auto`. Both sizes are 9:16; landscape and other aspect ratios are not accepted. Use `--style classic` at initialization for the older portrait paper-cut look. Existing episode settings are not migrated automatically.
 
-| Section | Contents |
+## Render the 2.0 demo
+
+*Yang Menjawab dari Pintu* opens by tracking across rice paddies, cuts to a closer view where Nara enters from outside the frame, and uses a hinged porch door that Dimas can actually cross. Its Indonesian narration is represented by subtitled, authored cues; the supplied demo has sound effects but no recorded voices.
+
+```bash
+python scripts/cinematic_demo.py --episode pematang_demo
+python main.py review --episode pematang_demo
+python main.py render --episode pematang_demo
+python main.py validate --episode pematang_demo
+```
+
+The demo generator creates a new episode, so use an unused name. Add `--small` to the generator for a 270 × 480 blocking preview, not for a Full HD delivery. See the [directing guide](docs/SHADOWKIT_2_DIRECTING.md) for its source files and cue timing. The legacy episodes [Hitungan Magrib](episodes/hitungan_magrib/) and [The Fourth Knock](episodes/the_fourth_knock/) remain available as references.
+
+## Direct the picture from the narration
+
+Use `kelir.direction_v2` in an authored treatment to say what the audience should see and when:
+
+- **Location and action.** `visual` ties a quote from the narration to a setting recipe, a subject, and an action. For example, a line about a rice dike should show the field and path, not default to a house. `setting: auto` picks a recipe only when the quote points to one known place; use an explicit recipe when it does not. An intentional departure can be documented with `override_reason`. The review records the resolved setting.
+- **Camera and entrances.** Start wide enough to establish the place. Use a named setup such as `paddy_lateral` for a sideways move with foreground/background parallax, or keep the camera still when that serves the beat. Cut to a distinct setup when the subject changes. `entrance` lets an actor walk into the frame from either side rather than appear in the middle of an almost identical view.
+- **View and timing.** Profile, front, and rear are distinct **flat silhouette views**, not a 3D orbit or a facial animation system. Explicit pose, camera, prop, and environment tracks take precedence over presets. Mark real actions in the cue timeline rather than treating every sentence as a camera move.
+
+Read [visual staging](docs/visual_staging.md) for field names and examples, and [the story room](docs/story_room.md) for the workflow from a draft to an authored treatment. The local planner offers a rule-based draft; it does not automatically understand arbitrary narration, transcribe recordings, or generate a finished script from a premise.
+
+## Bring your own voice audio
+
+Record in ElevenLabs or elsewhere and export MP3 or WAV. ShadowKit **does not generate voices**. Drop files into `episodes/EPISODE/recordings/`. After `plan`, check `voice_script.md` for the exact names, such as `SH001-narration.wav` or `SH003-dialogue.mp3`.
+
+- **Standard timing:** Re-run `plan` after adding recordings if you want available audio lengths to inform the shot lengths.
+- **Locked narration cues:** With [narration sync](docs/narration_sync.md), supply the recording from shot-local 0, including any initial pause, and use timed cue ranges and named visual events. Keep the recording within the locked shot. This path does not automatically trim or speed up narration. The generated `narration_cues.md` maps lines to recording names, frame events, and timecodes.
+
+Missing recordings stay silent. Subtitles follow authored cue times where supplied, or estimated timing otherwise. The render can still include music or sound effects.
+
+## Work stage by stage
+
+For control over the script, shots, and reviews, use a separate episode:
+
+```bash
+python main.py init --name night_watch --template kelir_malam
+python main.py brief --episode night_watch --story templates/horror_short/demo.txt --draft
+# Edit episodes/night_watch/treatment.yaml before planning.
+python main.py plan --episode night_watch --story templates/horror_short/demo.txt --duration 42
+python main.py storyboard --episode night_watch
+python main.py preview --episode night_watch
+python main.py review --episode night_watch
+python main.py render --episode night_watch --quality standard
+python main.py validate --episode night_watch
+```
+
+Set `approval_mode: manual` in the project to require approvals for script, storyboard, and preview. After reviewing each, run `python main.py approve script --episode night_watch`, then the corresponding commands for `storyboard` and `preview`.
+
+`review` samples framing, continuity, and staging; `validate` checks the rendered media, including dimensions, codecs, timeline sync, and the portrait frame. See `quality_report.json` and `production_report.md`. Technical checks do not tell you whether the story works; watch the cut as an audience member. Use `learn` to record specific, reviewed corrections for future episodes. The `resume` command can reuse cached shot clips.
+
+## Guides and source map
+
+| What you need | Where to look |
 |---|---|
-| configs, schemas | Episode settings, preset catalogs, and JSON contracts |
-| core, providers | Planner, local generators, mixer, compositor, and command adapters |
-| assets, templates | Cross-episode assets and duration/structure templates |
-| prompts | Eight role briefs for AI workflows |
-| references | Contact-sheet analysis and shot intervals with confidence notes |
-| episodes | Independent working directories per story |
-| tests, scripts | Unit tests, CLI smoke test, and generation adapters |
+| Installation and offline requirements | [Installation](docs/install.md), [hardware](docs/hardware.md) |
+| Story, treatment, and agent workflow | [Story room](docs/story_room.md), [agent workbench](AGENTS.md), `prompts/` |
+| Directing, shot setups, and rig limits | [Directing guide](docs/SHADOWKIT_2_DIRECTING.md), [visual staging](docs/visual_staging.md), [Kelir style](docs/kelir_style.md) |
+| Configuration, render, and recovery | [Workflow](docs/workflow.md), `configs/`, `schemas/` |
+| Recordings and optional adapters | [Voice files](docs/voice_audio.md), [narration sync](docs/narration_sync.md), [providers](docs/providers.md) |
+| Artwork, episodes, and runnable examples | `assets/`, `templates/`, `episodes/`, `scripts/` |
+| Verification and scope | [Testing](docs/testing.md), [artistic review](docs/review.md), [2.0 coverage](docs/SHADOWKIT_2_COVERAGE.md), [baseline audit](docs/SHADOWKIT_2_AUDIT.md) |
 
-## Production guides
-
-- [Voice audio: file names, timing, silent fallback](docs/voice_audio.md)
-- [Style preset kelir_malam: look, `kelir` shot blocks, keys](docs/kelir_style.md)
-- [Configuration, directing, formats, and recovery](docs/workflow.md)
-- [Local and external adapter contracts](docs/providers.md)
-- [Hardware compatibility](docs/hardware.md)
-- [Reference analysis](references/reference_analysis.md)
-- [Test results](docs/testing.md)
-- [Artistic review before publication](docs/review.md)
-
-Use `python -m core.library` to rebuild the base asset catalog. `python scripts/smoke_test.py` tests the CLI workflow inside an isolated temporary project. Intermediate clip caches can be rebuilt at any time.
+Run `python -m unittest discover -s tests` for unit tests or `python scripts/smoke_test.py` for an isolated CLI, render, and approval check. Run `python -m core.library` to rebuild the base asset catalog.
