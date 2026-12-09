@@ -9,7 +9,7 @@ def main():
     p = argparse.ArgumentParser(description="Shadow Folklore Studio • shadow theater")
     p.add_argument(
         "command",
-        choices="doctor init brief learn plan cast design captions review storyboard generate-assets animate preview render resume validate approve auto".split(),
+        choices="doctor init brief learn plan cast design captions voice-script review storyboard generate-assets animate preview render resume validate approve auto".split(),
     )
     p.add_argument("gate", nargs="?", choices=["script", "storyboard", "preview"])
     p.add_argument(
@@ -214,6 +214,15 @@ def main():
                 return
         if cmd == "approve":
             studio.approve(ep, a.gate)
+            return
+        if cmd == "voice-script":
+            from core import voice_audio,voice_direction
+            if not (ep/"shots.json").is_file():
+                raise ValueError("Run plan before voice-script")
+            shots=load(ep/"shots.json")
+            directions=voice_direction.read(ep,shots)
+            voice_audio.write_script(ep,shots)
+            print(voice_direction.write(ep,directions) if directions is not None else ep/"voice_script.md")
             return
         if cmd == "review":
             from core.cinematic_review import write

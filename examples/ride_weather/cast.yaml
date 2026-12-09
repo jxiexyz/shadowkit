@@ -1,0 +1,19 @@
+characters:
+  - id: MIRA
+    name: Mira
+    kind: human
+    build: slim
+    headgear: headscarf
+    outfit: wrap_shirt
+    prop: none
+    appearance: Mira berkerudung pendek, berangkat dengan sepeda rangka kurus.
+    design: {height_m: 1.66, proportions: {shoulder_width: 0.90}}
+  - id: FIKRI
+    name: Fikri
+    kind: human
+    build: adult
+    headgear: short_hair
+    outfit: trousers_jacket
+    prop: none
+    appearance: Fikri menempuh gang dengan motor kecil.
+    design: {height_m: 1.73, proportions: {shoulder_width: 1.07}}

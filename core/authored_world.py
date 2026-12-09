@@ -1,7 +1,7 @@
 """Episode-local world pieces compiled into the Kelir metric depth renderer."""
 from dataclasses import replace
 from functools import lru_cache
-from math import cos, isfinite, radians, sin
+from math import cos, hypot, isfinite, radians, sin
 from random import Random
 
 from . import environment_world as ew
@@ -10,7 +10,7 @@ from .room_shell import Room
 
 FIELDS={
     "box":({"at","size","material"},{"base_y","tone"}),
-    "surface":({"points","material"},{"layer","tone"}),
+    "surface":({"points","material"},{"layer","tone","scale_kind"}),
     "tree":({"at","height","form"},set()),
     "lamp":({"at","height"},set()),
     "fence":({"at","length"},set()),
@@ -46,6 +46,20 @@ def area(pts):
     return tuple(sum((a[i]-b[i])*(a[j]+b[j]) for a,b in pairs) for i,j in ((1,2),(2,0),(0,1)))
 
 
+def scale_reference(node,scope):
+    pts=node["points"]
+    normal=area(pts)
+    side=hypot(normal[0],normal[2])
+    ordered=sorted(pts,key=lambda p:p[1])
+    if (len(pts)!=4 or side<.01 or abs(normal[1])>.016*side
+        or ordered[1][1]-ordered[0][1]>.016 or ordered[3][1]-ordered[2][1]>.016):
+        raise ValueError(f"{scope}/{node['id']}: scale_kind needs a vertical four-corner panel, with a horizontal sill and top")
+    center=lambda a,b:tuple((x+y)/2 for x,y in zip(a,b))
+    width=hypot(ordered[0][0]-ordered[1][0],ordered[0][2]-ordered[1][2])
+    return ew.Reference(node["id"],node["scale_kind"],center(*ordered[:2]),center(*ordered[2:]),
+                        (normal[0]/side,normal[2]/side),width)
+
+
 def _items(nodes,scope):
     ids=set()
     for node in nodes:
@@ -67,6 +81,8 @@ def _items(nodes,scope):
                 raise ValueError(f"{scope}/{name}: surface must be coplanar")
             if node.get("layer")=="ground" and any(abs(p[1])>.075 for p in pts):
                 raise ValueError(f"{scope}/{name}: only y≈0 surfaces can use the ground layer")
+            if "scale_kind" in node:
+                scale_reference(node,scope)
         if node["kind"]=="box" and node.get("base_y",0)+node["size"][1]>28:
             raise ValueError(f"{scope}/{name}: box height exceeds world bounds")
     return nodes
@@ -124,10 +140,14 @@ class AuthoredWorld(ew.World):
         self.ground_images={}
         self.features={}
         self.faces=[]
+        self.wind_roots={}
+        self.scale_refs=[]
         self.built=[]
         if "base" in world:
             base=ew.World(config("perspective_sets")[world["base"]],{"seed":world.get("seed",0),"palette":palette})
             self.faces.extend(base.faces)
+            self.wind_roots.update(base.wind_roots)
+            self.scale_refs.extend(base.scale_refs)
             self.features.update(base.features)
         self.authored_start=len(self.faces)
         self.room=Room(world["enclosure"],self.palette) if "enclosure" in world else None
@@ -138,10 +158,11 @@ class AuthoredWorld(ew.World):
                 self.built.append(node["id"])
                 continue
             start=len(self.faces)
+            first_ref=len(self.scale_refs)
             for member in modules[node["name"]]:
                 self.make(member)
                 self.built.append(node["id"]+"/"+member["id"])
-            self.move_faces(start,node)
+            self.move_faces(start,node,first_ref)
             self.mark("module_instances")
         if self.room:
             if any(not self.room.point_inside(*p) for face in self.faces for p in face.points):
@@ -149,7 +170,7 @@ class AuthoredWorld(ew.World):
             self.features["enclosure_walls"]=4
             self.features["intentional_openings"]=len(self.room.openings)
 
-    def shell_marks(self,cam,look):
+    def shell_marks(self,cam,look,weather=None):
         result=[]
         if not self.room:
             return result
@@ -161,6 +182,8 @@ class AuthoredWorld(ew.World):
             floor=all(p[1]==0 for p in points)
             c=look.material(ew.tint(self.palette[material],tone),depth,material,floor,
                             fog_distance=self.spec["fog_distance"])
+            if weather and (weather.lights or weather.flash):
+                c=weather.tint(c,tuple(sum(axis)/len(points) for axis in zip(*points)))
             result.append((-1,depth,xy,c))
         return result
 
@@ -172,6 +195,8 @@ class AuthoredWorld(ew.World):
         if kind=="surface":
             layer=0 if n.get("layer")=="ground" else 1
             self.face(n["points"],material,tone,layer)
+            if "scale_kind" in n:
+                self.scale_refs.append(scale_reference(n,"authored world"))
         else:
             x,z=n["at"]
             if kind=="box":
@@ -186,7 +211,7 @@ class AuthoredWorld(ew.World):
                 self.fence(x,z,n["length"],.05)
         self.mark(kind+"_pieces")
 
-    def move_faces(self,start,n):
+    def move_faces(self,start,n,first_ref):
         angle=radians(n.get("yaw",0.))
         c,s=cos(angle),sin(angle)
         k=n.get("scale",1.)
@@ -194,8 +219,17 @@ class AuthoredWorld(ew.World):
         def point(p):
             x,y,z=p
             return a+k*(x*c+z*s), k*y, b+k*(z*c-x*s)
+        for i in range(first_ref,len(self.scale_refs)):
+            ref=self.scale_refs[i]
+            x,z=ref.normal
+            self.scale_refs[i]=replace(ref,name=n["id"]+"/"+ref.name,floor=point(ref.floor),top=point(ref.top),
+                                       normal=(x*c+z*s,z*c-x*s),width=ref.width*k)
         for i in range(start,len(self.faces)):
             f=self.faces[i]
+            if i in self.wind_roots:
+                x,z,h=self.wind_roots[i]
+                rx,_,rz=point((x,0.,z))
+                self.wind_roots[i]=(rx,rz,h*k)
             normal=f.normal
             if normal:
                 x,z=normal

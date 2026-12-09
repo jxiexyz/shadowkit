@@ -47,6 +47,10 @@ The richer sets and authored worlds default to the [Kelir amber shadow look](doc
 
 Build a real [interior enclosure](docs/interior_enclosure.md) for scenes set inside. Timed [portrait subtitles](docs/subtitle_authoring.md) support authored cues and external SRT; the [spirit rigs](docs/spirit_kit.md) add optional pocong hops and veil drift without coloring human silhouettes.
 
+[Optional opening titles](docs/opening_title.md) place timed, portrait-safe red Creepster lettering over a real story-selected establishing shot. No new title shot is inserted.
+
+[Metric vehicles and weather](docs/ride_weather.md) add rideable bicycles and small motorbikes with planted wheel contacts and depth-aware comparison to architecture, along with rooted tree wind, rain, flowing fog, isolated lightning, and timed practical lights. The features are optional, use the same camera, and do not change archived projects.
+
 Use a [grounded POV or optical insert](docs/pov_inserts.md) only when a beat needs it. Eye POV takes its origin from the cast's ground marks and yaws/pitches toward a real target; phone or note copy lives on a projected object. The example includes both a phone POV and a physical paper insert, with surrounding story coverage.
 
 For a location that needs more than a backdrop, use [environment worlds](docs/environment_worlds.md). The orchard builds rows of mixed trees, a residential lane builds houses and fenced parcels, and the city builds storefronts, sidewalks, signals, and a skyline at physical distances. Choose a recipe explicitly or tie it to an exact narration quote. These are reusable, optional Kelir perspective sets; they do not change existing episodes or generate VO.
@@ -70,7 +74,7 @@ Use the [story edit](docs/story_editorial.md) before locking shots: give the vie
 
 ## Bring your own voice audio
 
-Record in ElevenLabs or elsewhere and export MP3 or WAV. ShadowKit **does not generate voices**. Drop files into `episodes/EPISODE/recordings/`. After `plan`, check `voice_script.md` for the exact names, such as `SH001-narration.wav` or `SH003-dialogue.mp3`.
+Record in ElevenLabs or elsewhere and export MP3 or WAV. ShadowKit **does not generate voices**. Drop files into `episodes/EPISODE/recordings/`. After `plan`, check `voice_script.md` for the exact names, such as `SH001-narration.wav` or `SH003-dialogue.mp3`. For performance tags kept out of captions and timing, opt into [external voice direction](docs/voice_direction.md) via `voice_direction.yaml` and `voice-script`.
 
 - **Standard timing:** Re-run `plan` after adding recordings if you want available audio lengths to inform the shot lengths.
 - **Locked narration cues:** With [narration sync](docs/narration_sync.md), supply the recording from shot-local 0, including any initial pause, and use timed cue ranges and named visual events. Keep the recording within the locked shot. This path does not automatically trim or speed up narration. The generated `narration_cues.md` maps lines to recording names, frame events, and timecodes.

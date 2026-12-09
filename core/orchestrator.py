@@ -179,7 +179,7 @@ def plan(ep, text, c):
     if any(set(s["characters"]) - cast for s in shots):
         raise ValueError("Character ID in treatment/direction is not in the character bible")
     from .cinematic import check as check_direction
-    from . import authored_world, narration_sync, perspective_stage
+    from . import authored_world, narration_sync, opening_title, perspective_stage, vehicle_stage, weather_stage
     env = load(ROOT / "assets/environments/catalog.json")
     worlds = authored_world.read(ep)
     from .spirit_stage import KINDS as spirit_kinds
@@ -198,7 +198,7 @@ def plan(ep, text, c):
             raw=shot["kelir"]["perspective"]
             shell=(raw["world"]["preset"]=="authored" and "enclosure" in
                    perspective_stage.authored_spec(raw["world"],worlds))
-            if (raw.get("pov") or shell or supernatural.intersection(shot["characters"])
+            if (raw.get("pov") or raw.get("vehicles") or shell or supernatural.intersection(shot["characters"])
                 or any(a.get("motion") in {"hop","drift"} or "spirit_motion" in a
                        for a in shot["kelir"]["perspective"].get("actors",[]))):
                 # Resolve the live eye/target geometry before writing manifests.
@@ -206,6 +206,11 @@ def plan(ep, text, c):
         if env[shot["location"]].get("perspective_only") and not shot.get("kelir",{}).get("perspective"):
             raise ValueError(f'{shot["id"]}: {shot["location"]} needs an authored Kelir perspective world (see docs/environment_worlds.md)')
         narration_sync.check(shot)
+    opening_title.read(ep,shots,c)
+    from . import voice_direction
+    voice_directions=voice_direction.read(ep,shots)
+    weather_stage.bind(shots)
+    vehicle_stage.bind(shots)
     # Shot overrides can move a scene after planning; keep the derived manifest complete.
     for shot in shots:
         key=shot["scene_id"]
@@ -249,12 +254,16 @@ def plan(ep, text, c):
         ],
     )
     voice_audio.write_script(ep, shots)
+    if voice_directions is not None:
+        voice_direction.write(ep,voice_directions)
     narration_sync.write_sheet(ep, shots)
     save(ep / "state.json", {"step": "plan", "source_hash": story["source_hash"]})
 
 
 def signature(ep, gate):
     files = [ep / "shots.json", ep / "project.yaml", ep / "characters.json"]
+    from .opening_title import signatures as title_signatures
+    files += title_signatures(ep)
     if (ep / 'sets.yaml').exists():
         files.append(ep / 'sets.yaml')
     if (ep/"worlds.yaml").is_file():
@@ -368,6 +377,8 @@ def render(ep, c, mode, one=None):
     require(ep, c, "script")
     shots = load(ep / "shots.json")
     quality_control.timeline(shots, c)
+    from .opening_title import read as read_title
+    read_title(ep,shots,c)
     if (
         not (ep / "storyboard/key.json").exists()
         or load(ep / "storyboard/key.json") != signature(ep, "script")

@@ -21,6 +21,8 @@ Run `python main.py plan --episode NAME --story story.txt`: it writes
 (lines that already have a file are ticked). Paste each text into ElevenLabs, export, and save
 under that name.
 
+For the optional copy/paste ElevenLabs version with acting tags, use [external voice direction](voice_direction.md). Tags never enter the clean recording sheet, visible subtitles or timing cues.
+
 ## Timing
 
 - **Audio drives shot length.** When at least one line has a file, `plan` sets every beat's

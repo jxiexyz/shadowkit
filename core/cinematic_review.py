@@ -205,10 +205,50 @@ def pov_findings(shots,index,pov,cfg):
     return notes
 
 
+def opening_title_review(ep,shots,cfg):
+    from . import opening_title as op
+    from .caption_track import read as read_captions
+    from .render_engine import make_stage
+    cue=op.read(ep,shots,cfg)
+    if cue is None:
+        return None,[]
+    s=next(row for row in shots if row["id"]==cue.shot)
+    stage=make_stage(ep,s,cfg,(360,640))
+    findings=[]
+    rubric=[]
+    for t in cue.samples():
+        row=op.sample(cue,stage.frame(t,title_overlay=False))
+        rubric.append(dict(t=round(t,3),**row))
+    if any(q["behind_luma_p90"]>94 or q["behind_luma_span"]>54 for q in rubric):
+        findings.append(finding(s["id"],"opening_title","Busy or bright pixels under the title at full opacity",
+           "Recompose the real opening so lettering has negative space and does not cover the story subject."))
+    if cue.font_name!="Creepster":
+        findings.append(finding(s["id"],"opening_title",
+            "Bundled fallback font used; Creepster did not cover this text or was unavailable",
+            "Use a short Creepster-supported title if the horror face is required.","note"))
+    capt=read_captions(ep,shots,cfg) if cfg.get("subtitles",True) else None
+    clips=(capt or {}).get("cues",[])
+    overlaps=[r["index"] for r in clips if r["start"]<s["start"]+cue.end and
+              r["end"]>s["start"]+cue.start]
+    if overlaps:
+        findings.append(finding(s["id"],"opening_title","Title and authored captions briefly compete for attention",
+            "Watch both at speed. Bands are separate; if there is too much to read together, shift the title cue, not the recorded narration.","note"))
+    if s["start"]+cue.start<.35:
+        findings.append(finding(s["id"],"opening_title","Title starts before the place can establish itself",
+            "Give the audience a short unobstructed view of the location before lettering comes in.","note"))
+    return dict(shot=s["id"],location=s["location"],world=cue.world,text=cue.text,
+                start=cue.start,end=cue.end,fade=[cue.fade_in,cue.fade_out],
+                position=cue.position,color=cue.color,backing=cue.backing,font=cue.font_name,
+                simultaneous_caption_cues=overlaps,samples=rubric,
+                limit="Samples measure background contrast only, not cultural or story relevance."),findings
+
+
 def analyze(ep, shots, cfg, save_frames=False):
     from .kelir_stage import GROUND_Y
     from .render_engine import make_stage
     issues=continuity(shots)+opening_findings(ep,shots,cfg)+opening_cut_findings(ep,shots,cfg)
+    title,title_notes=opening_title_review(ep,shots,cfg)
+    issues.extend(title_notes)
     from .perspective_stage import continuity as metric_continuity
     for previous,current in zip(shots,shots[1:]):
         issues.extend(finding(current["id"],"perspective_continuity",message,
@@ -223,10 +263,14 @@ def analyze(ep, shots, cfg, save_frames=False):
         if stage.perspective is not None:
             summary=stage.perspective.summary(s,cfg)
             report.append(dict(shot=s["id"],perspective=summary))
+            for note in summary.get("metric_scale",{}).get("notes",[]):
+                issues.append(finding(s["id"],"metric_scale",note,
+                    "Keep credible metres. Compare a door or eave beside the subject at matching depth; move the camera/marks or document intended exaggeration in scale_reason."))
             pov=summary.get("pov")
             if pov:
                 issues.extend(pov_findings(shots,index,pov,cfg))
-            if not summary["samples"] and set(s["characters"])-{(pov or {}).get("viewer")}:
+            riders={v.get("rider") for v in summary.get("vehicles",[])}
+            if not summary["samples"] and set(s["characters"])-{(pov or {}).get("viewer")}-riders:
                 issues.append(finding(s["id"],"perspective","No cast in front of the camera on sampled frames",
                                       "Check eye line, ground marks and near-plane distance."))
             if save_frames:
@@ -302,6 +346,8 @@ def analyze(ep, shots, cfg, save_frames=False):
         issues.extend(sound_diagnostics(ep,shots))
     from .narration_sync import sheet
     data=dict(shots=report,findings=issues,limit="Samples flag candidates; confirm acting, continuity and tension by watching at speed.")
+    if title:
+        data["opening_title"]=title
     cues=sheet(ep,shots)
     if cues:
         data["narration_cues"]=cues

@@ -9,6 +9,7 @@ from .effects import environment, blend_cut
 from .character_engine import puppet
 from .environment_engine import NAMES, W, H
 from .subtitle_engine import pages, styled_pages
+from . import opening_title
 
 
 def style(cfg):
@@ -365,6 +366,7 @@ def shot_clip(ep, s, c, cues, caption_rows=None):
         s,
         c,
         local_cues,
+        *(opening_title.signatures(ep) if (opening_title.source(ep) or {}).get("shot")==s["id"] else []),
         *([local_captions,ROOT/"core/caption_track.py"] if local_captions is not None else []),
         people,
         *([ROOT/"core/character_design.py"] if any(p.get("design") for p in people if p["id"] in s["characters"]) else []),
@@ -421,6 +423,8 @@ def shot_clip(ep, s, c, cues, caption_rows=None):
             pass
     stage = make_stage(ep, s, c, size, local_cues,caption_rows=local_captions)
     external = ep / "overrides" / (s["id"] + ".source.mp4")
+    if external.is_file() and getattr(stage,"opening_title",None):
+        raise ValueError("opening_title.yaml: place-based title review needs a rendered set, not a video override")
     external_filter=(f"fps={c['fps']},scale={size[0]}:{size[1]}:force_original_aspect_ratio=decrease,"
                      f"pad={size[0]}:{size[1]}:(ow-iw)/2:(oh-ih)/2")
     if native and external.is_file():

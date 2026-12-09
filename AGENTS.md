@@ -16,7 +16,7 @@ For a new story, start with the [episode development guide](docs/story_room.md).
 4. After reviewing results, record one real observation, shot ID, and next experiment via `learn`. Never fabricate audience feedback. To lower priority for an opening framing in future local plans, add `--avoid-opening`.
 
 ## Voice
-The kit has no TTS/voice engine. Voice comes from user-supplied files in `episodes/NAME/recordings/` (`SHxxx-narration.mp3|wav`, `SHxxx-dialogue.mp3|wav`, see `docs/voice_audio.md`; `plan` writes `voice_script.md`). Do not add speech synthesis. Start new episodes with a narrated location/atmosphere picture; never add an automatic title card. Read `docs/visual_staging.md`: ground the set and action in quoted narration, and don't introduce an actor by popping into an unchanged gate. For external narration tied to actions, read `docs/narration_sync.md`: mark real phrases, stage each visual beat, and review actual frames. Missing audio remains silent; no simulated VO.
+The kit has no TTS/voice engine. Voice comes from user-supplied files in `episodes/NAME/recordings/` (`SHxxx-narration.mp3|wav`, `SHxxx-dialogue.mp3|wav`, see `docs/voice_audio.md`; `plan` writes `voice_script.md`). Do not add speech synthesis. Honor [external VO direction](docs/voice_direction.md): clean spoken source, tag each performed dialogue intentionally in the separate sidecar, leave neutral narration untagged, and keep SFX in the kit. Start new episodes with a narrated location/atmosphere picture; never add an automatic title card. Read `docs/visual_staging.md`: ground the set and action in quoted narration, and don't introduce an actor by popping into an unchanged gate. For external narration tied to actions, read `docs/narration_sync.md`: mark real phrases, stage each visual beat, and review actual frames. Missing audio remains silent; no simulated VO.
 
 Preserve the approved [Kelir amber shadow look](docs/kelir_amber_look.md): low warm source behind small dark silhouettes, soft floor haze, useful negative space, subdued materials. Extra scenery supports action and location; it is not a reason to brighten/color the whole frame.
 
@@ -27,6 +27,10 @@ Start original productions from the [production foundation](docs/production_foun
 When a beat depends on what someone sees, use [grounded POV or an optical insert](docs/pov_inserts.md). Show the eyeline/space first, use a prop or world landmark that actually exists, and decide what changes after the information appears. POV is never mandatory.
 
 For a scene described as indoors, use [interior enclosure](docs/interior_enclosure.md): joined walls, floor, ceiling and authored door/window apertures only. If using [subtitle authoring](docs/subtitle_authoring.md), protect diegetic text. [Spirit rigs](docs/spirit_kit.md) are optional; color is specific to spirits, not humans.
+
+Use [optional opening titles](docs/opening_title.md) only when requested. Keep the opening plate rooted in the story's setting, then fade the red lettering over clean negative space instead of making a black title card.
+
+Use [metric vehicles and weather](docs/ride_weather.md) only where the story needs them. Anchor the rider's hands and feet, and preserve the approved amber style. Before shrinking a subject, review its metre scale against an adjacent doorway/eave at a comparable camera depth. Weather should not move the camera.
 
 ## Workspace map
 - **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml` (classic) and in `docs/kelir_style.md` and `configs/style_presets.yaml` (kelir_malam). Stage kelir shots with a `kelir` block in `direction.json`.

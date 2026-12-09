@@ -1,0 +1,25 @@
+lines:
+  - shot: SH002
+    kind: dialogue
+    character: Bapak
+    intent: Ayah membatasi suara supaya mereka bisa dengar dari balik pintu.
+    tagged: "[quietly] Jangan buka dulu. [pauses] Dengerin."
+  - shot: SH003
+    kind: dialogue
+    character: Aku
+    intent: Pertanyaan keluar hampir tanpa suara; dia mau tahu, tapi takut kedengaran.
+    tagged: "[nervous] [whispers] Pak... itu siapa?"
+  - shot: SH004
+    kind: dialogue
+    character: Bapak
+    intent: Perintah pendek dan tegas, lalu volume ditahan tanpa menambah panik.
+    tagged: "[firm] Mundur. [softly] Jangan sampai dia tahu kita dengar."
+  - shot: SH005
+    kind: dialogue
+    character: Suara yang menirukan Bapak
+    intent: Suara akrab yang terdengar datar dan biasa justru membuat panggilan itu salah.
+    tagged: "[deadpan] Kuncinya di pot, ya. Bapak tunggu di sini."
+  - shot: SH006
+    kind: narration
+    intent: Tahan satu ketukan sebelum menyadari suara itu tahu namanya.
+    tagged: "Tanganku masih dipegang Bapak. [pauses] [quietly, with controlled fear] Dari dalam, suara itu mulai nyebut namaku."

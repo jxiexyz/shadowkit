@@ -1,0 +1,38 @@
+intent: >
+  Satu narator menuturkan kesaksiannya dan memerankan dialognya sendiri.
+  Rasa takut muncul dari upaya tetap tenang, bukan dari teriakan di tiap beat.
+beats:
+  - act: 0
+    layout: routine
+    line: Jam sebelas malam, Bapak ngajak aku cek meteran air di teras. Katanya, dari dapur masih kedengeran air ngalir padahal semua keran udah ditutup.
+    duration_frames: 360
+    direction: {location: porch, shot_type: establishing, movement: static, characters: []}
+  - act: 1
+    layout: routine
+    line: Di depan pintu, dia angkat telunjuk.
+    dialogue: Jangan buka dulu. Dengerin.
+    duration_frames: 205
+    direction: {location: porch, shot_type: wide, movement: static, characters: []}
+  - act: 2
+    layout: encounter
+    line: Dari dalam, ada suara gayung ditaruh. Aku nyalain senter, tapi Bapak langsung nutup lensanya.
+    dialogue: Pak... itu siapa?
+    duration_frames: 280
+    direction: {location: porch, shot_type: wide, movement: static, characters: []}
+  - act: 3
+    layout: reaction
+    line: Dia nggak nengok. Tangannya narik aku pelan-pelan dari ambang.
+    dialogue: Mundur. Jangan sampai dia tahu kita dengar.
+    duration_frames: 290
+    direction: {location: porch, shot_type: wide, movement: static, characters: []}
+  - act: 5
+    layout: encounter
+    line: Kami baru nyampe pagar waktu ada yang manggil dari dalam. Suaranya suara Bapak, santai banget.
+    dialogue: Kuncinya di pot, ya. Bapak tunggu di sini.
+    duration_frames: 320
+    direction: {location: porch, shot_type: wide, movement: static, characters: []}
+  - act: 6
+    layout: aftermath
+    line: Tanganku masih dipegang Bapak. Dari dalam, suara itu mulai nyebut namaku.
+    duration_frames: 250
+    direction: {location: porch, shot_type: wide, movement: static, characters: []}

@@ -7,6 +7,8 @@ from random import Random
 import numpy as np
 from PIL import Image
 
+from .metric_scale import Reference
+
 
 # Color is attached to material, not to the camera angle. Fog unifies distant layers.
 PALETTES = {
@@ -56,6 +58,8 @@ class World:
         self.palette = PALETTES[options.get("palette", spec["palette"])]
         self.rng = Random(options.get("seed", spec["seed"]))
         self.faces = []
+        self.wind_roots = {}
+        self.scale_refs = []
         self.features = {}
         self.ground_images = {}
         self._ground()
@@ -120,6 +124,11 @@ class World:
                               "path",rng.uniform(.82,1.23),y=.011)
 
     def tree(self,x,z,h,form,tone=1.):
+        start=len(self.faces)
+        self._tree(x,z,h,form,tone)
+        self.wind_roots.update({i:(x,z,h) for i in range(start,len(self.faces))})
+
+    def _tree(self,x,z,h,form,tone=1.):
         r=self.rng
         w=h*(.073 if form=="banana" else .104)
         height=h*(.82 if form=="banana" else .73)
@@ -248,7 +257,15 @@ class World:
                 self.wall((fx,mid-width/2),(fx,mid+width/2),lo,hi,mat,tone,bias=bias,**extra)
             central=j==count//2
             if central:
-                detail(min(.98,dz*.65),.012,min(2.16,h-.4),"metal",.68,.024)
+                door_width=min(.98,dz*.65)
+                sill,lintel=.012,min(2.16,h-.4)
+                detail(door_width,sill,lintel,"metal",.68,.024)
+                if self.kind=="residential":
+                    name=f"door_{side}_{z:.2f}"
+                    self.scale_refs.append(Reference(name,"doorway",(fx,sill,mid),(fx,lintel,mid),
+                                                     (-side,0.),door_width))
+                    self.scale_refs.append(Reference(name.replace("door","eave"),"eave",
+                                                     (front,sill,mid),(front,h,mid),(-side,0.)))
             for level in range(0 if self.kind=="residential" else 1,levels):
                 y=(level+.36)*2.65
                 if h<y+.95 or (self.kind=="residential" and central):
@@ -425,18 +442,20 @@ class World:
         self.ground_images[key]=Image.fromarray(np.uint8(np.clip(rgb,0,255)),mode="RGB")
         return self.ground_images[key]
 
-    def marks(self,cam,look=None):
+    def marks(self,cam,look=None,weather=None):
         result=[]
         fog=self.spec["fog_distance"]/self.haze
         mist=self.palette["mist"]
         authored_start=getattr(self,"authored_start",len(self.faces))
         for i,f in enumerate(self.faces):
+            root=self.wind_roots.get(i) if weather and weather.wind else None
+            points=tuple(weather.bend(p,root) for p in f.points) if root else f.points
             if f.normal:
-                x,_,z=f.points[0]
+                x,_,z=points[0]
                 nx,nz=f.normal
                 if (cam.x-x)*nx+(cam.z-z)*nz<=0:
                     continue
-            local=[cam.local(p) for p in f.points]
+            local=[cam.local(p) for p in points]
             depths=[q[2] for q in local]
             if max(depths)<cam.near:
                 continue
@@ -457,5 +476,8 @@ class World:
             order=-10000-i if f.layer==0 and i>=authored_start else depth
             effective=(look.material(color,depth,f.material,f.layer==0,fog_distance=fog)
                        if look else mix(color,mist,air*.89))
+            if weather and (weather.lights or weather.flash):
+                center=tuple(sum(values)/len(points) for values in zip(*points))
+                effective=weather.tint(effective,center)
             result.append((f.layer,order,xy,effective))
         return result

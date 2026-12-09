@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 
-from . import easing, cinematic
+from . import easing, cinematic, opening_title
 from .common import ROOT, config, load
 from .silhouette_rig import figure_image
 from .subtitle_engine import styled_pages
@@ -418,6 +418,7 @@ def _draw_tracked(d, centre, text, ft, track, fill):
 
 class KelirStage:
     def __init__(self, ep, shot, cfg, size, cues=(), caption_rows=None):
+        self.opening_title=opening_title.for_shot(ep,shot,cfg)
         self.ep, self.s, self.c, self.size = ep, shot, cfg, size
         self.st = preset(cfg)
         self.people = load(ep / "characters.json")
@@ -1101,7 +1102,7 @@ class KelirStage:
             sub[:] = sub * (1 - bulb[..., None]) + core * bulb[..., None]
 
     # ---- frame
-    def frame(self, seconds, n=None):
+    def frame(self, seconds, n=None, *, title_overlay=True):
         s, c = self.s, self.c
         w, h = self.size
         cx, cy, cw, ch = self.rect
@@ -1144,6 +1145,8 @@ class KelirStage:
                     elif edge<w:
                         md.rectangle((max(0,edge),0,w,h),fill=255)
                     out=Image.composite(out,plate,mask)
+        if title_overlay and self.opening_title is not None:
+            opening_title.burn(out,t,self.opening_title)
         self.overlay_text(out, t)
         return out
 

@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lines"],
+  "properties": {
+    "lines": {
+      "type": "array",
+      "maxItems": 800,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["shot", "kind", "intent", "tagged"],
+        "properties": {
+          "shot": {"type": "string", "pattern": "^SH[0-9]{3,}$"},
+          "kind": {"enum": ["narration", "dialogue"]},
+          "intent": {"type": "string", "minLength": 8, "maxLength": 220},
+          "tagged": {"type": "string", "minLength": 1, "maxLength": 1400},
+          "character": {"type": "string", "minLength": 1, "maxLength": 48}
+        }
+      }
+    }
+  }
+}

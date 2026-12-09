@@ -50,6 +50,7 @@
           "tone": {"type": "number", "minimum": 0.25, "maximum": 1.8},
           "points": {"type": "array", "minItems": 3, "maxItems": 24, "items": {"$ref": "#/$defs/xyz"}},
           "layer": {"enum": ["ground", "depth"]},
+          "scale_kind": {"enum": ["doorway", "eave"]},
           "height": {"$ref": "#/$defs/height"}, "form": {"enum": ["round", "column", "banana"]},
           "length": {"type": "number", "minimum": 0.25, "maximum": 20},
           "yaw": {"type": "number", "minimum": -360, "maximum": 360},

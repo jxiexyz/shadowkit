@@ -204,7 +204,7 @@ def inspect(ep, path, shots, c, cues):
         review="docs/review.md",
         source="procedural plates / supplied voice recordings (silent where none)",
     )
-    if c.get("location_first") or any(s.get("kelir",{}).get("direction_v2") for s in shots):
+    if c.get("location_first") or (ep/"opening_title.yaml").is_file() or any(s.get("kelir",{}).get("direction_v2") for s in shots):
         from .cinematic_review import analyze
         report["cinematic"] = analyze(ep, shots, c)
     if full_bleed:

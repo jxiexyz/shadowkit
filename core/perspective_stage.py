@@ -6,7 +6,7 @@ from math import atan2, cos, floor, hypot, isfinite, pi, radians, sin, tan
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import authored_world, cinematic, easing, environment_world, kelir_look, pov_stage, spirit_stage
+from . import authored_world, cinematic, easing, environment_world, kelir_look, metric_scale, pov_stage, spirit_stage, vehicle_stage, weather_stage
 from .common import config
 from .silhouette_rig import BUILDS, carry_index, figure_image, pose_at
 
@@ -57,7 +57,8 @@ def dressing_signature(world):
 
 def signature_files():
     from .common import ROOT
-    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"core/kelir_look.py",ROOT/"core/pov_stage.py",ROOT/"core/spirit_stage.py",ROOT/"core/room_shell.py",
+    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"core/kelir_look.py",ROOT/"core/pov_stage.py",ROOT/"core/spirit_stage.py",ROOT/"core/room_shell.py",ROOT/"core/vehicle_stage.py",ROOT/"core/weather_stage.py",
+            ROOT/"configs/vehicle_rigs.yaml",
             ROOT/"configs/perspective_sets.yaml",ROOT/"configs/kelir_look.yaml"]
 
 
@@ -86,6 +87,15 @@ def continuity(before, after):
         q=old_props.get(p["id"])
         if q and any(p.get(key)!=q.get(key) for key in ("at","size","heading","pitch","kind")):
             issues.append(f"{p['id']} physically jumps across the cut")
+    old_vehicle={v["id"]:v for v in a.get("vehicles",[])}
+    for v in b.get("vehicles",[]):
+        old_v=old_vehicle.get(v["id"])
+        if not old_v:
+            continue
+        x,z=old_v["path"][-1][1]
+        u,w=v["path"][0][1]
+        if hypot(x-u,z-w)>.42 or old_v.get("rider")!=v.get("rider") or old_v["kind"]!=v["kind"]:
+            issues.append(f"{v['id']} jumps or changes rider/type across the cut")
     old={p["id"]:p for p in a.get("actors",[])}
     for p in b.get("actors",[]):
         q=old.get(p["id"])
@@ -123,12 +133,14 @@ def check(shot, cast_ids=None, definitions=None):
     def keys(obj,allowed,label):
         if not isinstance(obj,dict) or set(obj)-set(allowed):
             fail("invalid "+label)
-    keys(raw,("world","camera","actors","cut_reason","look","pov"),"fields")
+    keys(raw,("world","camera","actors","cut_reason","look","pov","vehicles","weather","scale_reason"),"fields")
     if "look" in raw:
         try:
             kelir_look.check(raw["look"])
         except ValueError as exc:
             fail(str(exc))
+    if "scale_reason" in raw and (not isinstance(raw["scale_reason"],str) or not raw["scale_reason"].strip()):
+        fail("scale_reason needs a concrete framing or size explanation")
     if "cut_reason" in raw and (not isinstance(raw["cut_reason"],str) or not raw["cut_reason"].strip()):
         fail("cut_reason needs an explanation")
     world=raw.get("world")
@@ -252,8 +264,16 @@ def check(shot, cast_ids=None, definitions=None):
                 cinematic.check(proxy,cast_ids)
             except ValueError as exc:
                 fail(str(exc))
+    try:
+        present=vehicle_stage.check(raw.get("vehicles",[]),shot,cast_ids,present)
+        if "weather" in raw:
+            weather_stage.check(raw["weather"],shot["duration"])
+    except ValueError as exc:
+        fail(str(exc))
     if set(shot["characters"])!=present:
-        fail("all visible cast need metric marks in perspective mode")
+        fail("all visible cast need metric actor or rider marks in perspective mode")
+    if pov and pov.get("viewer") and pov["viewer"] not in {a["id"] for a in actors}:
+        fail("eye POV needs a ground actor; cut to a still eye mark when the rider parks")
 
 
 def _at(v,t,ease="sine"):
@@ -369,6 +389,18 @@ class Perspective:
                    if self.dressing or "look" in self.raw else None)
         self.evidence={p["id"]:p for p in self.world.get("evidence",[])}
         self.room=getattr(self.dressing,"room",None)
+        weather=self.raw.get("weather")
+        self.weather=(weather_stage.Weather(weather,shot.get("start",0.),shot.get("_weather_phase"))
+                      if weather else None)
+        self.vehicles=[]
+        for v in self.raw.get("vehicles",[]):
+            try:
+                self.vehicles.append(vehicle_stage.Vehicle(v,self.people.get(v.get("rider"))))
+            except ValueError as exc:
+                raise ValueError(f'{shot["id"]} {v["id"]}: {exc}') from exc
+        if self.room and (self.vehicles or weather and any(weather.get(k) for k in ("rain","fog","flash"))):
+            raise ValueError(f'{shot["id"]}: vehicle/rain/fog/lightning track is exterior; use a separately lit enclosure')
+
         if self.room:
             for prop in self.evidence.values():
                 if any(not self.room.point_inside(*q) for q in pov_stage.corners(prop)[0]):
@@ -409,6 +441,13 @@ class Perspective:
         person=self.people[a["id"]]
         default=person.get("spirit",{}).get("height_m",person.get("design",{}).get("height_m",1.66))
         return a.get("height",default)
+
+    def actor_screen_metres(self,a):
+        person=self.people[a["id"]]
+        # Only legacy silhouettes have a secondary build-size multiplier;
+        # authored metric heights are never re-scaled by build.
+        factor=1. if person.get("design") else BUILDS.get(person.get("build","adult"),BUILDS["adult"])["height"]
+        return self.actor_height(a)*factor
 
     def camera(self,t):
         if not self.pov:
@@ -528,6 +567,24 @@ class Perspective:
             result["look"]=self.look.summary()
         if self.pov:
             result["pov"]=self.pov_diagnostics(shot,cfg)
+        if self.vehicles:
+            result["vehicles"]=[]
+            for v in self.vehicles:
+                track=[]
+                for i in (0,shot["frames"]//2,shot["frames"]-1):
+                    t=i/cfg["fps"]
+                    g=v.geometry(t)
+                    track.append(dict(t=round(t,3),rear_m=round(g["rear_d"],3),front_m=round(g["front_d"],3),
+                                     wheel_r=round(g["wheel_r"],3),wheel_f=round(g["wheel_f"],3),
+                                     steer=round(g["steer"],3),seat=[round(q,3) for q in g["seat"]]))
+                result["vehicles"].append(dict(id=v.raw["id"],kind=v.kind,rider=v.raw.get("rider"),track=track))
+        scale=metric_scale.review(self,shot,cfg)
+        if scale:
+            result["metric_scale"]=scale
+        if self.weather:
+            ts={0.,shot["duration"]*.5,(shot["frames"]-1)/cfg["fps"]}
+            ts|={a["at"]+a.get("duration",.47)*.21 for a in self.weather.raw.get("flash",[])}
+            result["weather"]=[self.weather.frame(t).summary() for t in sorted(ts)]
         if self.room:
             result["enclosure"]=dict(walls=4,openings=[p["id"] for p in self.room.openings],
                 open_frame_samples=[round(self.room.coverage(self.camera(t)),5)
@@ -548,7 +605,7 @@ class Perspective:
         ground=np.where(y>=0, .72+.22*np.exp(-(y/.16)**2), 1)
         return Image.fromarray(np.uint8(np.clip(plane*ground[...,None],0,255)),mode="RGB")
 
-    def _set_marks(self,cam,style):
+    def _set_marks(self,cam,style,weather=None):
         w,h=cam.w,cam.h
         slab=[]
         spec=self.set
@@ -565,6 +622,8 @@ class Perspective:
             if len(xy)>=3:
                 depth=sum(cam.local(p)[2] for p in coords)/len(coords)
                 shaded=self.look.material(c,depth,material,layer==0,fog_distance=fog) if self.look else c
+                if weather and (weather.lights or weather.flash):
+                    shaded=weather.tint(shaded,tuple(sum(values)/len(coords) for values in zip(*coords)))
                 slab.append((layer,depth,xy,shaded))
         # Broken strips on the dirt path establish perspective while keeping edge-to-edge picture.
         for i in range(floor(start),floor(end),2) if self.dressing is None else ():
@@ -608,9 +667,9 @@ class Perspective:
                             poly(1,[(x,y-dy,zz),tip,(x+reach*.48,y-.062-dy,zz+.12)],
                                  tint(cam.local((x,y,zz))[2]+1.2))
         if self.dressing:
-            slab.extend(self.dressing.marks(cam,self.look))
+            slab.extend(self.dressing.marks(cam,self.look,weather))
             if self.room:
-                slab.extend(self.dressing.shell_marks(cam,self.look))
+                slab.extend(self.dressing.shell_marks(cam,self.look,weather))
         for p in self.world.get("landmarks",[]):
             x,z=p["position"]
             col=tint(cam.local((x,0,z))[2])
@@ -622,7 +681,10 @@ class Perspective:
 
     def picture(self,t):
         cam=self.camera(t)
+        weather=self.weather.frame(t) if self.weather else None
         key=tuple(round(v,5) for v in (cam.x,cam.z,cam.c,cam.s,cam.eye,cam.pitch))
+        if weather and (weather.wind or weather.lights or weather.flash):
+            key+=(round(t,6),)
         if key not in self.plates:
             if len(self.plates)>=6:
                 self.plates.clear()
@@ -633,7 +695,7 @@ class Perspective:
                 backing=Image.new("RGB",self.size,(48,29,19))
                 image=Image.composite(rgb,backing,self.room.aperture_mask(cam)).convert("RGBA")
             d=ImageDraw.Draw(image)
-            marks=self._set_marks(cam,None)
+            marks=self._set_marks(cam,None,weather)
             for layer,depth,pts,c in sorted(marks,key=lambda x:(x[0],-x[1])):
                 if layer<=0:
                     d.polygon(pts,fill=c)
@@ -699,9 +761,21 @@ class Perspective:
             pasted=pov_stage.warp(prop,view,self.size)
             if pasted is not None:
                 tasks.append((view[1],2,pasted))
+        for v in self.vehicles:
+            tasks.extend(v.marks(cam,t))
+        if weather:
+            tasks.extend(weather.marks(cam,interior=bool(self.room)))
         for _,kind,item in sorted(tasks,key=lambda x:-x[0]):
             if kind==0:
                 d.polygon(item[0],fill=item[1])
+            elif kind==3:
+                pts,color,width=item
+                d.line(pts,fill=color,width=width,joint="curve")
+            elif kind==4:
+                d.ellipse(item[0],fill=item[1])
             else:
                 image.alpha_composite(*item)
-        return np.asarray(self.look.finish(image,cam) if self.look else image.convert("RGB"))
+        final=self.look.finish(image,cam) if self.look else image.convert("RGB")
+        if weather and weather.flash:
+            final=Image.blend(final,Image.new("RGB",self.size,(201,169,147)),weather.flash*.086)
+        return np.asarray(final)

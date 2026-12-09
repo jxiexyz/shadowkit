@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["shot", "location", "text", "start", "end"],
+  "properties": {
+    "shot": {"type": "string", "pattern": "^SH[0-9]{3,}$"},
+    "location": {"type": "string", "minLength": 1, "maxLength": 48},
+    "world": {"type": "string", "minLength": 1, "maxLength": 64},
+    "quote": {"type": "string", "minLength": 1, "maxLength": 180},
+    "text": {"type": "string", "minLength": 1, "maxLength": 54},
+    "start": {"type": "number", "minimum": 0, "maximum": 12},
+    "end": {"type": "number", "minimum": 0, "maximum": 24},
+    "fade_in": {"type": "number", "minimum": 0.15, "maximum": 1.4},
+    "fade_out": {"type": "number", "minimum": 0.15, "maximum": 1.4},
+    "position": {"enum": ["upper", "center", "lower"]},
+    "color": {"enum": ["blood", "ember", "crimson"]},
+    "backing": {"enum": ["none", "soft"]}
+  }
+}

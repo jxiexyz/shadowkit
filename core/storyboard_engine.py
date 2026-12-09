@@ -25,7 +25,9 @@ def board(ep, shots, cfg):
             fill="#be9767",
         )
         for i, s in enumerate(section):
-            img = make_stage(ep, s, cfg, frame).frame(s["duration"] * 0.62)
+            stage=make_stage(ep,s,cfg,frame)
+            title=getattr(stage,"opening_title",None)
+            img=stage.frame(title.samples()[1] if title else s["duration"]*.62)
             img.save(folder / (s["id"] + ".jpg"), quality=90)
             x = 20 + (i % cols) * cell[0]
             y = 85 + (i // cols) * cell[1]

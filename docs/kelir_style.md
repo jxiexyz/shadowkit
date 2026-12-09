@@ -37,7 +37,7 @@ clear any landscape `resolution` or replace it with a 9:16 size.
 
 | Trait | Implementation |
 |---|---|
-| Frame | 9:16 output with a 4:5 picture area. |
+| Frame | 9:16 native full bleed for new work; archived projects can retain their old picture gate. |
 | Palette | Radial sky gradient per lighting key (`sky.dusk/night/interior/reveal/dawn`), bright lower-centre → dark edges. Silhouettes `#170F0A`. No cool colours. |
 | Depth / haze | Far plane (palms, power line) and mid plane (house row with pale door slots, fences) are flat colours = sky colour × `haze.far` / `haze.mid` with a saturation boost, so distance reads as warm haze, not grey. |
 | Fog | Two seamless wispy noise bands behind the actors and one thin band in front, scrolling right → left (`fog.speed`), anchored to the camera so pans feel right. |
@@ -46,6 +46,7 @@ clear any landscape `resolution` or replace it with a 9:16 size.
 | Lens | Heavy elliptical vignette, faint static paper texture, subtle animated grain. |
 | Camera | Locked like a stage. Shot types map to zoom levels (`camera.zoom`). Pan-type moves become flat, eased horizontal pans; push-type moves become a gentle eased push. No shake, no 3D. |
 | Editing | Dissolves and wipes become hard cuts (`hard_cuts`). Put each new subtitle line on a new shot to get the "cut on a new line" rhythm. `fade_black` works on the last shot (curtain transitions were removed). |
+| Optional opening overlay | When asked for a new red horror title, [bind an episode-local cue](opening_title.md) to an existing establishing shot with story-matched scenery. No extra shot or black background. |
 | Explicit legacy title | Older authored `layout: title` still draws the title on black in a bold horror face (Creepster, blood red `#B3121B`, dark red halo and shadow), a red rule with a diamond and the optional `subtitle_line` in muted-beige small caps; the title fades in with a slow scale-up, then the card fades into the next shot. No curtains. |
 | Subtitles | Alegreya Sans, near-white, inside the lower safe area with a slim stroke and no box. Archived letterbox projects retain their prior caption placement. |
 | Watermark | Optional `watermark` text (60 % opacity) that alternates between the top bar and the left of the picture. Empty by default. |
