@@ -177,16 +177,20 @@ def plan(ep, text, c):
     if any(set(s["characters"]) - cast for s in shots):
         raise ValueError("Character ID in treatment/direction is not in the character bible")
     from .cinematic import check as check_direction
-    from . import narration_sync, perspective_stage
+    from . import authored_world, narration_sync, perspective_stage
     env = load(ROOT / "assets/environments/catalog.json")
+    worlds = authored_world.read(ep)
+    designed = {p["id"] for p in characters if p.get("design")}
     for shot in shots:
         if shot.get("kelir", {}).get("direction_v2") is not None and c.get("style_preset")!="kelir_malam":
             raise ValueError(f'{shot["id"]} direction_v2 requires kelir_malam')
         check_direction(shot,cast)
+        if designed.intersection(shot["characters"]) and not shot.get("kelir",{}).get("perspective"):
+            raise ValueError(f'{shot["id"]}: authored silhouette designs need Kelir perspective blocking')
         if shot.get("kelir",{}).get("perspective") is not None:
             if c.get("style_preset")!="kelir_malam" or not c.get("portrait_full_bleed"):
                 raise ValueError(f'{shot["id"]} perspective needs full-bleed Kelir Malam')
-            perspective_stage.check(shot,cast)
+            perspective_stage.check(shot,cast,worlds)
         if env[shot["location"]].get("perspective_only") and not shot.get("kelir",{}).get("perspective"):
             raise ValueError(f'{shot["id"]}: {shot["location"]} needs an authored Kelir perspective world (see docs/environment_worlds.md)')
         narration_sync.check(shot)
@@ -227,7 +231,7 @@ def plan(ep, text, c):
         ep / "prompts.json",
         [
             prompt_engine.compile_prompt(
-                s, c, characters, env[s["location"]]
+                s, c, characters, env[s["location"]], worlds
             )
             for s in shots
         ],
@@ -241,6 +245,11 @@ def signature(ep, gate):
     files = [ep / "shots.json", ep / "project.yaml", ep / "characters.json"]
     if (ep / 'sets.yaml').exists():
         files.append(ep / 'sets.yaml')
+    if (ep/"worlds.yaml").is_file():
+        files += [ep/"worlds.yaml",ROOT/"core/authored_world.py",ROOT/"schemas/authored_worlds.schema.json"]
+    if (ep/"cast.yaml").is_file() and any(p.get("design") for p in load(ep/"characters.json")):
+        files += [ep/"cast.yaml",ROOT/"core/character_design.py",ROOT/"schemas/character_design.schema.json"]
+
     if (ep / "script.json").exists():
         files.append(ep / "script.json")
     if gate in ("storyboard", "preview"):
@@ -304,9 +313,18 @@ def assets(ep, shots, c):
         key = digest(
             p, ROOT / "core/character_engine.py", ROOT / "core/animation_engine.py"
         )
-        if marker.exists() and load(marker) == key and (folder / "side.png").exists():
+        if p.get("design"):
+            key=digest(key,ROOT/"core/character_design.py",ROOT/"core/silhouette_rig.py")
+        if marker.exists() and load(marker) == key and (folder / ("profile.png" if p.get("design") else "side.png")).exists():
             continue
         folder.mkdir(exist_ok=True)
+        if p.get("design"):
+            from .silhouette_rig import figure_image
+            for view in ("front","profile","rear"):
+                figure_image(p,"stand",0,240,extra={"view":view})[0].save(folder/(view+".png"))
+            figure_image(p,"walk",.48,240,extra={"view":"profile"})[0].save(folder/"walk.png")
+            save(marker,key)
+            continue
         for view in ["front", "side", "back", "three_quarter"]:
             img = character_engine.puppet(
                 p, view=view, parts=folder / "parts" if view == "side" else None

@@ -44,7 +44,11 @@ class AssetTests(unittest.TestCase):
         from core.perspective_stage import presets
         for loc, spec in load(env / "catalog.json").items():
             if spec.get("perspective_only"):
-                self.assertTrue(any(loc in r.get("locations",[]) for r in presets().values()))
+                if spec.get("episode_world"):
+                    self.assertEqual(loc,"authored")
+                    self.assertTrue((ROOT/"schemas/authored_worlds.schema.json").exists())
+                else:
+                    self.assertTrue(any(loc in r.get("locations",[]) for r in presets().values()))
                 continue
             self.assertTrue(
                 all((env / loc / (layer + ".png")).exists() for layer in NAMES)

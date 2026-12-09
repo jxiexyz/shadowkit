@@ -1,5 +1,7 @@
 # Latar yang terbaca sebagai tempat
 
+Untuk membuat tokoh dan ruang yang bukan preset, pakai [fondasi produksi episode](production_foundation.md).
+
 Gambar kebun perlu jalur tanah, barisan tanam, pohon dengan bentuk berbeda, tanaman bawah, dan lapisan pepohonan di kejauhan. Gang perumahan memakai kavling, banyak rumah dengan atap berbeda, pagar, jalan masuk, pohon halaman, dan lampu gang. Jalan kota butuh skala berbeda: pertokoan, gedung bertingkat yang mundur ke kejauhan, trotoar dan kerb, tiang, zebra cross, dan lampu lalu lintas.
 
 Ketiganya memakai [kamera perspektif Kelir Malam](perspective_staging.md). Objek punya posisi dan ukuran dalam meter. Tanah, pagar, batang, dan gedung tidak dipindahkan ketika lensa pindah. Pohon dekat melintas lebih cepat daripada barisan belakang; pagar dan elemen depan bisa menutup tokoh. Warna material makin mendekati kabut pada jarak lebih jauh. Tanpa frame hitam, roll, judul otomatis, atau pembuatan suara.

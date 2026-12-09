@@ -9,7 +9,7 @@ def main():
     p = argparse.ArgumentParser(description="Shadow Folklore Studio • shadow theater")
     p.add_argument(
         "command",
-        choices="doctor init brief learn plan cast review storyboard generate-assets animate preview render resume validate approve auto".split(),
+        choices="doctor init brief learn plan cast design review storyboard generate-assets animate preview render resume validate approve auto".split(),
     )
     p.add_argument("gate", nargs="?", choices=["script", "storyboard", "preview"])
     p.add_argument(
@@ -126,6 +126,7 @@ def main():
                     prop=a.prop,
                     pattern=a.pattern,
                     height=a.height,
+                    design=next((row.get("design") for row in existing if row["id"]==a.char_id),None),
                 )
                 existing = [row for row in existing if row["id"] != person["id"]]
                 existing.append(person)
@@ -141,6 +142,17 @@ def main():
                 else studio.character_engine.bible(c, ep=ep)
             )
             print(json.dumps(current, indent=2, ensure_ascii=False))
+            return
+        if cmd == "design":
+            from core import authored_world, character_design
+            people=studio.character_engine.bible(c,ep=ep)
+            worlds=authored_world.read(ep)
+            out=ep/"design_review"
+            character_design.sheet(out,people)
+            save(out/"inventory.json",dict(cast=[p["id"] for p in people],
+                worlds={key:dict(name=w["name"],objects=[n["id"] for n in w["objects"]])
+                        for key,w in worlds.get("worlds",{}).items()}))
+            print(out)
             return
         if cmd == "brief":
             if not a.story:

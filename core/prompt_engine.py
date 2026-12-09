@@ -1,7 +1,7 @@
 NEGATIVE = "Photorealistic face, glossy 3D, bright cartoon, anime, neon, extra limbs, unstable clothing, flicker, rapid camera, oversaturation, text, logos, watermark, modern city."
 
 
-def compile_prompt(s, c, people, env):
+def compile_prompt(s, c, people, env, worlds=None):
     actors = ", ".join(
         p["id"] + " " + p["appearance"] for p in people if p["id"] in s["characters"]
     )
@@ -14,13 +14,15 @@ def compile_prompt(s, c, people, env):
     metric=s.get("kelir",{}).get("perspective")
     if metric:
         from .environment_world import KINDS
-        from .perspective_stage import presets,resolve
+        from .perspective_stage import authored_spec,presets,resolve
         world=metric["world"]
         name=resolve(world)
-        if presets()[name]["kind"] in KINDS or "quote" in world:
+        description=(authored_spec(world,worlds)["name"] if name=="authored" else presets()[name]["description"])
+        if name=="authored" or presets()[name]["kind"] in KINDS or "quote" in world:
             draft["perspective_world"]={"preset":name,"location":s["location"],
-                                        "quote":world.get("quote"),"description":presets()[name]["description"]}
-            draft["image"]=(f"Upright 9:16 Kelir shadow cinema. {presets()[name]['description']} "
+                                        "quote":world.get("quote"),"description":description}
+            if name=="authored": draft["perspective_world"]["id"]=world["id"]
+            draft["image"]=(f"Upright 9:16 Kelir shadow cinema. {description} "
                             f"Cast: {actors or 'none'}. {s['shot_type']}, {s['angle']}. Full-bleed, no text.")
             draft["motion"]="Use the authored metric camera keys and actor marks; stable framing, layered parallax."
             if name=="city_street":

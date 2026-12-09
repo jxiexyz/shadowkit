@@ -429,7 +429,8 @@ class World:
         result=[]
         fog=self.spec["fog_distance"]/self.haze
         mist=self.palette["mist"]
-        for f in self.faces:
+        authored_start=getattr(self,"authored_start",len(self.faces))
+        for i,f in enumerate(self.faces):
             if f.normal:
                 x,_,z=f.points[0]
                 nx,nz=f.normal
@@ -451,5 +452,8 @@ class World:
             air=1-exp(-max(0,depth)/fog)
             if f.material=="light":
                 air*=.80
-            result.append((f.layer,depth,xy,mix(color,mist,air*.89)))
+            # Authored ground uses declared stack order (water, deck, seams).
+            # Depth remains physical for distance shading, occluders and actors.
+            order=-10000-i if f.layer==0 and i>=authored_start else depth
+            result.append((f.layer,order,xy,mix(color,mist,air*.89)))
         return result

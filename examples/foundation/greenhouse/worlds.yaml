@@ -1,0 +1,61 @@
+modules:
+  bentang:
+    - {id: tiang_kiri, kind: box, at: [-2.10,0], size: [0.12,2.82,0.14], material: metal}
+    - {id: tiang_kanan, kind: box, at: [2.10,0], size: [0.12,2.82,0.14], material: metal}
+    - {id: usuk_kiri, kind: surface, material: metal, points: [[-2.16,2.72,0],[0,3.54,0],[0,3.68,0],[-2.16,2.86,0]]}
+    - {id: usuk_kanan, kind: surface, material: metal, points: [[0,3.54,0],[2.16,2.72,0],[2.16,2.86,0],[0,3.68,0]]}
+    - {id: palang_bawah, kind: box, at: [0,0], size: [4.24,0.07,0.099], base_y: 2.73, material: roof}
+  meja_bibit:
+    - {id: papan, kind: box, at: [0,0], size: [0.77,0.12,2.42], base_y: 0.72, material: timber}
+    - {id: kaki_a, kind: box, at: [0,-0.93], size: [0.23,0.72,0.16], material: wood}
+    - {id: kaki_b, kind: box, at: [0,0.92], size: [0.23,0.72,0.16], material: wood}
+    - {id: pot, kind: box, at: [0,0.10], size: [0.34,0.23,0.42], base_y: 0.84, material: pottery}
+    - {id: daun_a, kind: surface, material: leaf, points: [[-0.22,1.13,-0.10],[0.13,1.14,-0.10],[0.23,1.41,-0.10],[-0.06,1.53,-0.10]]}
+    - {id: daun_b, kind: surface, material: leaf, tone: 1.26, points: [[0,1.02,-0.24],[0,1.17,-0.54],[0,1.49,-0.35],[0,1.36,0.14]]}
+  tumpukan_pot:
+    - {id: bawah, kind: box, at: [0,0], size: [0.40,0.28,0.43], material: pottery}
+    - {id: tengah, kind: box, at: [0.06,0.05], size: [0.34,0.23,0.39], material: pottery, base_y: 0.28, tone: 0.86}
+    - {id: atas, kind: box, at: [0.09,0.08], size: [0.29,0.19,0.34], material: pottery, base_y: 0.51}
+worlds:
+  persemaian:
+    name: Rumah kaca persemaian di pinggir bukit
+    palette: orchard_dusk
+    fog_distance: 20
+    materials:
+      sky: [32,44,28]
+      glow: [199,158,86]
+      mist: [118,116,72]
+      metal: [48,52,40]
+      timber: [100,74,47]
+      pottery: [139,76,46]
+      slab: [101,95,62]
+      wet: [127,112,68]
+      hillside: [65,74,45]
+    objects:
+      - {id: ubin, kind: surface, layer: ground, material: slab, points: [[-1.26,0.002,-10],[1.26,0.002,-10],[1.26,0.002,29],[-1.26,0.002,29]]}
+      - {id: sambungan, kind: surface, layer: ground, material: wood, points: [[-0.03,0.011,-10],[0.03,0.011,-10],[0.03,0.011,29],[-0.03,0.011,29]]}
+      - {id: jejak_basah, kind: surface, layer: ground, material: wet, points: [[-0.16,0.017,5.77],[0.37,0.017,5.68],[0.54,0.017,6.37],[0.21,0.017,6.78],[-0.41,0.017,6.37]]}
+      - {id: rangka_0, kind: module, name: bentang, at: [0,1.1]}
+      - {id: rangka_1, kind: module, name: bentang, at: [0,4.1]}
+      - {id: rangka_2, kind: module, name: bentang, at: [0,7.1]}
+      - {id: rangka_3, kind: module, name: bentang, at: [0,10.1]}
+      - {id: rangka_4, kind: module, name: bentang, at: [0,13.1]}
+      - {id: rangka_5, kind: module, name: bentang, at: [0,16.1]}
+      - {id: rangka_6, kind: module, name: bentang, at: [0,19.1]}
+      - {id: punggung_atap, kind: box, at: [0,10.1], size: [0.075,0.09,18.18], base_y: 3.58, material: roof}
+      - {id: memanjang_kiri, kind: box, at: [-2.10,10.1], size: [0.068,0.09,18.18], base_y: 2.69, material: metal}
+      - {id: memanjang_kanan, kind: box, at: [2.10,10.1], size: [0.068,0.09,18.18], base_y: 2.69, material: metal}
+      - {id: kiri_1, kind: module, name: meja_bibit, at: [-1.63,2.9]}
+      - {id: kiri_2, kind: module, name: meja_bibit, at: [-1.63,5.88], yaw: 180}
+      - {id: kiri_3, kind: module, name: meja_bibit, at: [-1.63,8.91]}
+      - {id: kiri_4, kind: module, name: meja_bibit, at: [-1.63,12.0], yaw: 180}
+      - {id: kanan_1, kind: module, name: meja_bibit, at: [1.64,3.13], yaw: 180}
+      - {id: kanan_2, kind: module, name: meja_bibit, at: [1.64,6.18]}
+      - {id: kanan_3, kind: module, name: meja_bibit, at: [1.64,9.16]}
+      - {id: kanan_4, kind: module, name: meja_bibit, at: [1.64,13.5], yaw: 180}
+      - {id: pot_di_pintu, kind: module, name: tumpukan_pot, at: [-1.14,2.12], yaw: 32}
+      - {id: pot_dekat_basah, kind: module, name: tumpukan_pot, at: [1.04,6.17], yaw: -30, scale: 0.85}
+      - {id: lampu_kerja, kind: lamp, at: [2.35,10.44], height: 2.68}
+      - {id: pohon_luar, kind: tree, at: [-4.64,11.3], form: column, height: 5.8}
+      - {id: pohon_luar_2, kind: tree, at: [4.8,17.6], form: round, height: 7.2}
+      - {id: bukit, kind: surface, material: hillside, points: [[-24,0,29],[-24,3.7,29],[-9,4.8,29],[-1,2.7,29],[10,4.4,29],[25,3,29],[25,0,29]]}

@@ -176,16 +176,20 @@ def pose_at(action, t, phase=None, strength=1.0):
 
 
 # --------------------------------------------------------------------------- skeleton
-def skeleton(pose, build="adult"):
+def skeleton(pose, build="adult", design=None):
     """Forward kinematics -> dict of joint positions in local units (y up)."""
     b = BUILDS.get(build, BUILDS["adult"])
+    ratios=(design or {}).get("proportions",{})
+    leg_k=ratios.get("leg_length",1.)
+    arm_k=ratios.get("arm_length",1.)
+    torso=P["torso"]-(P["thigh"]+P["shin"])*(leg_k-1)
     lean = pose["lean"] + b["hunch"]
     joints = {}
     hip = (0.0, 0.0)
     legs = []
     for thigh, shin in pose["legs"]:
-        knee = _add(hip, _rot(P["thigh"], thigh))
-        ankle = _add(knee, _rot(P["shin"], shin))
+        knee = _add(hip, _rot(P["thigh"]*leg_k, thigh))
+        ankle = _add(knee, _rot(P["shin"]*leg_k, shin))
         legs.append((knee, ankle))
     # Plant the lowest ankle on the ground (auto hip height -> natural bob)
     if pose.get("hip_y") is not None:
@@ -198,7 +202,7 @@ def skeleton(pose, build="adult"):
     joints["legs"] = [
         ((k[0], k[1] + hip_y), (a[0], a[1] + hip_y)) for k, a in legs
     ]
-    up = (P["torso"] * sin(radians(lean)), P["torso"] * cos(radians(lean)))
+    up = (torso * sin(radians(lean)), torso * cos(radians(lean)))
     neck = (joints["hip"][0] + up[0], joints["hip"][1] + up[1])
     shoulder = (
         joints["hip"][0] + up[0] * 0.92,
@@ -212,8 +216,8 @@ def skeleton(pose, build="adult"):
     joints.update(neck=neck, shoulder=shoulder, head=head, lean=lean, head_angle=lean + pose["head"])
     arms = []
     for upper, fore in pose["arms"]:
-        elbow = _add(shoulder, _rot(P["upper_arm"], upper))
-        wrist = _add(elbow, _rot(P["forearm"], fore))
+        elbow = _add(shoulder, _rot(P["upper_arm"]*arm_k, upper))
+        wrist = _add(elbow, _rot(P["forearm"]*arm_k, fore))
         arms.append((elbow, wrist))
     joints["arms"] = arms
     joints["feet"] = pose.get("feet", [0, 0])
@@ -291,8 +295,12 @@ def _headgear(pen, head, ang, kind):
 
 
 def draw_human(pen, j, person):
+    from .character_design import parts, profile_anchors
+    ratios=person.get("design",{}).get("proportions",{})
+    anchors=profile_anchors(j,carry_index) if person.get("design") else {}
+    parts(pen,person,"profile","under",anchors)
     w = BUILDS.get(person.get("build", "adult"), BUILDS["adult"])["width"]
-    lw = P["limb"] * w
+    lw = P["limb"] * w * ratios.get("limb_width",1.)
     outfit = person.get("outfit", "wrap_shirt")
     # far limbs first (same colour: silhouette reads by shape only)
     for k in (1, 0):
@@ -303,11 +311,12 @@ def draw_human(pen, j, person):
     # torso: tapered quad hip -> shoulder with chest
     hip, sh, lean = j["hip"], j["shoulder"], radians(j["lean"])
     fw = (cos(lean), -sin(lean))
-    tw_h, tw_s = 0.105 * w, 0.118 * w
+    tw_h, tw_s = 0.105 * w * ratios.get("hip_width",1.), 0.118 * w * ratios.get("shoulder_width",1.)
     up = (sin(lean), cos(lean))
 
+    torso=P["torso"]-(P["thigh"]+P["shin"])*(ratios.get("leg_length",1.)-1.)
     def tp(along, side):
-        return (hip[0] + up[0] * along * P["torso"] + fw[0] * side, hip[1] + up[1] * along * P["torso"] + fw[1] * side)
+        return (hip[0] + up[0] * along * torso + fw[0] * side, hip[1] + up[1] * along * torso + fw[1] * side)
 
     pen.poly(
         [
@@ -318,10 +327,10 @@ def draw_human(pen, j, person):
     )
     pen.circle(tp(0.88, -0.005), tw_s * 0.42)
     pen.limb(j["neck"], (j["head"][0], j["head"][1] - P["head"] * 0.5), 0.045, 0.045)
-    pen.ellipse(j["head"], P["head"] * 0.92, P["head"])
+    pen.ellipse(j["head"], P["head"] * 0.92 * ratios.get("head_width",1.), P["head"])
     # nose hint keeps the profile readable without internal detail
     ha = radians(j["head_angle"])
-    nose = (j["head"][0] + P["head"] * 1.02 * cos(ha), j["head"][1] - P["head"] * 0.05)
+    nose = (j["head"][0] + P["head"] * 1.02 * ratios.get("head_width",1.) * cos(ha), j["head"][1] - P["head"] * 0.05)
     pen.circle(nose, P["head"] * 0.2)
     if outfit in ("wrap_sash", "long_robe", "cloak"):
         (k0, a0), (k1, a1) = j["legs"]
@@ -357,6 +366,7 @@ def draw_human(pen, j, person):
         pen.limb(wr, (wr[0], wr[1] - 0.04), 0.008, 0.008)
         pen.poly([(wr[0] - 0.025, wr[1] - 0.04), (wr[0] + 0.025, wr[1] - 0.04), (wr[0] + 0.02, wr[1] - 0.11), (wr[0] - 0.02, wr[1] - 0.11)])
 
+    parts(pen,person,"profile","over",anchors)
 
 def draw_shroud(pen, t, person, strength=1.0):
     """Veiled seated figure (a sarong pulled over the head, sitting on a stump).
@@ -460,13 +470,33 @@ def bicycle_rider_skeleton(crank):
 
 def draw_end_on(pen,j,person,view,projected=None):
     """A distinct flat, two-shoulder puppet for front/rear beats (no facial detail)."""
+    from .character_design import parts
+    ratios=person.get("design",{}).get("proportions",{})
     width=BUILDS.get(person.get("build","adult"),BUILDS["adult"])["width"]
     hip,sh=j["hip"],j["shoulder"]
     rear=view=="rear"
-    lw=P["limb"]*width
-    shoulder_w=.114*width
-    pelvis_w=.078*width
+    lw=P["limb"]*width*ratios.get("limb_width",1.)
+    shoulder_w=.114*width*ratios.get("shoulder_width",1.)
+    pelvis_w=.078*width*ratios.get("hip_width",1.)
     bend=.18 if rear else .24
+    cx=sh[0]*.23
+    hands=[]
+    arms=[]
+    head=(j["head"][0]*.30,j["head"][1])
+    anchors={"head":(head,0),"hip":(hip,0),"shoulder":((cx,sh[1]),0)}
+    for i,sign in enumerate((-1,1)):
+        elbow,wrist=j["arms"][i]
+        side=sign*shoulder_w
+        coeff=-.26 if rear else .53
+        arm=(cx+side,sh[1])
+        e=(cx+side+elbow[0]*coeff,elbow[1])
+        w=(cx+side+wrist[0]*coeff,wrist[1]+(.018 if rear else 0))
+        arms.append((arm,e,w))
+        hands.append(w)
+    for side in ("left","right"):
+        _,e,w=arms[carry_index(view,side)]
+        anchors[side+"_hand"]=(w,atan2(w[0]-e[0],e[1]-w[1]))
+    parts(pen,person,view,"under",anchors)
     feet=[]
     for i,sign in enumerate((-1,1)):
         knee,ankle=j["legs"][i]
@@ -490,22 +520,13 @@ def draw_end_on(pen,j,person,view,projected=None):
         hem=min(f[1] for f in feet) + (.18 if outfit=="wrap_sash" else .042)
         spread=pelvis_w*(1.42 if rear else 1.18)
         pen.poly([(-pelvis_w,hip[1]),(pelvis_w,hip[1]),(spread,hem),(-spread,hem)])
-    hands=[]
-    for i,sign in enumerate((-1,1)):
-        elbow,wrist=j["arms"][i]
-        side=sign*shoulder_w
-        coeff=-.26 if rear else .53
-        arm=(cx+side,sh[1])
-        elbow=(cx+side+elbow[0]*coeff,elbow[1])
-        wrist=(cx+side+wrist[0]*coeff,wrist[1]+(.018 if rear else 0))
+    for arm,elbow,wrist in arms:
         pen.limb(arm,elbow,lw*.92,lw*.71)
         pen.limb(elbow,wrist,lw*.71,lw*.51)
         pen.circle(wrist,P["hand"]*.58)
-        hands.append(wrist)
-    head=(j["head"][0]*.30,j["head"][1])
     r=P["head"]
     pen.limb((cx,j["neck"][1]),(head[0],head[1]-r*.59),.041,.039)
-    pen.ellipse(head,r*(1.04 if rear else .96),r)
+    pen.ellipse(head,r*(1.04 if rear else .96)*ratios.get("head_width",1.),r)
     gear=person.get("headgear","short_hair")
     if gear=="headscarf":
         top=(head[0],head[1]+r*.89)
@@ -519,6 +540,7 @@ def draw_end_on(pen,j,person,view,projected=None):
         pen.circle((head[0],head[1]+r*.84),r*.48)
     elif gear not in ("knotted_bun","ponytail","long_hair"):
         _headgear(pen,head,0,gear)
+    parts(pen,person,view,"over",anchors)
     return hands
 
 
@@ -551,11 +573,11 @@ def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170
     """
     extra = extra or {}
     build = person.get("build", "adult")
-    scale_h = BUILDS.get(build, BUILDS["adult"])["height"]
+    scale_h = 1. if person.get("design") else BUILDS.get(build, BUILDS["adult"])["height"]
     s = height_px * scale_h * SS
-    W = int(s * 1.5) + 8
-    Hh = int(s * 1.25) + 8
-    ox, oy = W / 2, Hh - 4 - s * 0.03
+    W = int(s * (2.1 if person.get("design") else 1.5)) + 8
+    Hh = int(s * (1.70 if person.get("design") else 1.25)) + 8
+    ox, oy = W / 2, Hh - 4 - s * (0.31 if person.get("design") else 0.03)
     img = Image.new("RGBA", (W, Hh), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     fill = ImageColor.getrgb(color) + (255,)
@@ -579,7 +601,7 @@ def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170
         p["arms"] = [(55, 70), (50, 66)]
         draw_human(pen, skeleton(p, build), dict(person, prop="none"))
     else:
-        j = skeleton(extra.get("authored_pose") or pose_at(action, t, phase, strength), build)
+        j = skeleton(extra.get("authored_pose") or pose_at(action, t, phase, strength), build, person.get("design"))
         view=extra.get("view","profile")
         projected=extra.get("projected_feet")
         if view in ("front","rear"):

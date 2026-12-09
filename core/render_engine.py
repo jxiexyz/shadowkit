@@ -1,5 +1,6 @@
 import math, random, subprocess, os
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
+from .perspective_stage import authored as is_authored_world
 from .perspective_stage import signature_files as perspective_signature_files
 from .common import ROOT, config, load, digest, font, run
 from .camera_engine import gate
@@ -357,11 +358,14 @@ def shot_clip(ep, s, c, cues):
     local_cues = [k for k in cues if k["shot"] == s["id"]]
     source = ep / "assets" / s["location"] / s["lighting"]
     metric = s.get("kelir",{}).get("perspective")
+    people=load(ep/"characters.json")
     key = digest(
         s,
         c,
         local_cues,
-        load(ep / "characters.json"),
+        people,
+        *([ROOT/"core/character_design.py"] if any(p.get("design") for p in people if p["id"] in s["characters"]) else []),
+        *([ep/"worlds.yaml",ROOT/"core/authored_world.py"] if is_authored_world(s) else []),
         *[source / (n + ".png") for n in NAMES if not metric],
         *sorted((ep / "overrides").glob(s["id"] + ".*")),
         load(ep / "shots.json")

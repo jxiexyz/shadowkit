@@ -136,12 +136,13 @@ def inspect(ep, path, shots, c, cues):
     }
     from .environment_engine import NAMES
 
+    from . import authored_world
     from .perspective_stage import check as check_perspective
 
     def set_available(s):
         if s.get("kelir",{}).get("perspective"):
             try:
-                check_perspective(s)
+                check_perspective(s,definitions=authored_world.read(ep))
             except ValueError:
                 return False
             return True

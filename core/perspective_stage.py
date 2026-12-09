@@ -6,7 +6,7 @@ from math import atan2, cos, floor, hypot, isfinite, pi, radians, sin, tan
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import cinematic, easing, environment_world
+from . import authored_world, cinematic, easing, environment_world
 from .common import config
 from .silhouette_rig import BUILDS, carry_index, figure_image, pose_at
 
@@ -33,8 +33,22 @@ def resolve(world):
     return matches[0]
 
 
+def authored_spec(world, definitions):
+    key=world.get("id")
+    spec=(definitions or {}).get("worlds",{}).get(key)
+    if spec is None:
+        raise ValueError("authored world needs an id defined in this episode's worlds.yaml")
+    return spec
+
+
+def authored(shot):
+    return shot.get("kelir",{}).get("perspective",{}).get("world",{}).get("preset")=="authored"
+
+
 def dressing_signature(world):
     preset=resolve(world)
+    if preset=="authored":
+        return dict(preset=preset,id=world.get("id"))
     spec=presets()[preset]
     base = {k:world.get(k,spec.get(k,d)) for k,d in
             (("seed",None),("density",1.),("haze",1.),("palette",None))}
@@ -91,7 +105,7 @@ def _keys(v,duration):
             and v[0][0]==0 and all(a[0]<b[0] for a,b in zip(v,v[1:])))
 
 
-def check(shot, cast_ids=None):
+def check(shot, cast_ids=None, definitions=None):
     raw=shot.get("kelir",{}).get("perspective")
     if raw is None:
         return
@@ -107,7 +121,7 @@ def check(shot, cast_ids=None):
     keys(world,("id","preset","landmarks","quote","override_reason","seed","density","haze","palette"),"world")
     if "id" in world and (not isinstance(world["id"],str) or not world["id"].strip()):
         fail("world ID must be a non-empty name")
-    if not isinstance(world.get("preset"),str) or world["preset"] not in {*presets(),"auto"}:
+    if not isinstance(world.get("preset"),str) or world["preset"] not in {*presets(),"auto","authored"}:
         fail("unknown world preset")
     for key in ("quote","override_reason"):
         if key in world and (not isinstance(world[key],str) or not world[key].strip()):
@@ -119,23 +133,34 @@ def check(shot, cast_ids=None):
         preset=resolve(world)
     except ValueError as exc:
         fail(str(exc))
-    spec=presets()[preset]
-    if spec["kind"] not in environment_world.KINDS | {"paddy","bamboo"}:
-        fail("world recipe has no supported drawing generator")
-    mismatch=(quote and setting_evidence(quote) and setting_evidence(quote)!=[preset]
-              or "locations" in spec and shot["location"] not in spec["locations"])
-    if mismatch and not world.get("override_reason"):
-        fail("world recipe disagrees with location or narration; stage the matching place or give override_reason")
     controls={"seed","density","haze","palette"}
-    if world.keys() & controls and spec["kind"] not in environment_world.KINDS:
-        fail("dressing controls require a composed world recipe")
-    if "seed" in world and (type(world["seed"]) is not int or not 0<=world["seed"]<=2**31-1):
-        fail("seed must be an integer between 0 and 2147483647")
-    for name,lo,hi in (("density",.60,1.40),("haze",.55,1.70)):
-        if name in world and not _number(world[name],lo,hi):
-            fail(name+" out of bounds")
-    if "palette" in world and (not isinstance(world["palette"],str) or world["palette"] not in environment_world.PALETTES):
-        fail("unknown world palette")
+    if shot["location"]=="authored" and preset!="authored":
+        fail("location: authored requires an episode-local world preset")
+    if preset=="authored":
+        try:
+            authored_spec(world,definitions)
+        except ValueError as exc:
+            fail(str(exc))
+        if shot["location"]!="authored" or world.keys() & controls:
+            fail("authored worlds need location: authored; set the materials/seed in worlds.yaml")
+    else:
+        spec=presets()[preset]
+        if spec["kind"] not in environment_world.KINDS | {"paddy","bamboo"}:
+            fail("world recipe has no supported drawing generator")
+        evidence=setting_evidence(quote)
+        mismatch=(evidence and evidence!=[preset]
+                  or "locations" in spec and shot["location"] not in spec["locations"])
+        if mismatch and not world.get("override_reason"):
+            fail("world recipe disagrees with location or narration; stage the matching place or give override_reason")
+        if world.keys() & controls and spec["kind"] not in environment_world.KINDS:
+            fail("dressing controls require a composed world recipe")
+        if "seed" in world and (type(world["seed"]) is not int or not 0<=world["seed"]<=2**31-1):
+            fail("seed must be an integer between 0 and 2147483647")
+        for name,lo,hi in (("density",.60,1.40),("haze",.55,1.70)):
+            if name in world and not _number(world[name],lo,hi):
+                fail(name+" out of bounds")
+        if "palette" in world and (not isinstance(world["palette"],str) or world["palette"] not in environment_world.PALETTES):
+            fail("unknown world palette")
     props=world.get("landmarks",[])
     if not isinstance(props,list):
         fail("landmarks must be a list")
@@ -167,7 +192,7 @@ def check(shot, cast_ids=None):
         fail("actors must be a list")
     present=set()
     for a in actors:
-        keys(a,("id","path","motion","height","heading","view","view_at","phase_m","bucket","ease"),"actor")
+        keys(a,("id","path","motion","height","heading","view","view_at","phase_m","bucket","ease","acting"),"actor")
         name=a.get("id")
         if (not isinstance(name,str) or name in present or name not in shot["characters"]
             or cast_ids is not None and name not in cast_ids):
@@ -193,6 +218,14 @@ def check(shot, cast_ids=None):
                 fail("actor "+key+" out of bounds")
         if a.get("bucket") not in (None,"left","right"):
             fail("bucket must name the actor's left or right hand")
+        if "acting" in a:
+            acting=a["acting"]
+            keys(acting,("preset","ease","head","lean","arm","far_arm","gesture"),"metric acting tracks")
+            proxy={**shot,"characters":[name],"kelir":{"direction_v2":{"actors":{name:acting}}}}
+            try:
+                cinematic.check(proxy,cast_ids)
+            except ValueError as exc:
+                fail(str(exc))
     if set(shot["characters"])!=present:
         fail("all visible cast need metric marks in perspective mode")
 
@@ -284,15 +317,22 @@ def _mix(a,b,k):
 
 
 class Perspective:
-    def __init__(self,shot,people,size):
+    def __init__(self,shot,people,size,definitions=None):
         self.raw=shot["kelir"]["perspective"]
         self.size=size
         self.people={p["id"]:p for p in people}
         self.world=self.raw["world"]
         self.preset=resolve(self.world)
-        self.set=presets()[self.preset]
-        self.dressing=(environment_world.World(self.set,self.world)
-                       if self.set["kind"] in environment_world.KINDS else None)
+        self.original=None
+        if self.preset=="authored":
+            self.original=authored_spec(self.world,definitions)
+            self.dressing=authored_world.AuthoredWorld(self.original,definitions.get("modules",{}))
+            self.set=dict(kind="authored",start_z=0,end_z=0,path_half_width=1,
+                          fog_distance=self.original.get("fog_distance",27))
+        else:
+            self.set=presets()[self.preset]
+            self.dressing=(environment_world.World(self.set,self.world)
+                           if self.set["kind"] in environment_world.KINDS else None)
         self.actors=[]
         self.plates={}
         for actor in self.raw.get("actors",[]):
@@ -318,7 +358,7 @@ class Perspective:
         (x,z),h=self.position(a,p,t)
         d=p.distance(t)
         base=cam.project((x,0,z))
-        head=cam.project((x,a.get("height",1.66),z))
+        head=cam.project((x,a.get("height",self.people[a["id"]].get("design",{}).get("height_m",1.66)),z))
         if base is None:
             return None
         phase=d+a.get("phase_m",0)
@@ -359,6 +399,8 @@ class Perspective:
         if self.dressing or self.world.get("quote"):
             result.update(dressing=dressing_signature(self.world),features=self.dressing.features if self.dressing else {},
                           setting_quote=self.world.get("quote"),override_reason=self.world.get("override_reason"))
+        if self.original:
+            result.update(world_id=self.world["id"],world_name=self.original["name"],pieces=self.dressing.built)
         return result
 
     @staticmethod
@@ -471,13 +513,16 @@ class Perspective:
             if ht<6 or ht>3*cam.h or not -ht<sx<cam.w+ht:
                 continue
             person=self.people[a["id"]]
-            hts=ht*BUILDS.get(person.get("build","adult"),BUILDS["adult"])["height"]
+            hts=ht*(1. if person.get("design") else BUILDS.get(person.get("build","adult"),BUILDS["adult"])["height"])
             facing=sign if view=="profile" else 1
             ank=[]
             for foot in feet:
                 xy=cam.project(foot)
                 ank.append(((xy[0]-sx)*facing/hts,(sy-xy[1])/hts) if xy else (0.,0.))
-            pose=pose_at(a.get("motion","stand"),t,2*pi*phase/stride)
+            action=a.get("motion","stand")
+            phase_rad=2*pi*phase/stride
+            pose=(cinematic.weighted_pose(a["acting"],t,phase_rad,person.get("build","adult"),action=action)
+                  if a.get("acting") else pose_at(action,t,phase_rad))
             if a.get("bucket"):
                 pose["arms"][carry_index(view,a["bucket"],facing)]=(3+6*sin(2*pi*phase/stride),10)
             fill=_mix((23,15,10),(74,37,21),min(.47,max(0,(depth-5)/26)))

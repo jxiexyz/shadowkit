@@ -14,6 +14,10 @@
     "height": {
       "type": "number"
     },
+    "design": {
+      "type": "object",
+      "description": "Episode silhouette design; detailed contract in character_design.schema.json."
+    },
     "kind": {
       "type": "string"
     },

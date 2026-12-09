@@ -150,5 +150,9 @@
   "city": {
     "family": "city", "perspective_only": true, "variant": 19, "light_side": "right",
     "door": 0.78, "tree": 0.14, "path_y": 0.86
+  },
+  "authored": {
+    "family": "authored", "perspective_only": true, "episode_world": true, "variant": 20, "light_side": "right",
+    "door": 0.78, "tree": 0.14, "path_y": 0.86
   }
 }

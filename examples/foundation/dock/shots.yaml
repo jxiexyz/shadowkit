@@ -1,0 +1,64 @@
+intent: Bentangkan air dan siluet rakit, maju bersama Bayu lalu berhenti saat tiang menghalangi sebagian tubuhnya.
+beats:
+  - act: 0
+    layout: routine
+    line: Dari ujung dermaga, kelihatan dua rakit masih tertambat.
+    duration_frames: 66
+    direction:
+      location: authored
+      shot_type: establishing
+      angle: dari atas darat, geser mengungkap tiang dan dua rakit
+      movement: static
+      characters: []
+      kelir:
+        perspective:
+          world: {preset: authored, id: dermaga, quote: ujung dermaga}
+          camera: {position: [[0,[-0.85,1.2]],[2.2,[0.91,1.2]]], aim: [-0.16,11], fov: 66, eye: 2.64, horizon: 0.45}
+  - act: 1
+    layout: routine
+    line: Bayu berjalan ke tiang ketiga dengan gulungan tali di tangan.
+    duration_frames: 62
+    direction:
+      location: authored
+      shot_type: wide
+      angle: depan, Bayu mendekat dari deret tambatan
+      movement: static
+      characters: [BAYU]
+      kelir:
+        perspective:
+          world: {preset: authored, id: dermaga}
+          camera: {position: [0.15,1.23], aim: [0.19,8.4], fov: 51, eye: 1.61}
+          actors:
+            - {id: BAYU, motion: walk, ease: linear, path: [[0,[0.18,9.49]],[2.06,[0.14,6.84]]], acting: {far_arm: [-6,28]}}
+  - act: 2
+    layout: routine
+    line: Di depan simpul lama, ia menahan langkah.
+    duration_frames: 51
+    direction:
+      location: authored
+      shot_type: full_body
+      angle: rendah dari tepian kiri, lihat jarak tangan ke simpul
+      movement: static
+      characters: [BAYU]
+      kelir:
+        perspective:
+          world: {preset: authored, id: dermaga}
+          camera: {position: [-2.73,5.36], aim: [0.15,6.84], fov: 62, eye: 1.44}
+          actors:
+            - {id: BAYU, motion: stand, heading: 214, view: profile, path: [[0,[0.14,6.84]]], acting: {preset: vigilant, head: [[0,1],[0.8,-17],[1.68,-17]]}}
+  - act: 3
+    layout: reaction
+    line: Bayu menengok ke gelap di seberang, mencari siapa yang menarik tali tadi.
+    duration_frames: 61
+    direction:
+      location: authored
+      shot_type: medium
+      angle: di belakang pundak, biarkan ujung gelap dermaga terbaca
+      movement: static
+      characters: [BAYU]
+      kelir:
+        perspective:
+          world: {preset: authored, id: dermaga}
+          camera: {position: [-1.32,4.12], aim: [0.26,7.17], fov: 49, eye: 1.56, horizon: 0.48}
+          actors:
+            - {id: BAYU, motion: stand, heading: 11, view: rear, path: [[0,[0.14,6.84]]], acting: {head: [[0,-13],[0.87,14],[1.92,19]]}}

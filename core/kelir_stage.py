@@ -436,11 +436,12 @@ class KelirStage:
         cinematic.check(shot, set(self.by_id))
         self.perspective=None
         if shot.get("kelir",{}).get("perspective") is not None:
-            from . import perspective_stage
+            from . import authored_world, perspective_stage
             if not self.full_bleed:
                 raise ValueError("perspective blocking requires full-bleed Kelir")
-            perspective_stage.check(shot,set(self.by_id))
-            self.perspective=perspective_stage.Perspective(shot,self.people,size)
+            worlds=authored_world.read(ep) if perspective_stage.authored(shot) else {}
+            perspective_stage.check(shot,set(self.by_id),worlds)
+            self.perspective=perspective_stage.Perspective(shot,self.people,size,worlds)
         self.scene = scene_for(shot, cfg, self.people)
         self.direction = self.scene.get("direction_v2", {})
         portal_id = (self.scene.get("porch") or {}).get("portal")

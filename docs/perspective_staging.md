@@ -1,5 +1,7 @@
 # Kamera dari depan, samping, dan belakang
 
+Untuk membuat tokoh dan ruang yang bukan preset, pakai [fondasi produksi episode](production_foundation.md).
+
 Pilih sudut karena tindakan: tatap orang yang datang dan apa yang dibawanya; lihat dari samping ketika ia melintasi patok; potong ke belakang ketika ia meninggalkan tempat. Kamera tidak bergoyang atau miring. Pergantian dibuat lewat blocking dan cut, bukan membalik bentuk karakter seenaknya.
 
 `kelir.perspective` adalah mode opt-in pada satu shot **Kelir Malam full-bleed**. Tidak perlu mengubah episode, set, atau rig lama untuk menggunakannya. Pemain, garis jalan, bambu, dan landmark diproyeksikan dari ruang yang sama. Pemain tetap siluet 2D; ini 2.5D, bukan renderer karakter 3D.

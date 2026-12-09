@@ -1,0 +1,33 @@
+characters:
+  - id: NISA
+    name: Nisa
+    kind: human
+    build: slim
+    headgear: bald
+    outfit: wrap_shirt
+    prop: none
+    appearance: Penjaga persemaian dengan topi bertepi pendek, celemek, dan gunting pangkas tertutup.
+    design:
+      height_m: 1.63
+      proportions: {shoulder_width: 0.90, limb_width: 0.96, leg_length: 1.10, arm_length: 1.06}
+      parts:
+        - id: topi_depan
+          anchor: head
+          views: [front, rear]
+          shape: polygon
+          points: [[-0.10,0.025],[-0.081,0.079],[0.072,0.096],[0.087,0.035],[0.121,0.019],[-0.124,0.016]]
+        - id: topi_samping
+          anchor: head
+          views: [profile]
+          shape: polygon
+          points: [[-0.080,0.013],[-0.071,0.066],[0.044,0.096],[0.069,0.033],[0.145,0.016],[0.130,0.000]]
+        - id: celemek
+          anchor: hip
+          layer: under
+          shape: polygon
+          points: [[-0.103,0.035],[0.087,0.031],[0.129,-0.165],[-0.094,-0.195]]
+        - id: gunting_lipat
+          anchor: right_hand
+          orientation: upright
+          shape: polygon
+          points: [[-0.012,0.018],[0.023,0.018],[0.036,-0.065],[0.018,-0.159],[0.000,-0.146],[-0.014,-0.061]]

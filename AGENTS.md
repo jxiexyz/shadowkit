@@ -20,6 +20,8 @@ The kit has no TTS/voice engine. Voice comes from user-supplied files in `episod
 
 When the setting must be unmistakable, use [environment worlds](docs/environment_worlds.md). Pick an appropriate world recipe from exact narration evidence (orchard, bamboo and paddy are different places). Stage foreground, midground and distance from the same world marks. Reuse the named world across cuts, but choose the camera after deciding which physical detail and action need to be visible.
 
+Start original productions from the [production foundation](docs/production_foundation.md). Before reusing a demo, ask whether the story needs different cast contours, silhouettes at a different scale, an original world, or new blocking. Use episode-owned `cast.yaml` and `worlds.yaml` for those changes, then check `design`, storyboard, and playback.
+
 ## Workspace map
 - **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml` (classic) and in `docs/kelir_style.md` and `configs/style_presets.yaml` (kelir_malam). Stage kelir shots with a `kelir` block in `direction.json`.
 - **Episode decisions** live in `episodes/NAME/`. `treatment.yaml` structures beats, `direction.json` overrides specific shot details, and `project.yaml` configures production.

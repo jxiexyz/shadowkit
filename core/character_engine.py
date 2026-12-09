@@ -140,6 +140,7 @@ def make_character(
     height=None,
     appearance="",
     accent_color="",
+    design=None,
 ):
     cat = parts_catalog()
     build_info = cat["builds"].get(build, cat["builds"]["adult"])
@@ -163,6 +164,12 @@ def make_character(
     )
     if accent_color:
         person["accent_color"] = accent_color
+    if design is not None:
+        from .character_design import validate_design
+        if kind!="human":
+            raise ValueError(f"{char_id}: an authored silhouette needs the human joint rig")
+        validate_design(design)
+        person["design"]=design
     validate("character", person)
     return person
 
@@ -187,8 +194,11 @@ def bible(cfg, story=None, ep=None):
                     height=entry.get("height"),
                     appearance=entry.get("appearance", ""),
                     accent_color=entry.get("accent_color", ""),
+                    design=entry.get("design"),
                 )
                 cast.append(person)
+            if len({p["id"] for p in cast})!=len(cast):
+                raise ValueError("Duplicate character IDs in cast.yaml")
             if cast:
                 return cast
 

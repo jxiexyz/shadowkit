@@ -1,0 +1,175 @@
+"""Episode-local world pieces compiled into the Kelir metric depth renderer."""
+from dataclasses import replace
+from functools import lru_cache
+from math import cos, isfinite, radians, sin
+from random import Random
+
+from . import environment_world as ew
+from .common import config, load, validate
+
+FIELDS={
+    "box":({"at","size","material"},{"base_y","tone"}),
+    "surface":({"points","material"},{"layer","tone"}),
+    "tree":({"at","height","form"},set()),
+    "lamp":({"at","height"},set()),
+    "fence":({"at","length"},set()),
+    "module":({"name","at"},{"yaw","scale"}),
+}
+
+
+def read(ep):
+    file=ep/"worlds.yaml"
+    if not file.is_file():
+        return {}
+    # Cache across frames/shot QC, but any edit invalidates the source contract.
+    st=file.stat()
+    return _read(file,st.st_mtime_ns,st.st_size)
+
+
+@lru_cache(maxsize=12)
+def _read(file,_mtime,_size):
+    return check(load(file))
+
+
+def _finite(obj):
+    if isinstance(obj,dict):
+        return all(_finite(v) for v in obj.values())
+    if isinstance(obj,list):
+        return all(_finite(v) for v in obj)
+    return not isinstance(obj,float) or isfinite(obj)
+
+
+def area(pts):
+    # Newell's normal is reliable for a plate in any orientation.
+    pairs=list(zip(pts,pts[1:]+pts[:1]))
+    return tuple(sum((a[i]-b[i])*(a[j]+b[j]) for a,b in pairs) for i,j in ((1,2),(2,0),(0,1)))
+
+
+def _items(nodes,scope):
+    ids=set()
+    for node in nodes:
+        name=node["id"]
+        if name in ids:
+            raise ValueError(f"{scope}: duplicate object ID {name}")
+        ids.add(name)
+        need,optional=FIELDS[node["kind"]]
+        fields=node.keys()-{"id","kind"}
+        if not need<=fields or fields-need-optional:
+            raise ValueError(f"{scope}/{name}: {node['kind']} needs {sorted(need)} and accepts {sorted(optional)}")
+        if node["kind"]=="surface":
+            pts=node["points"]
+            v=area(pts)
+            strength=sum(a*a for a in v)**.5
+            if strength<.0001:
+                raise ValueError(f"{scope}/{name}: collapsed surface")
+            if any(abs(sum(a*(x-y) for a,x,y in zip(v,p,pts[0])))/strength>.016 for p in pts[1:]):
+                raise ValueError(f"{scope}/{name}: surface must be coplanar")
+            if node.get("layer")=="ground" and any(abs(p[1])>.075 for p in pts):
+                raise ValueError(f"{scope}/{name}: only y≈0 surfaces can use the ground layer")
+        if node["kind"]=="box" and node.get("base_y",0)+node["size"][1]>28:
+            raise ValueError(f"{scope}/{name}: box height exceeds world bounds")
+    return nodes
+
+
+def check(data):
+    validate("authored_worlds",data)
+    if not _finite(data):
+        raise ValueError("worlds.yaml contains non-finite coordinates")
+    mods=data.get("modules",{})
+    for k,nodes in mods.items():
+        _items(nodes,"module "+k)
+        if any(n["kind"]=="module" for n in nodes):
+            raise ValueError("scenery modules cannot nest; compose them in a world")
+    base_sets=config("perspective_sets")
+    for key,world in data["worlds"].items():
+        nodes=_items(world["objects"],"world "+key)
+        palette=world.get("palette","orchard_dusk")
+        if palette not in ew.PALETTES:
+            raise ValueError(f"{key}: unknown palette {palette}")
+        base=world.get("base")
+        if base and (base not in base_sets or base_sets[base]["kind"] not in ew.KINDS):
+            raise ValueError(f"{key}: base must use a composed environment recipe")
+        materials=set(ew.PALETTES[palette])|world.get("materials",{}).keys()
+        total=0
+        for n in nodes:
+            group=[n]
+            if n["kind"]=="module":
+                if n["name"] not in mods:
+                    raise ValueError(f"{key}/{n['id']}: unknown module {n['name']}")
+                group=mods[n["name"]]
+            total+=len(group)
+            for obj in group:
+                if "material" in obj and obj["material"] not in materials:
+                    raise ValueError(f"{key}/{n['id']}: unknown material {obj['material']}")
+        if total>650:
+            raise ValueError(f"{key}: maximum 650 expanded scenery pieces")
+    return data
+
+
+class AuthoredWorld(ew.World):
+    def __init__(self,world,modules):
+        palette=world.get("palette","orchard_dusk")
+        self.palette={**ew.PALETTES[palette],**world.get("materials",{})}
+        self.spec={"fog_distance":world.get("fog_distance",27)}
+        self.kind="authored"
+        self.haze=1.
+        self.rng=Random(world.get("seed",0))
+        self.ground_images={}
+        self.features={}
+        self.faces=[]
+        self.built=[]
+        if "base" in world:
+            base=ew.World(config("perspective_sets")[world["base"]],{"seed":world.get("seed",0),"palette":palette})
+            self.faces.extend(base.faces)
+            self.features.update(base.features)
+        self.authored_start=len(self.faces)
+        for node in world["objects"]:
+            if node["kind"]!="module":
+                self.make(node)
+                self.built.append(node["id"])
+                continue
+            start=len(self.faces)
+            for member in modules[node["name"]]:
+                self.make(member)
+                self.built.append(node["id"]+"/"+member["id"])
+            self.move_faces(start,node)
+            self.mark("module_instances")
+
+    def make(self,n):
+        kind=n["kind"]
+        material=n.get("material")
+        tone=n.get("tone",1.)
+        if kind=="surface":
+            layer=0 if n.get("layer")=="ground" else 1
+            self.face(n["points"],material,tone,layer)
+        else:
+            x,z=n["at"]
+            if kind=="box":
+                w,h,d=n["size"]
+                y=n.get("base_y",0.)
+                self.box(x-w/2,z-d/2,w,d,y,y+h,material,tone)
+            elif kind=="tree":
+                self.tree(x,z,n["height"],n["form"])
+            elif kind=="lamp":
+                self.lamp(x,z,1,n["height"])
+            elif kind=="fence":
+                self.fence(x,z,n["length"],.05)
+        self.mark(kind+"_pieces")
+
+    def move_faces(self,start,n):
+        angle=radians(n.get("yaw",0.))
+        c,s=cos(angle),sin(angle)
+        k=n.get("scale",1.)
+        a,b=n["at"]
+        def point(p):
+            x,y,z=p
+            return a+k*(x*c+z*s), k*y, b+k*(z*c-x*s)
+        for i in range(start,len(self.faces)):
+            f=self.faces[i]
+            normal=f.normal
+            if normal:
+                x,z=normal
+                normal=(x*c+z*s,z*c-x*s)
+            self.faces[i]=replace(f,points=tuple(point(p) for p in f.points),
+                                   normal=normal,sort_at=point(f.sort_at) if f.sort_at else None,
+                                   bias=f.bias*k)

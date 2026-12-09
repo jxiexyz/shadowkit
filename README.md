@@ -2,6 +2,8 @@
 
 Make short folklore films on Linux, from a written story to a portrait MP4. ShadowKit combines an editable screenplay and storyboard, articulated 2D silhouettes, layered sets, a 2.5D camera, sound effects, subtitles, and recordings you provide. The local pipeline runs on CPU, with no GPU, vendor account, or paid API required.
 
+Start with the [production foundation](docs/production_foundation.md) when inventing a new film. An episode can define new joint-attached silhouette forms in `cast.yaml`, assemble original metric sets and reusable scenery modules in `worlds.yaml`, and direct camera and acting in the treatment. None of the example characters or settings is required.
+
 New projects default to **`kelir_malam`, native 1080 × 1920 (9:16), 30 fps**. The image fills the portrait frame without letterbox bars. The look uses warm light, atmospheric depth, and solid silhouettes. The camera stays upright: lock it or give it a deliberate, eased move. New narrated episodes open on the setting, not an automatic title card. A Markdown title names the project; it does not create an onscreen title.
 
 ## Quick start

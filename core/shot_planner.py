@@ -139,7 +139,9 @@ def plan(rows, cfg):
         direction = r.get("direction", {})
         place = direction.get("location", place)
         move = direction.get("movement", move)
-        sid = f"SC{r['act'] + 1:02}_{place}"
+        world=direction.get("kelir",{}).get("perspective",{}).get("world",{})
+        authored_id=world.get("id") if world.get("preset")=="authored" else None
+        sid = f"SC{r['act'] + 1:02}_{place}"+(f"_{authored_id}" if authored_id else "")
         scenes[sid] = {"id": sid, "act": ACTS[r["act"]], "location": place}
         shot = dict(
             id=f"SH{i + 1:03}",

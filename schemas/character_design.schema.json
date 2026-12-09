@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "height_m": {"type": "number", "minimum": 0.85, "maximum": 2.4},
+    "proportions": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "head_width": {"type": "number", "minimum": 0.68, "maximum": 1.42},
+        "shoulder_width": {"type": "number", "minimum": 0.72, "maximum": 1.48},
+        "hip_width": {"type": "number", "minimum": 0.72, "maximum": 1.48},
+        "limb_width": {"type": "number", "minimum": 0.62, "maximum": 1.5},
+        "leg_length": {"type": "number", "minimum": 0.85, "maximum": 1.15},
+        "arm_length": {"type": "number", "minimum": 0.82, "maximum": 1.18}
+      }
+    },
+    "parts": {
+      "type": "array", "maxItems": 32,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "anchor", "shape"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,48}$"},
+          "anchor": {"enum": ["head", "shoulder", "hip", "left_hand", "right_hand"]},
+          "views": {"type": "array", "minItems": 1, "uniqueItems": true,
+                    "items": {"enum": ["front", "profile", "rear"]}},
+          "layer": {"enum": ["under", "over"]},
+          "orientation": {"enum": ["joint", "upright"]},
+          "shape": {"enum": ["polygon", "ellipse"]},
+          "points": {"type": "array", "minItems": 3, "maxItems": 32, "items": {"$ref": "#/$defs/point"}},
+          "center": {"$ref": "#/$defs/point"},
+          "radius": {"type": "array", "minItems": 2, "maxItems": 2,
+                     "items": {"type": "number", "minimum": 0.003, "maximum": 0.32}}
+        },
+        "oneOf": [
+          {"properties": {"shape": {"const": "polygon"}}, "required": ["points"],
+           "not": {"anyOf": [{"required": ["radius"]}, {"required": ["center"]}]}},
+          {"properties": {"shape": {"const": "ellipse"}}, "required": ["center", "radius"],
+           "not": {"required": ["points"]}}
+        ]
+      }
+    }
+  },
+  "anyOf": [{"required": ["height_m"]}, {"required": ["proportions"]}, {"required": ["parts"]}],
+  "$defs": {
+    "point": {"type": "array", "minItems": 2, "maxItems": 2,
+              "items": {"type": "number", "minimum": -0.42, "maximum": 0.42}}
+  }
+}

@@ -1,0 +1,63 @@
+intent: Tunjukkan ruang kerja dan jejak sebelum mengenalkan penjaganya, lalu sisakan ruang arah pandang ke meja bibit.
+beats:
+  - act: 0
+    layout: routine
+    line: Rumah kaca itu sudah disapu, tapi masih ada jejak basah di lorong tengah.
+    duration_frames: 64
+    direction:
+      location: authored
+      shot_type: establishing
+      angle: dari jalan, rangka dekat membuka lorong
+      movement: static
+      characters: []
+      kelir:
+        perspective:
+          world: {preset: authored, id: persemaian, quote: Rumah kaca}
+          camera: {position: [[0,[-0.66,-0.45]],[2.13,[0.41,-0.45]]], aim: [0.18,12], fov: 58, eye: 1.78}
+  - act: 1
+    layout: routine
+    line: Nisa masuk dari pintu depan sambil membawa gunting pangkas.
+    duration_frames: 67
+    direction:
+      location: authored
+      shot_type: wide
+      angle: mengikuti dari belakang, sejajar tiang dekat
+      movement: static
+      characters: [NISA]
+      kelir:
+        perspective:
+          world: {preset: authored, id: persemaian}
+          camera: {position: [0.43,1.04], aim: [0,9], fov: 49, eye: 1.72}
+          actors: [{id: NISA, motion: walk, ease: linear, path: [[0,[-0.21,4.30]],[2.23,[0.20,6.21]]]}]
+  - act: 2
+    layout: routine
+    line: Jejak basahnya berhenti di tumpukan pot.
+    duration_frames: 48
+    direction:
+      location: authored
+      shot_type: full_body
+      angle: serong depan, pot dan tokoh pada satu kedalaman
+      movement: static
+      characters: [NISA]
+      kelir:
+        perspective:
+          world: {preset: authored, id: persemaian}
+          camera: {position: [-0.74,10.35], aim: [0.17,6.3], fov: 47, eye: 1.61}
+          actors:
+            - {id: NISA, motion: stand, heading: 12, path: [[0,[0.20,6.21]]], acting: {head: [[0,0],[0.72,-13],[1.49,-9]], lean: 4}}
+  - act: 3
+    layout: reaction
+    line: Nisa menoleh perlahan ke meja bibit.
+    duration_frames: 61
+    direction:
+      location: authored
+      shot_type: medium
+      angle: kanan depan melewati meja, arah tatapan meninggalkan ruang kosong
+      movement: static
+      characters: [NISA]
+      kelir:
+        perspective:
+          world: {preset: authored, id: persemaian}
+          camera: {position: [-1.57,8.48], aim: [0.22,6.30], fov: 55, eye: 1.57, horizon: 0.43}
+          actors:
+            - {id: NISA, motion: stand, heading: 23, view: profile, path: [[0,[0.20,6.21]]], acting: {preset: curiosity, head: [[0,-9],[1.1,17],[2.0,20]], arm: [5,22]}}
