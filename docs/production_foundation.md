@@ -1,5 +1,8 @@
 # Fondasi produksi ShadowKit: buat film baru, bukan variasi demo
 
+Jika mata tokoh atau detail bukti yang mendorong sebuah beat, baca [POV/insert fisik](pov_inserts.md). Tidak perlu memaksakan POV pada scene lain.
+
+
 Pada set berlapis dan dunia buatan, [look Kelir amber](kelir_amber_look.md) mengikat palet pada cahaya rendah dan siluet; skala dan geometri tetap independen.
 
 

@@ -24,6 +24,8 @@ When the setting must be unmistakable, use [environment worlds](docs/environment
 
 Start original productions from the [production foundation](docs/production_foundation.md). Before reusing a demo, ask whether the story needs different cast contours, silhouettes at a different scale, an original world, or new blocking. Use episode-owned `cast.yaml` and `worlds.yaml` for those changes, then check `design`, storyboard, and playback.
 
+When a beat depends on what someone sees, use [grounded POV or an optical insert](docs/pov_inserts.md). Show the eyeline/space first, use a prop or world landmark that actually exists, and decide what changes after the information appears. POV is never mandatory.
+
 ## Workspace map
 - **Art direction** lives in `docs/art_direction.md` and `configs/visual_style.yaml` (classic) and in `docs/kelir_style.md` and `configs/style_presets.yaml` (kelir_malam). Stage kelir shots with a `kelir` block in `direction.json`.
 - **Episode decisions** live in `episodes/NAME/`. `treatment.yaml` structures beats, `direction.json` overrides specific shot details, and `project.yaml` configures production.

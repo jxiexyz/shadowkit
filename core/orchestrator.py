@@ -191,6 +191,9 @@ def plan(ep, text, c):
             if c.get("style_preset")!="kelir_malam" or not c.get("portrait_full_bleed"):
                 raise ValueError(f'{shot["id"]} perspective needs full-bleed Kelir Malam')
             perspective_stage.check(shot,cast,worlds)
+            if shot["kelir"]["perspective"].get("pov"):
+                # Resolve the live eye/target geometry before writing manifests.
+                perspective_stage.Perspective(shot,characters,(180,320),worlds)
         if env[shot["location"]].get("perspective_only") and not shot.get("kelir",{}).get("perspective"):
             raise ValueError(f'{shot["id"]}: {shot["location"]} needs an authored Kelir perspective world (see docs/environment_worlds.md)')
         narration_sync.check(shot)

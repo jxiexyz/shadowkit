@@ -6,7 +6,7 @@ from math import atan2, cos, floor, hypot, isfinite, pi, radians, sin, tan
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import authored_world, cinematic, easing, environment_world, kelir_look
+from . import authored_world, cinematic, easing, environment_world, kelir_look, pov_stage
 from .common import config
 from .silhouette_rig import BUILDS, carry_index, figure_image, pose_at
 
@@ -57,7 +57,7 @@ def dressing_signature(world):
 
 def signature_files():
     from .common import ROOT
-    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"core/kelir_look.py",
+    return [ROOT/"core/perspective_stage.py",ROOT/"core/environment_world.py",ROOT/"core/kelir_look.py",ROOT/"core/pov_stage.py",
             ROOT/"configs/perspective_sets.yaml",ROOT/"configs/kelir_look.yaml"]
 
 
@@ -78,6 +78,14 @@ def continuity(before, after):
     if dressing_signature(wa)!=dressing_signature(wb) or {p["id"]:p for p in wa.get("landmarks",[])} != {
             p["id"]:p for p in wb.get("landmarks",[])}:
         issues.append("A named location changed recipe/dressing or a landmark changed across the cut")
+    old_props={p["id"]:p for p in wa.get("evidence",[])}
+    new_props={p["id"]:p for p in wb.get("evidence",[])}
+    for key in old_props.keys()-new_props.keys():
+        issues.append(f"{key} disappears from the physical set across the cut")
+    for p in new_props.values():
+        q=old_props.get(p["id"])
+        if q and any(p.get(key)!=q.get(key) for key in ("at","size","heading","pitch","kind")):
+            issues.append(f"{p['id']} physically jumps across the cut")
     old={p["id"]:p for p in a.get("actors",[])}
     for p in b.get("actors",[]):
         q=old.get(p["id"])
@@ -115,7 +123,7 @@ def check(shot, cast_ids=None, definitions=None):
     def keys(obj,allowed,label):
         if not isinstance(obj,dict) or set(obj)-set(allowed):
             fail("invalid "+label)
-    keys(raw,("world","camera","actors","cut_reason","look"),"fields")
+    keys(raw,("world","camera","actors","cut_reason","look","pov"),"fields")
     if "look" in raw:
         try:
             kelir_look.check(raw["look"])
@@ -124,7 +132,7 @@ def check(shot, cast_ids=None, definitions=None):
     if "cut_reason" in raw and (not isinstance(raw["cut_reason"],str) or not raw["cut_reason"].strip()):
         fail("cut_reason needs an explanation")
     world=raw.get("world")
-    keys(world,("id","preset","landmarks","quote","override_reason","seed","density","haze","palette"),"world")
+    keys(world,("id","preset","landmarks","quote","override_reason","seed","density","haze","palette","evidence"),"world")
     if "id" in world and (not isinstance(world["id"],str) or not world["id"].strip()):
         fail("world ID must be a non-empty name")
     if not isinstance(world.get("preset"),str) or world["preset"] not in {*presets(),"auto","authored"}:
@@ -178,21 +186,33 @@ def check(shot, cast_ids=None, definitions=None):
         if p.get("kind") not in ("stake","lantern") or not _vec(p.get("position")):
             fail("landmark needs stake/lantern and [x,z]")
         ids.add(p["id"])
-    camera=raw.get("camera")
-    keys(camera,("position","aim","eye","fov","horizon","ease"),"camera")
-    for name in ("position","aim"):
-        if not (_vec(camera.get(name)) or _keys(camera.get(name),shot["duration"])):
-            fail("camera "+name+" needs [x,z] or time keys")
-    for name,default,lo,hi in (("eye",1.65,.65,4),("fov",43,24,68),("horizon",.47,.29,.64)):
+    pov=raw.get("pov")
+    try:
+        pov_stage.evidence(world.get("evidence",[]))
+        if "pov" in raw:
+            pov_stage.check(pov,shot,raw)
+    except ValueError as exc:
+        fail(str(exc))
+    camera=raw.get("camera",{})
+    if pov:
+        keys(camera,("fov","horizon"),"POV camera lens")
+    else:
+        keys(camera,("position","aim","eye","fov","horizon","ease"),"camera")
+        for name in ("position","aim"):
+            if not (_vec(camera.get(name)) or _keys(camera.get(name),shot["duration"])):
+                fail("camera "+name+" needs [x,z] or time keys")
+        if not _number(camera.get("eye",1.65),.65,4):
+            fail("camera eye out of bounds")
+        if camera.get("ease","sine") not in easing.EASES:
+            fail("unknown camera easing")
+        for t in np.linspace(0,shot["duration"],33):
+            a=_at(camera["position"],t,camera.get("ease","sine"))
+            b=_at(camera["aim"],t,camera.get("ease","sine"))
+            if hypot(b[0]-a[0],b[1]-a[1])<.4:
+                fail("camera aim and position must stay distinct")
+    for name,default,lo,hi in (("fov",43,14 if pov else 24,68),("horizon",.47,.29,.64)):
         if not _number(camera.get(name,default),lo,hi):
             fail("camera "+name+" out of bounds")
-    if camera.get("ease","sine") not in easing.EASES:
-        fail("unknown camera easing")
-    for t in np.linspace(0,shot["duration"],33):
-        a=_at(camera["position"],t,camera.get("ease","sine"))
-        b=_at(camera["aim"],t,camera.get("ease","sine"))
-        if hypot(b[0]-a[0],b[1]-a[1])<.4:
-            fail("camera aim and position must stay distinct")
     actors=raw.get("actors",[])
     if not isinstance(actors,list):
         fail("actors must be a list")
@@ -269,7 +289,7 @@ class GroundPath:
 
 class Camera:
     """Upright square-pixel pinhole projection with a shared ground plane."""
-    def __init__(self,raw,size,t):
+    def __init__(self,raw,size,t,*,pitch=0.,near=NEAR):
         self.w,self.h=size
         ease=raw.get("ease","sine")
         self.x,self.z=_at(raw["position"],t,ease)
@@ -277,13 +297,19 @@ class Camera:
         delta=hypot(ax-self.x,az-self.z)
         self.s,self.c=(ax-self.x)/delta,(az-self.z)/delta
         self.eye=raw.get("eye",1.65)
+        self.pitch,self.near=pitch,near
+        self.pc,self.ps=cos(pitch),sin(pitch)
         self.horizon=self.h*raw.get("horizon",.47)
         self.f=self.w*.5/tan(radians(raw.get("fov",43))/2)
 
     def local(self,point):
         x,y,z=point
         dx,dz=x-self.x,z-self.z
-        return dx*self.c-dz*self.s, y, dx*self.s+dz*self.c
+        lateral,depth=dx*self.c-dz*self.s,dx*self.s+dz*self.c
+        if not self.pitch:
+            return lateral,y,depth
+        up=y-self.eye
+        return lateral,self.eye+up*self.pc-depth*self.ps,depth*self.pc+up*self.ps
 
     def pixels(self,point):
         x,y,z=point
@@ -291,7 +317,7 @@ class Camera:
 
     def project(self,point):
         local=self.local(point)
-        return (*self.pixels(local),local[2]) if local[2]>=NEAR else None
+        return (*self.pixels(local),local[2]) if local[2]>=self.near else None
 
     def polygon(self,points):
         return self.clip_local([self.local(p) for p in points])
@@ -299,10 +325,10 @@ class Camera:
     def clip_local(self,src):
         dest=[]
         for a,b in zip(src[-1:]+src[:-1],src):
-            ia,ib=a[2]>=NEAR,b[2]>=NEAR
+            ia,ib=a[2]>=self.near,b[2]>=self.near
             if ia!=ib:
-                p=(NEAR-a[2])/(b[2]-a[2])
-                dest.append((a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p,NEAR))
+                p=(self.near-a[2])/(b[2]-a[2])
+                dest.append((a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p,self.near))
             if ib:
                 dest.append(b)
         return [self.pixels(p) for p in dest]
@@ -341,18 +367,66 @@ class Perspective:
                            if self.set["kind"] in environment_world.KINDS else None)
         self.look=(kelir_look.Look(self.raw.get("look"),self.dressing.palette if self.dressing else None)
                    if self.dressing or "look" in self.raw else None)
+        self.evidence={p["id"]:p for p in self.world.get("evidence",[])}
+        self.pov=self.raw.get("pov")
+        self.viewer=self.pov.get("viewer") if self.pov else None
+        self.paths={a["id"]:(a,GroundPath(a["path"],a.get("ease","sine")))
+                    for a in self.raw.get("actors",[])}
         self.actors=[]
         self.plates={}
-        for actor in self.raw.get("actors",[]):
-            p=GroundPath(actor["path"],actor.get("ease","sine"))
+        if self.pov:
+            try:
+                for t in np.linspace(0,shot["duration"],9):
+                    self.camera(t)
+            except ValueError as exc:
+                raise ValueError(f'{shot["id"]} kelir.perspective: {exc}') from exc
+        for actor,p in self.paths.values():
+            if actor["id"]==self.viewer:
+                continue  # the lens now occupies this actor's eyes
             t=actor.get("view_at",min(.25,shot["duration"]/2))
             point,h=self.position(actor,p,t)
             automatic,sign=self.camera(t).facing(point,h)
             view=automatic if actor.get("view","auto")=="auto" else actor["view"]
             self.actors.append((actor,p,view,sign))
 
+    def actor_height(self,a):
+        return a.get("height",self.people[a["id"]].get("design",{}).get("height_m",1.66))
+
     def camera(self,t):
-        return Camera(self.raw["camera"],self.size,t)
+        if not self.pov:
+            return Camera(self.raw["camera"],self.size,t)
+        if self.viewer:
+            a,p=self.paths[self.viewer]
+            x,z=self.position(a,p,t)[0]
+            origin=(x,self.pov.get("eye",self.actor_height(a)*.937),z)
+        else:
+            origin=self.pov["eye_point"]
+        target=self.pov["target"]
+        if isinstance(target,str):
+            target=self.evidence[target]["at"]
+        x,y,z=origin
+        lens={**self.raw.get("camera",{}),"position":[x,z],"aim":[target[0],target[2]],"eye":y}
+        return Camera(lens,self.size,t,pitch=pov_stage.geometry(origin,target),near=.09)
+
+    def pov_diagnostics(self,shot,cfg):
+        if not self.pov:
+            return None
+        target=self.pov["target"]
+        prop=self.evidence.get(target) if isinstance(target,str) else None
+        samples=[]
+        for i in (0,shot["frames"]//2,shot["frames"]-1):
+            cam=self.camera(i/cfg["fps"])
+            row=dict(t=round(i/cfg["fps"],3),eye=[round(v,3) for v in (cam.x,cam.eye,cam.z)])
+            view=pov_stage.projection(prop,cam) if prop else None
+            if view:
+                xy,_,front=view
+                x=[u/cam.w for u,_ in xy]
+                y=[v/cam.h for _,v in xy]
+                row.update(front=front,bounds=[round(v,4) for v in (min(x),min(y),max(x),max(y))])
+            samples.append(row)
+        return dict(mode=self.pov.get("mode","eye"),viewer=self.viewer,target=target,
+                    intent=self.pov["intent"],kind=prop["kind"] if prop else None,
+                    minimum_hold=pov_stage.reading_seconds(prop) if prop else 0.,samples=samples)
 
     @staticmethod
     def position(a,p,t):
@@ -366,8 +440,8 @@ class Perspective:
         (x,z),h=self.position(a,p,t)
         d=p.distance(t)
         base=cam.project((x,0,z))
-        head=cam.project((x,a.get("height",self.people[a["id"]].get("design",{}).get("height_m",1.66)),z))
-        if base is None:
+        head=cam.project((x,self.actor_height(a),z))
+        if base is None or head is None:
             return None
         phase=d+a.get("phase_m",0)
         stride=1.55 if a.get("motion")=="run" else 1.22
@@ -411,6 +485,8 @@ class Perspective:
             result.update(world_id=self.world["id"],world_name=self.original["name"],pieces=self.dressing.built)
         if self.look:
             result["look"]=self.look.summary()
+        if self.pov:
+            result["pov"]=self.pov_diagnostics(shot,cfg)
         return result
 
     @staticmethod
@@ -499,7 +575,7 @@ class Perspective:
 
     def picture(self,t):
         cam=self.camera(t)
-        key=tuple(round(v,5) for v in (cam.x,cam.z,cam.c,cam.s))
+        key=tuple(round(v,5) for v in (cam.x,cam.z,cam.c,cam.s,cam.eye,cam.pitch))
         if key not in self.plates:
             if len(self.plates)>=6:
                 self.plates.clear()
@@ -547,6 +623,16 @@ class Perspective:
                 r=radius*j
                 d.ellipse((sx-r,sy-r*.14,sx+r,sy+r*.16),fill=_mix((46,23,13),(24,14,9),1-j) if self.look else _mix((67,28,15),(38,18,12),1-j))
             tasks.append((depth,1,(sprite,(round(sx-anchor[0]),round(sy-anchor[1])))))
+        for prop in self.evidence.values():
+            view=pov_stage.projection(prop,cam)
+            if view is None:
+                continue
+            if not view[2]:
+                tasks.append((view[1],0,(view[0],(48,31,24))))
+                continue
+            pasted=pov_stage.warp(prop,view,self.size)
+            if pasted is not None:
+                tasks.append((view[1],2,pasted))
         for _,kind,item in sorted(tasks,key=lambda x:-x[0]):
             if kind==0:
                 d.polygon(item[0],fill=item[1])

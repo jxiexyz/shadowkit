@@ -1,0 +1,18 @@
+characters:
+  - id: WIRA
+    name: Wira
+    kind: human
+    build: adult
+    headgear: short_hair
+    outfit: wrap_shirt
+    prop: none
+    appearance: Penjaga malam dengan jaket kerja dan tas selempang kecil.
+    design:
+      height_m: 1.68
+      proportions: {shoulder_width: 1.10, limb_width: 1.04}
+      parts:
+        - id: tas
+          anchor: hip
+          shape: polygon
+          orientation: upright
+          points: [[-0.15,0.06],[-0.09,0.07],[-0.067,-0.10],[-0.14,-0.113]]

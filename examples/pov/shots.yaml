@@ -1,0 +1,108 @@
+intent: Penonton ikut mendapat petunjuk, bukan membaca teks yang menyela setiap adegan. Satu pandangan mata, satu insert optik, selebihnya geografi dan reaksi.
+beats:
+  - act: 0
+    layout: routine
+    line: Cuma lampu ujung selasar yang masih menyala.
+    duration_frames: 65
+    direction:
+      location: authored
+      shot_type: establishing
+      movement: static
+      angle: jauh dari luar, selasar dan ujungnya terbaca
+      characters: []
+      kelir:
+        perspective:
+          world: &pos
+            id: pos
+            preset: authored
+            evidence:
+              - id: ponsel
+                kind: phone
+                at: [-0.28, 1.19, 6.266]
+                size: [0.095, 0.191]
+                heading: 180
+                pitch: 37
+                display: {time: "00.07", title: Pesan baru, body: Lihat gantungan kunci.}
+              - id: kertas
+                kind: note
+                at: [0.86, 1.40, 7.736]
+                size: [0.21, 0.15]
+                heading: 180
+                display: {title: KUNCI CADANGAN, body: Tergantung di luar.}
+          camera: {position: [[0,[-0.70,0.1]],[2.12,[0.32,0.1]]], aim: [0.14,11.1], fov: 62, eye: 1.80}
+  - act: 1
+    layout: routine
+    line: Wira mendekati meja jaga. Ponsel di dudukannya masih menyala.
+    duration_frames: 64
+    direction:
+      location: authored
+      shot_type: wide
+      movement: static
+      angle: dua per tiga belakang, mata Wira mengarah ke meja
+      characters: [WIRA]
+      kelir:
+        perspective:
+          world: *pos
+          camera: {position: [0.92,2.25], aim: [-0.17,6.12], fov: 54, eye: 1.68}
+          actors: [{id: WIRA, motion: walk, ease: sine, path: [[0,[-0.40,3.87]],[2.10,[-0.28,5.75]]], acting: {head: [[0,-2],[1.72,12]]}}]
+  - act: 2
+    layout: routine
+    line: "Pesannya singkat: lihat gantungan kunci."
+    duration_frames: 92
+    direction:
+      location: authored
+      shot_type: point_of_view
+      movement: static
+      angle: mata Wira, turun ke ponsel di meja
+      characters: [WIRA]
+      kelir:
+        perspective:
+          world: *pos
+          camera: {fov: 17.8, horizon: 0.425}
+          pov: {viewer: WIRA, target: ponsel, intent: Notifikasi memindahkan pencarian dari meja ke gantungan.}
+          actors: [{id: WIRA, motion: stand, heading: 0, path: [[0,[-0.28,5.75]]]}]
+  - act: 3
+    layout: routine
+    line: Ia menyeberang ke pintu dan menemukan secarik kertas.
+    duration_frames: 65
+    direction:
+      location: authored
+      shot_type: full_body
+      movement: static
+      angle: sudut balik memperlihatkan hubungan meja dengan pintu
+      characters: [WIRA]
+      kelir:
+        perspective:
+          world: *pos
+          camera: {position: [-1.68,7.33], aim: [0.10,6.67], fov: 60, eye: 1.60}
+          actors: [{id: WIRA, motion: walk, ease: sine, path: [[0,[-0.28,5.75]],[2.13,[0.53,7.18]]], phase_m: 1.88}]
+  - act: 4
+    layout: routine
+    line: Kuncinya bukan di situ.
+    duration_frames: 80
+    direction:
+      location: authored
+      shot_type: insert
+      movement: static
+      angle: dekat secara optik dari sisi gantungan, bukan mata Wira
+      characters: []
+      kelir:
+        perspective:
+          world: *pos
+          camera: {fov: 36, horizon: 0.43}
+          pov: {mode: insert, eye_point: [0.70,1.52,7.13], target: kertas, intent: Tulisan mengalihkan Wira ke arah luar.}
+  - act: 6
+    layout: routine
+    line: Wira memandang ujung selasar, ke arah lampu yang belum padam.
+    duration_frames: 70
+    direction:
+      location: authored
+      shot_type: medium
+      movement: static
+      angle: balik ke tubuh, pintu dekat dan selasar gelap di belakang
+      characters: [WIRA]
+      kelir:
+        perspective:
+          world: *pos
+          camera: {position: [-0.80,6.96], aim: [0.70,7.65], fov: 58, eye: 1.55, horizon: 0.46}
+          actors: [{id: WIRA, motion: stand, heading: 22, path: [[0,[0.53,7.18]]], acting: {preset: vigilant, head: [[0,-11],[1.12,14]]}}]

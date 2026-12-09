@@ -169,6 +169,42 @@ def opening_cut_findings(ep,shots,cfg):
     return []
 
 
+def pov_findings(shots,index,pov,cfg):
+    shot=shots[index]
+    notes=[]
+    def warn(message,suggestion):
+        notes.append(finding(shot["id"],"pov",message,suggestion))
+    def context(other):
+        if pov["viewer"] not in other["characters"]:
+            return False
+        prior=other.get("kelir",{}).get("perspective",{})
+        current=shot["kelir"]["perspective"]
+        if prior.get("pov",{}).get("viewer")==pov["viewer"]:
+            return False
+        a,b=prior.get("world",{}),current["world"]
+        if a.get("id") and b.get("id"):
+            return a["id"]==b["id"]
+        return other["location"]==shot["location"]
+    if pov["viewer"]:
+        if index==0 or not context(shots[index-1]):
+            warn("Eye POV begins without an adjacent shot establishing its viewer",
+                 "Show who is looking and establish their gaze, unless hiding the viewer is intentional.")
+        if index==len(shots)-1 or not context(shots[index+1]):
+            warn("Eye POV has no adjacent viewer reaction or return to space",
+                 "Consider a reaction or a geography cut when useful; do not add a cut just to satisfy a rule.")
+    if pov["kind"]:
+        safe=lambda b: (.055<=b[0] and .085<=b[1] and b[2]<=.945
+                        and b[3]<=(.79 if cfg.get("subtitles") else .91)
+                        and b[2]-b[0]>=(.31 if pov["kind"]=="phone" else .34))
+        if any(not f.get("front") or not safe(f["bounds"]) for f in pov["samples"]):
+            warn("Evidence face is too small, back-facing, or outside the safe frame at a sample",
+                 "Aim from the readable side, adjust the lens or mount, and leave a separate subtitle zone.")
+        if shot["duration"]+.001<pov["minimum_hold"]:
+            warn("Evidence may not stay up long enough to read",
+                 f"Try at least {pov['minimum_hold']:.2f} s, shorten the copy, or hold the frame.")
+    return notes
+
+
 def analyze(ep, shots, cfg, save_frames=False):
     from .kelir_stage import GROUND_Y
     from .render_engine import make_stage
@@ -179,7 +215,7 @@ def analyze(ep, shots, cfg, save_frames=False):
                       "Carry over the world mark and hand or explain the cut explicitly.")
                       for message in metric_continuity(previous,current))
     report=[]
-    for s in shots:
+    for index,s in enumerate(shots):
         k=s.get("kelir",{}).get("direction_v2")
         if k is None and not s.get("kelir",{}).get("perspective"):
             continue
@@ -187,7 +223,10 @@ def analyze(ep, shots, cfg, save_frames=False):
         if stage.perspective is not None:
             summary=stage.perspective.summary(s,cfg)
             report.append(dict(shot=s["id"],perspective=summary))
-            if not summary["samples"] and s["characters"]:
+            pov=summary.get("pov")
+            if pov:
+                issues.extend(pov_findings(shots,index,pov,cfg))
+            if not summary["samples"] and set(s["characters"])-{(pov or {}).get("viewer")}:
                 issues.append(finding(s["id"],"perspective","No cast in front of the camera on sampled frames",
                                       "Check eye line, ground marks and near-plane distance."))
             if save_frames:

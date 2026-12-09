@@ -27,6 +27,9 @@ def compile_prompt(s, c, people, env, worlds=None):
             draft["motion"]="Use the authored metric camera keys and actor marks; stable framing, layered parallax."
             if name=="city_street":
                 draft["negative"]=NEGATIVE.removesuffix(", modern city.")+"."
+    if metric and metric.get("pov"):
+        draft["pov"]=dict(metric["pov"])
+        draft["motion"]+=" Eye/optical lens faces the physical clue. Keep diegetic words on the prop, not across the picture."
     editorial=s.get("story_editorial")
     if editorial:
         draft["story_direction"]=editorial

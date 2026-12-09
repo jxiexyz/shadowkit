@@ -438,7 +438,7 @@ class World:
                     continue
             local=[cam.local(p) for p in f.points]
             depths=[q[2] for q in local]
-            if max(depths)<.4:
+            if max(depths)<cam.near:
                 continue
             # Frustum culling uses homogeneous coordinates, so it is safe at the near plane.
             if (all(cam.f*x+cam.w*.54*z<0 for x,_,z in local)
