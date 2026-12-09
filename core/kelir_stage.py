@@ -434,6 +434,13 @@ class KelirStage:
         # slice of the same stage so sets, domes and actors keep their proportions.
         self.xs = 1.0 if cw0 >= ch0 else self.st.get("portrait_view_width") or (cw0 / ch0) / self.st["letterbox_ratio"]
         cinematic.check(shot, set(self.by_id))
+        self.perspective=None
+        if shot.get("kelir",{}).get("perspective") is not None:
+            from . import perspective_stage
+            if not self.full_bleed:
+                raise ValueError("perspective blocking requires full-bleed Kelir")
+            perspective_stage.check(shot,set(self.by_id))
+            self.perspective=perspective_stage.Perspective(shot,self.people,size)
         self.scene = scene_for(shot, cfg, self.people)
         self.direction = self.scene.get("direction_v2", {})
         portal_id = (self.scene.get("porch") or {}).get("portal")
@@ -1159,6 +1166,8 @@ class KelirStage:
         return self._incoming or None
 
     def picture(self, t, n):
+        if self.perspective is not None:
+            return self.perspective.picture(t)
         cx, cy, cw, ch = self.rect
         img = Image.fromarray(np.uint8(self.sky)).convert("RGBA")
         img.alpha_composite(self.optics(self._sample("far", t, self.depth_planes["far"]),"far",t))

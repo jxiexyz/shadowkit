@@ -30,6 +30,19 @@ python main.py validate --episode pematang_demo
 
 The demo generator creates a new episode, so use an unused name. Add `--small` to the generator for a 270 × 480 blocking preview, not for a Full HD delivery. See the [directing guide](docs/SHADOWKIT_2_DIRECTING.md) for its source files and cue timing. The legacy episodes [Hitungan Magrib](episodes/hitungan_magrib/) and [The Fourth Knock](episodes/the_fourth_knock/) remain available as references.
 
+## Stage depth and choose the viewpoint
+
+A shot can opt into [perspective staging](docs/perspective_staging.md). Put the camera, actor marks, and landmarks in one ground coordinate system, then cut where the action calls for it: see someone approach head-on, cross from the side, or leave with their back toward the viewer. The same flat silhouette grows or shrinks through perspective, planted feet stay on world marks during stance, and a carried bucket follows its actual hand. The original Kelir side-stage workflow remains available.
+
+```bash
+python scripts/perspective_demo.py --episode ember_demo
+python main.py review --episode ember_demo
+python main.py render --episode ember_demo
+python main.py validate --episode ember_demo
+```
+
+*Ember dari Rumpun* shows one character in front, profile, and rear views through the same bamboo tunnel, then crossing a separate rice-field causeway. The example has sound effects but no voice or title card.
+
 ## Direct the picture from the narration
 
 Use `kelir.direction_v2` in an authored treatment to say what the audience should see and when:

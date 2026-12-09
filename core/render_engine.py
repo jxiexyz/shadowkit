@@ -386,6 +386,8 @@ def shot_clip(ep, s, c, cues):
         ROOT / "configs/visual_style.yaml",
         ROOT / "configs/style_presets.yaml",
         ROOT / "configs/cinematic_presets.yaml",
+        *([ROOT/"core/perspective_stage.py",ROOT/"configs/perspective_sets.yaml"]
+          if s.get("kelir",{}).get("perspective") else []),
     )
     target = folder / (s["id"] + "-" + key[:16] + ".mp4")
     if target.exists():

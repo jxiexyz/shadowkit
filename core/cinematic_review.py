@@ -103,6 +103,8 @@ def opening_findings(ep,shots,cfg):
         return []
     from .kelir_stage import KelirStage, GROUND_Y
     st=KelirStage(ep,first,cfg,(180,320))
+    if st.perspective is not None:
+        return []
     problems=[]
     if first["shot_type"] in ("medium_close","close_up","extreme_close","insert","low_insert","over_shoulder"):
         problems.append("first narrative picture is framed as a close-up or insert")
@@ -171,12 +173,29 @@ def analyze(ep, shots, cfg, save_frames=False):
     from .kelir_stage import GROUND_Y
     from .render_engine import make_stage
     issues=continuity(shots)+opening_findings(ep,shots,cfg)+opening_cut_findings(ep,shots,cfg)
+    from .perspective_stage import continuity as metric_continuity
+    for previous,current in zip(shots,shots[1:]):
+        issues.extend(finding(current["id"],"perspective_continuity",message,
+                      "Carry over the world mark and hand or explain the cut explicitly.")
+                      for message in metric_continuity(previous,current))
     report=[]
     for s in shots:
         k=s.get("kelir",{}).get("direction_v2")
-        if k is None:
+        if k is None and not s.get("kelir",{}).get("perspective"):
             continue
         stage=make_stage(ep,s,cfg,(180,320))
+        if stage.perspective is not None:
+            summary=stage.perspective.summary(s,cfg)
+            report.append(dict(shot=s["id"],perspective=summary))
+            if not summary["samples"] and s["characters"]:
+                issues.append(finding(s["id"],"perspective","No cast in front of the camera on sampled frames",
+                                      "Check eye line, ground marks and near-plane distance."))
+            if save_frames:
+                folder=ep/"cinematic_review"
+                folder.mkdir(exist_ok=True)
+                for name,t in (("in",0),("mid",s["duration"]*.5),("out",max(0,s["duration"]-1/cfg["fps"]))):
+                    stage.frame(t).save(folder/f'{s["id"]}-{name}.jpg',quality=88)
+            continue
         track_length=s["duration"]
         positions=[]
         times=[0.,track_length*.25,track_length*.5,track_length*.75,max(0.,track_length-1/cfg["fps"])]

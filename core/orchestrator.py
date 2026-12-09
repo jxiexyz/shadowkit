@@ -177,11 +177,15 @@ def plan(ep, text, c):
     if any(set(s["characters"]) - cast for s in shots):
         raise ValueError("Character ID in treatment/direction is not in the character bible")
     from .cinematic import check as check_direction
-    from . import narration_sync
+    from . import narration_sync, perspective_stage
     for shot in shots:
         if shot.get("kelir", {}).get("direction_v2") is not None and c.get("style_preset")!="kelir_malam":
             raise ValueError(f'{shot["id"]} direction_v2 requires kelir_malam')
         check_direction(shot,cast)
+        if shot.get("kelir",{}).get("perspective") is not None:
+            if c.get("style_preset")!="kelir_malam" or not c.get("portrait_full_bleed"):
+                raise ValueError(f'{shot["id"]} perspective needs full-bleed Kelir Malam')
+            perspective_stage.check(shot,cast)
         narration_sync.check(shot)
     # Shot overrides can move a scene after planning; keep the derived manifest complete.
     for shot in shots:
@@ -244,7 +248,10 @@ def signature(ep, gate):
         files += [ep / "final/preview.mp4"]
         if any(s.get("narration_sync") for s in shots):
             files += sorted(p for p in (ep/"recordings").glob("*") if p.is_file())
-    if isinstance(shots,list) and any(row.get("kelir",{}).get("direction_v2") for row in shots):
+    if isinstance(shots,list) and any(row.get("kelir",{}).get("perspective") for row in shots):
+        files += [ROOT/"core/perspective_stage.py",ROOT/"configs/perspective_sets.yaml"]
+    if isinstance(shots,list) and any(row.get("kelir",{}).get("direction_v2") or
+                                     row.get("kelir",{}).get("perspective") for row in shots):
         files += [ROOT/"configs/cinematic_presets.yaml",
                   ROOT/"core/cinematic.py", ROOT/"core/kelir_stage.py",
                   ROOT/"core/silhouette_rig.py"]

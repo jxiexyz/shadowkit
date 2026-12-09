@@ -1,0 +1,18 @@
+bamboo_arch:
+  description: "An amber, arched bamboo tunnel; stations are fixed in the shared world."
+  kind: bamboo
+  path_half_width: 1.28
+  start_z: -9.0
+  end_z: 34.0
+  spacing: 2.6
+  stand_off: 2.05
+  arch_height: 4.9
+  fog_distance: 16
+causeway:
+  description: "A raised path between flooded plots, with stable bunds and marker stakes."
+  kind: paddy
+  path_half_width: 1.18
+  start_z: -10.0
+  end_z: 36.0
+  spacing: 3.0
+  fog_distance: 21

@@ -8,6 +8,8 @@ Mulai dari apa yang narator benar-benar katakan. Pisahkan tempat, subjek, kata k
 4. **Jangan tempel tokoh.** Saat cut ke kamera baru, beri tokoh jalan untuk masuk atau terungkap oleh objek yang memang ada. `entrance: {side: left}` (atau `right`) menghitung mark awal di luar gate. Isi path `x` mulai dari **waktu pertama tokoh harus jelas berada dalam bingkai**, bukan detik nol; sistem menambah mark sebelum itu. Kamera harus independen, bukan `follow` atas tokoh yang baru masuk. Jangan isi `enter` untuk menyembunyikan tokoh. `clearance` opsional adalah jarak awal di luar gate sebagai pecahan lebar gambar (default 0,18). Review menandai tokoh baru yang muncul sudah di tengah bingkai pada setup hampir sama; gunakan alasan continuity bila kejutan itu disengaja.
 5. **Cocokkan timing.** Hubungkan `narration_sync` dengan event aktual dan track seperti biasa. Jika satu kalimat mengandung dua kejadian, gunakan dua cue atau potong ke shot lain jika framing perlu berubah; tag visual shot bukan transkripsi otomatis. Lihat gambar dengan subtitle dan tanpa subtitle, kecocokan sisi gerak dan landmark, kemudian periksa playback.
 
+For an approach or departure that needs real depth, use [perspective staging](perspective_staging.md) instead of resizing a flat actor. Same-world camera cuts preserve ground marks, landmarks, and the hand that carries a bucket.
+
 ## Potongan treatment: tepi bambu, bukan demo pematang
 
 ```yaml

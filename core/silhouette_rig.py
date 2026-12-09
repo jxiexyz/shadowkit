@@ -458,7 +458,7 @@ def bicycle_rider_skeleton(crank):
     return j, hip
 
 
-def draw_end_on(pen,j,person,view):
+def draw_end_on(pen,j,person,view,projected=None):
     """A distinct flat, two-shoulder puppet for front/rear beats (no facial detail)."""
     width=BUILDS.get(person.get("build","adult"),BUILDS["adult"])["width"]
     hip,sh=j["hip"],j["shoulder"]
@@ -473,10 +473,14 @@ def draw_end_on(pen,j,person,view):
         thigh=(sign*pelvis_w*.65,hip[1])
         kk=(sign*pelvis_w+knee[0]*bend,knee[1])
         aa=(sign*pelvis_w+ankle[0]*bend,ankle[1])
+        if projected:
+            fx,fy=projected[i]
+            aa=(fx,fy+.039)
+            kk=(thigh[0]*.55+fx*.45,(thigh[1]+aa[1])*.51)
         feet.append(aa)
         pen.limb(thigh,kk,lw*1.13,lw*.82)
         pen.limb(kk,aa,lw*.82,lw*.61)
-        pen.ellipse((aa[0],max(.018,aa[1]-.019)),lw*(.66 if rear else .94),.024)
+        pen.ellipse((aa[0],aa[1]-.017 if projected else max(.018,aa[1]-.019)),lw*(.66 if rear else .94),.022 if projected else .024)
     cx=sh[0]*.23
     p=[(-pelvis_w,hip[1]-.025),(pelvis_w,hip[1]-.025),(cx+shoulder_w,sh[1]-.025),
        (cx+shoulder_w*.8,sh[1]+.03),(cx-shoulder_w*.8,sh[1]+.03),(cx-shoulder_w,sh[1]-.025)]
@@ -486,6 +490,7 @@ def draw_end_on(pen,j,person,view):
         hem=min(f[1] for f in feet) + (.18 if outfit=="wrap_sash" else .042)
         spread=pelvis_w*(1.42 if rear else 1.18)
         pen.poly([(-pelvis_w,hip[1]),(pelvis_w,hip[1]),(spread,hem),(-spread,hem)])
+    hands=[]
     for i,sign in enumerate((-1,1)):
         elbow,wrist=j["arms"][i]
         side=sign*shoulder_w
@@ -496,6 +501,7 @@ def draw_end_on(pen,j,person,view):
         pen.limb(arm,elbow,lw*.92,lw*.71)
         pen.limb(elbow,wrist,lw*.71,lw*.51)
         pen.circle(wrist,P["hand"]*.58)
+        hands.append(wrist)
     head=(j["head"][0]*.30,j["head"][1])
     r=P["head"]
     pen.limb((cx,j["neck"][1]),(head[0],head[1]-r*.59),.041,.039)
@@ -513,6 +519,29 @@ def draw_end_on(pen,j,person,view):
         pen.circle((head[0],head[1]+r*.84),r*.48)
     elif gear not in ("knotted_bun","ponytail","long_hair"):
         _headgear(pen,head,0,gear)
+    return hands
+
+
+def carry_index(view, hand, facing=1):
+    if view=="front":
+        return 0 if hand=="right" else 1
+    if view=="rear":
+        return 1 if hand=="right" else 0
+    return 0 if hand=="right" else 1
+
+
+def draw_bucket(draw, center, scale):
+    """Outlined handle passes through the very same wrist used by the puppet."""
+    x,y=center
+    w=.079*scale
+    h=.143*scale
+    top=y+.053*scale
+    draw.arc((x-w,y-.004*scale,x+w,top+.052*scale),180,360,fill=(191,169,135,255),
+             width=max(1,round(scale*.008)))
+    draw.polygon([(x-w,top),(x+w,top),(x+w*.72,top+h),(x-w*.72,top+h)],
+                 fill=(142,129,105,255))
+    draw.ellipse((x-w,top-.010*scale,x+w,top+.019*scale),
+                 fill=(94,77,56,255),outline=(193,172,138,255),width=max(1,round(scale*.006)))
 
 
 def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170F0A", extra=None, strength=1.0):
@@ -532,6 +561,7 @@ def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170
     fill = ImageColor.getrgb(color) + (255,)
     pen = Pen(d, ox, oy, s, facing, fill)
     kind = person.get("kind", "human")
+    carry=None
     if kind != "human":
         draw_shroud(pen, t, person, strength)
     elif action in ("bike", "cycle", "ride"):
@@ -551,15 +581,27 @@ def figure_image(person, action, t, height_px, facing=1, phase=None, color="#170
     else:
         j = skeleton(extra.get("authored_pose") or pose_at(action, t, phase, strength), build)
         view=extra.get("view","profile")
+        projected=extra.get("projected_feet")
         if view in ("front","rear"):
-            draw_end_on(pen,j,person,view)
+            hands=draw_end_on(pen,j,person,view,sorted(projected) if projected else None)
         else:
+            if projected:
+                hip=j["hip"]
+                j["legs"]=[((hip[0]*.42+x*.58+.036,(hip[1]+y+P["ankle"])*.51),(x,y+P["ankle"]))
+                           for x,y in projected]
             draw_human(pen,j,person)
+            hands=[wrist for _,wrist in j["arms"]]
+        if extra.get("bucket"):
+            carry=pen.pt(hands[carry_index(view,extra["bucket"],facing)])
     # Anti-alias only the coverage mask, then fill one flat colour: a true silhouette
     # with no outline, rim light or internal shading (resampling never tints it).
     mask = img.getchannel("A").resize((max(1, W // SS), max(1, Hh // SS)), Image.Resampling.LANCZOS)
     small = Image.new("RGBA", mask.size, fill)
     small.putalpha(mask)
+    if carry:
+        bucket=Image.new("RGBA",img.size)
+        draw_bucket(ImageDraw.Draw(bucket),carry,s)
+        small.alpha_composite(bucket.resize(small.size,Image.Resampling.LANCZOS))
     if kind != "human" and not extra.get("no_pattern"):
         small = _pattern(small, None, person.get("pattern", "plain"), "#5A4030")
     return small, (ox / SS, oy / SS)

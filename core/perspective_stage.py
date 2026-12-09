@@ -1,0 +1,434 @@
+"""Opt-in Kelir ground-space blocking. Flat silhouettes, real shared projection."""
+from bisect import bisect_right
+from functools import lru_cache
+from math import atan2, cos, floor, hypot, isfinite, pi, radians, sin, tan
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+from . import cinematic, easing
+from .common import config
+from .silhouette_rig import BUILDS, carry_index, figure_image, pose_at
+
+NEAR=.40
+VIEWS={"auto","front","profile","rear"}
+MOVES={"stand","walk","run"}
+
+
+@lru_cache(maxsize=1)
+def presets():
+    return config("perspective_sets")
+
+
+def continuity(before, after):
+    """Compare shared ground marks across a cut, independent of framing."""
+    a=before.get("kelir",{}).get("perspective")
+    b=after.get("kelir",{}).get("perspective")
+    if not a or not b or b.get("cut_reason"):
+        return []
+    wa,wb=a["world"],b["world"]
+    if "id" in wa or "id" in wb:
+        same=wa.get("id")==wb.get("id")
+    else:
+        same=before["location"]==after["location"] and wa["preset"]==wb["preset"]
+    if not same:
+        return []
+    issues=[]
+    if wa["preset"]!=wb["preset"] or {p["id"]:p for p in wa.get("landmarks",[])} != {
+            p["id"]:p for p in wb.get("landmarks",[])}:
+        issues.append("A named location or landmark changed world position across the cut")
+    old={p["id"]:p for p in a.get("actors",[])}
+    for p in b.get("actors",[]):
+        q=old.get(p["id"])
+        if not q:
+            continue
+        x,z=q["path"][-1][1]
+        nx,nz=p["path"][0][1]
+        if hypot(nx-x,nz-z)>.50:
+            issues.append(f"{p['id']} jumps ground marks across the cut")
+        if q.get("bucket")!=p.get("bucket"):
+            issues.append(f"{p['id']} changes their bucket hand across the cut")
+    return issues
+
+
+def _number(v, a, b):
+    return type(v) in (int,float) and isfinite(v) and a<=v<=b
+
+
+def _vec(v):
+    return isinstance(v,list) and len(v)==2 and all(_number(i,-80,80) for i in v)
+
+
+def _keys(v,duration):
+    return (isinstance(v,list) and bool(v) and all(isinstance(row,list) and
+            len(row)==2 and _number(row[0],0,duration+.001) and _vec(row[1]) for row in v)
+            and v[0][0]==0 and all(a[0]<b[0] for a,b in zip(v,v[1:])))
+
+
+def check(shot, cast_ids=None):
+    raw=shot.get("kelir",{}).get("perspective")
+    if raw is None:
+        return
+    def fail(msg):
+        raise ValueError(f'{shot["id"]} kelir.perspective: '+msg)
+    def keys(obj,allowed,label):
+        if not isinstance(obj,dict) or set(obj)-set(allowed):
+            fail("invalid "+label)
+    keys(raw,("world","camera","actors","cut_reason"),"fields")
+    if "cut_reason" in raw and (not isinstance(raw["cut_reason"],str) or not raw["cut_reason"].strip()):
+        fail("cut_reason needs an explanation")
+    world=raw.get("world")
+    keys(world,("id","preset","landmarks"),"world")
+    if "id" in world and (not isinstance(world["id"],str) or not world["id"].strip()):
+        fail("world ID must be a non-empty name")
+    if not isinstance(world.get("preset"),str) or world["preset"] not in presets():
+        fail("unknown world preset")
+    props=world.get("landmarks",[])
+    if not isinstance(props,list):
+        fail("landmarks must be a list")
+    ids=set()
+    for p in props:
+        keys(p,("id","position","kind"),"landmark")
+        if not isinstance(p.get("id"),str) or not p["id"] or p["id"] in ids:
+            fail("landmarks need unique names")
+        if p.get("kind") not in ("stake","lantern") or not _vec(p.get("position")):
+            fail("landmark needs stake/lantern and [x,z]")
+        ids.add(p["id"])
+    camera=raw.get("camera")
+    keys(camera,("position","aim","eye","fov","horizon","ease"),"camera")
+    for name in ("position","aim"):
+        if not (_vec(camera.get(name)) or _keys(camera.get(name),shot["duration"])):
+            fail("camera "+name+" needs [x,z] or time keys")
+    for name,default,lo,hi in (("eye",1.65,.65,4),("fov",43,24,68),("horizon",.47,.29,.64)):
+        if not _number(camera.get(name,default),lo,hi):
+            fail("camera "+name+" out of bounds")
+    if camera.get("ease","sine") not in easing.EASES:
+        fail("unknown camera easing")
+    for t in np.linspace(0,shot["duration"],33):
+        a=_at(camera["position"],t,camera.get("ease","sine"))
+        b=_at(camera["aim"],t,camera.get("ease","sine"))
+        if hypot(b[0]-a[0],b[1]-a[1])<.4:
+            fail("camera aim and position must stay distinct")
+    actors=raw.get("actors",[])
+    if not isinstance(actors,list):
+        fail("actors must be a list")
+    present=set()
+    for a in actors:
+        keys(a,("id","path","motion","height","heading","view","view_at","phase_m","bucket","ease"),"actor")
+        name=a.get("id")
+        if (not isinstance(name,str) or name in present or name not in shot["characters"]
+            or cast_ids is not None and name not in cast_ids):
+            fail("actor must match a unique member of the shot cast")
+        present.add(name)
+        if not _keys(a.get("path"),shot["duration"]):
+            fail("actor path must start at second zero with [x,z] keys")
+        if (not isinstance(a.get("motion","stand"),str) or a.get("motion","stand") not in MOVES
+          or not isinstance(a.get("view","auto"),str) or a.get("view","auto") not in VIEWS):
+            fail("actor needs stand/walk/run and auto/front/profile/rear")
+        if (a.get("heading","auto")!="auto" and not _number(a["heading"],-360,360)
+            or len(a["path"])==1 and a.get("heading","auto")=="auto"):
+            fail("a stationary actor needs a heading in degrees")
+        body=GroundPath(a["path"],a.get("ease","sine"))
+        if a.get("motion","stand") in ("walk","run") and body.total < .03:
+            fail("a walk/run needs an actual ground distance")
+        if body.total<.03 and a.get("heading","auto")=="auto":
+            fail("a stationary actor needs a heading in degrees")
+        if a.get("ease","sine") not in easing.EASES:
+            fail("unknown actor easing")
+        for key,default,lo,hi in (("height",1.66,.85,2.4),("phase_m",0,-80,80),("view_at",0,0,shot["duration"])):
+            if not _number(a.get(key,default),lo,hi):
+                fail("actor "+key+" out of bounds")
+        if a.get("bucket") not in (None,"left","right"):
+            fail("bucket must name the actor's left or right hand")
+    if set(shot["characters"])!=present:
+        fail("all visible cast need metric marks in perspective mode")
+
+
+def _at(v,t,ease="sine"):
+    return tuple(cinematic.sample(v,t,ease))
+
+
+class GroundPath:
+    """Arc length is independent of the camera and of keyframe spacing."""
+    def __init__(self, keys, ease="linear"):
+        self.times=[t for t,_ in keys]
+        self.points=[tuple(p) for _,p in keys]
+        self.s=[0.]
+        self.ease=ease
+        for a,b in zip(self.points,self.points[1:]):
+            self.s.append(self.s[-1]+hypot(b[0]-a[0],b[1]-a[1]))
+        self.total=self.s[-1]
+
+    def distance(self,t):
+        return float(cinematic.sample([[a,b] for a,b in zip(self.times,self.s)],t,self.ease))
+
+    def point(self,d):
+        if self.total==0:
+            return self.points[0],(0.,1.)
+        index=max(0,min(len(self.s)-2,bisect_right(self.s,d)-1))
+        if self.s[index+1]-self.s[index]<1e-7:
+            index=next(i for i in reversed(range(len(self.s)-1)) if self.s[i+1]>self.s[i])
+        a,b=self.points[index:index+2]
+        length=self.s[index+1]-self.s[index]
+        vx,vz=(b[0]-a[0])/length,(b[1]-a[1])/length
+        f=d-self.s[index]
+        return ((a[0]+vx*f,a[1]+vz*f),(vx,vz))
+
+
+class Camera:
+    """Upright square-pixel pinhole projection with a shared ground plane."""
+    def __init__(self,raw,size,t):
+        self.w,self.h=size
+        ease=raw.get("ease","sine")
+        self.x,self.z=_at(raw["position"],t,ease)
+        ax,az=_at(raw["aim"],t,ease)
+        delta=hypot(ax-self.x,az-self.z)
+        self.s,self.c=(ax-self.x)/delta,(az-self.z)/delta
+        self.eye=raw.get("eye",1.65)
+        self.horizon=self.h*raw.get("horizon",.47)
+        self.f=self.w*.5/tan(radians(raw.get("fov",43))/2)
+
+    def local(self,point):
+        x,y,z=point
+        dx,dz=x-self.x,z-self.z
+        return dx*self.c-dz*self.s, y, dx*self.s+dz*self.c
+
+    def pixels(self,point):
+        x,y,z=point
+        return self.w*.5+self.f*x/z,self.horizon+self.f*(self.eye-y)/z
+
+    def project(self,point):
+        local=self.local(point)
+        return (*self.pixels(local),local[2]) if local[2]>=NEAR else None
+
+    def polygon(self,points):
+        src=[self.local(p) for p in points]
+        dest=[]
+        for a,b in zip(src[-1:]+src[:-1],src):
+            ia,ib=a[2]>=NEAR,b[2]>=NEAR
+            if ia!=ib:
+                p=(NEAR-a[2])/(b[2]-a[2])
+                dest.append((a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p,NEAR))
+            if ib:
+                dest.append(b)
+        return [self.pixels(p) for p in dest]
+
+    def facing(self,actor,heading):
+        x,z=actor
+        hx,hz=heading
+        vx,vz=self.x-x,self.z-z
+        n=hypot(vx,vz)
+        dot=(vx*hx+vz*hz)/max(1e-8,n)
+        view="front" if dot>=.70 else "rear" if dot<=-.70 else "profile"
+        sign=1 if hx*self.c-hz*self.s>=0 else -1
+        return view,sign
+
+
+def _mix(a,b,k):
+    return tuple(round(x+(y-x)*k) for x,y in zip(a,b))
+
+
+class Perspective:
+    def __init__(self,shot,people,size):
+        self.raw=shot["kelir"]["perspective"]
+        self.size=size
+        self.people={p["id"]:p for p in people}
+        self.world=self.raw["world"]
+        self.set=presets()[self.world["preset"]]
+        self.actors=[]
+        self.plates={}
+        for actor in self.raw.get("actors",[]):
+            p=GroundPath(actor["path"],actor.get("ease","sine"))
+            t=actor.get("view_at",min(.25,shot["duration"]/2))
+            point,h=self.position(actor,p,t)
+            automatic,sign=self.camera(t).facing(point,h)
+            view=automatic if actor.get("view","auto")=="auto" else actor["view"]
+            self.actors.append((actor,p,view,sign))
+
+    def camera(self,t):
+        return Camera(self.raw["camera"],self.size,t)
+
+    @staticmethod
+    def position(a,p,t):
+        xy,h=p.point(p.distance(t))
+        if a.get("heading","auto")!="auto":
+            heading=radians(a["heading"])
+            h=(sin(heading),cos(heading))
+        return xy,h
+
+    def sample_actor(self,a,p,t,cam):
+        (x,z),h=self.position(a,p,t)
+        d=p.distance(t)
+        base=cam.project((x,0,z))
+        head=cam.project((x,a.get("height",1.66),z))
+        if base is None:
+            return None
+        phase=d+a.get("phase_m",0)
+        stride=1.55 if a.get("motion")=="run" else 1.22
+        foot=[]
+        for i,side in enumerate((1,-1)):
+            if a.get("motion","stand")=="stand":
+                fx,fz,y=x,z,0.
+            else:
+                # A stance foot retains its world mark until the swing starts.
+                phi=phase/stride+i*.5
+                u=phi-floor(phi)
+                station=(floor(phi)-i*.5)*stride-a.get("phase_m",0)+stride*.25
+                if u>.58:
+                    u=(u-.58)/.42
+                    station+=stride*easing.smoothstep(u)
+                    y=(.18 if a["motion"]=="run" else .107)*sin(pi*u)
+                else:
+                    y=0.
+                (fx,fz),_=p.point(station)
+            offset=.103*side
+            foot.append((fx+h[1]*offset,y,fz-h[0]*offset))
+        return base,head,foot,phase,stride
+
+    def summary(self,shot,cfg):
+        rows=[]
+        for i in (0,shot["frames"]//2,shot["frames"]-1):
+            t=i/cfg["fps"]
+            cam=self.camera(t)
+            for a,p,view,_ in self.actors:
+                sample=self.sample_actor(a,p,t,cam)
+                if sample is not None:
+                    base,head,*_=sample
+                    rows.append(dict(actor=a["id"],view=view,t=round(t,3),depth=round(base[2],3),
+                        screen_base=[round(base[0]/self.size[0],4),round(base[1]/self.size[1],4)],
+                        screen_height=round((base[1]-head[1])/self.size[1],4)))
+        return dict(set=self.world["preset"],landmarks=[a["id"] for a in self.world.get("landmarks",[])],samples=rows)
+
+    @staticmethod
+    def _terrain(cam, style, spec):
+        w,h=cam.w,cam.h
+        yy,xx=np.mgrid[:h,:w]
+        y=(yy-cam.horizon)/h
+        x=(xx-w*.50)/w
+        vignette=np.clip((x*x*2.5+(y+.04)**2*2.7),0.,1.)
+        haze=np.exp(-((y/.25)**2+(x/.65)**2))
+        dark=np.array([41,21,15],dtype=np.float32)
+        amber=np.array([211,104,48],dtype=np.float32)
+        plane=(1-vignette*.40)[...,None]*(dark+haze[...,None]*(amber-dark))
+        ground=np.where(y>=0, .72+.22*np.exp(-(y/.16)**2), 1)
+        return Image.fromarray(np.uint8(np.clip(plane*ground[...,None],0,255)),mode="RGB")
+
+    def _set_marks(self,cam,style):
+        w,h=cam.w,cam.h
+        slab=[]
+        spec=self.set
+        kind=spec["kind"]
+        start,end=spec["start_z"],spec["end_z"]
+        half=spec["path_half_width"]
+        fog=spec["fog_distance"]
+        tone=(25,13,9)
+        dust=(109,53,24)
+        def tint(z):
+            return _mix(tone,dust,1-np.exp(-max(0,z)/fog))
+        def poly(layer, coords, c):
+            xy=cam.polygon(coords)
+            if len(xy)>=3:
+                depth=sum(cam.local(p)[2] for p in coords)/len(coords)
+                slab.append((layer,depth,xy,c))
+        # Broken strips on the dirt path establish perspective while keeping edge-to-edge picture.
+        for i in range(floor(start),floor(end),2):
+            for side in (-1,1):
+                lo,hi=sorted((side*(half-.03),side*(half+.025)))
+                color=(55,27,15) if kind=="bamboo" else (81,47,29)
+                poly(0,[(lo,.01,i),(hi,.01,i),(hi,.01,i+2),(lo,.01,i+2)],color)
+        if kind=="paddy":
+            for i in range(floor(start),floor(end),3):
+                for side in (-1,1):
+                    lo,hi=sorted((side*(half+.15),side*(half+9)))
+                    c=(99,54,32) if i%2 else (112,63,38)
+                    poly(0,[(lo,0,i),(hi,0,i),(hi,0,i+2.75),(lo,0,i+2.75)],c)
+                    for j in range(18):
+                        x=side*(half+.35+j*.45)
+                        z=i+.52+j%2*.27
+                        poly(1,[(x,0,z),(x+.017,.26,z+.02),(x+.043,0,z+.02)],(57,31,19))
+        if kind=="bamboo":
+            for i,z in enumerate(np.arange(start,end,spec["spacing"])):
+                for side in (-1,1):
+                    width=.060+.016*((i+side)%3)
+                    height=spec["arch_height"]+(.14*((i+side)%4)-.24)
+                    base=spec["stand_off"]+.16*((i+side)%3)
+                    bend=.635+(.073*((i+side)%5))
+                    rootz=z+.22*side
+                    def stem(u):
+                        return (side*(base-bend*u**1.06-base*.83*u*u), height*u,rootz+.28*u*u)
+                    for j in range(18):
+                        u,v=j/18,(j+1)/18
+                        x,y,zz=stem(u)
+                        ax,ay,az=stem(v)
+                        a,b=width*(1-u*.65),width*(1-v*.65)
+                        poly(1,[(x-a,y,zz),(x+a,y,zz),(ax+b,ay,az),(ax-b,ay,az)],tint(cam.local((x,y,zz))[2]))
+                    for k in range(4):
+                        u=.59+k*.095+(.015*(i%3))
+                        x,y,zz=stem(u)
+                        for j in range(4):
+                            dy=.065*j
+                            reach=(.31+.12*((i+j)%3))*side*(-1 if k%3 else 1)
+                            tip=(x+reach,y-.22-dy,zz+.16*j)
+                            poly(1,[(x,y-dy,zz),tip,(x+reach*.48,y-.062-dy,zz+.12)],
+                                 tint(cam.local((x,y,zz))[2]+1.2))
+        for p in self.world.get("landmarks",[]):
+            x,z=p["position"]
+            col=tint(cam.local((x,0,z))[2])
+            height=1.24 if p["kind"]=="lantern" else .93
+            poly(1,[(x-.055,0,z),(x+.06,0,z),(x+.06,height,z),(x-.055,height,z)],col)
+            if p["kind"]=="lantern":
+                poly(1,[(x-.145,.86,z),(x+.15,.86,z),(x+.15,1.12,z),(x-.145,1.12,z)],(204,117,52))
+        return slab
+
+    def picture(self,t):
+        cam=self.camera(t)
+        key=tuple(round(v,5) for v in (cam.x,cam.z,cam.c,cam.s))
+        if key not in self.plates:
+            if len(self.plates)>=6:
+                self.plates.clear()
+            image=self._terrain(cam,None,self.set).convert("RGBA")
+            d=ImageDraw.Draw(image)
+            marks=self._set_marks(cam,None)
+            for layer,depth,pts,c in sorted(marks,key=lambda x:(x[0],-x[1])):
+                if layer==0:
+                    d.polygon(pts,fill=c)
+            self.plates[key]=(image,[m for m in marks if m[0]==1])
+        plate,marks=self.plates[key]
+        image=plate.copy()
+        tasks=[(z,0,(pts,c)) for _,z,pts,c in marks]
+        d=ImageDraw.Draw(image)
+        for a,p,view,sign in self.actors:
+            info=self.sample_actor(a,p,t,cam)
+            if not info:
+                continue
+            base,head,feet,phase,stride=info
+            sx,sy,depth=base
+            ht=sy-head[1]
+            if ht<6 or ht>3*cam.h or not -ht<sx<cam.w+ht:
+                continue
+            person=self.people[a["id"]]
+            hts=ht*BUILDS.get(person.get("build","adult"),BUILDS["adult"])["height"]
+            facing=sign if view=="profile" else 1
+            ank=[]
+            for foot in feet:
+                xy=cam.project(foot)
+                ank.append(((xy[0]-sx)*facing/hts,(sy-xy[1])/hts) if xy else (0.,0.))
+            pose=pose_at(a.get("motion","stand"),t,2*pi*phase/stride)
+            if a.get("bucket"):
+                pose["arms"][carry_index(view,a["bucket"],facing)]=(3+6*sin(2*pi*phase/stride),10)
+            fill=_mix((23,15,10),(74,37,21),min(.47,max(0,(depth-5)/26)))
+            sprite,anchor=figure_image(person,a.get("motion","stand"),t,ht,facing,
+                                        color="#%02x%02x%02x"%fill,
+                                        extra={"view":view,"authored_pose":pose,"projected_feet":ank,
+                                               "bucket":a.get("bucket"),"no_pattern":True})
+            radius=max(3,ht*.125)
+            for j in (1.,.68,.40):
+                r=radius*j
+                d.ellipse((sx-r,sy-r*.14,sx+r,sy+r*.16),fill=_mix((67,28,15),(38,18,12),1-j))
+            tasks.append((depth,1,(sprite,(round(sx-anchor[0]),round(sy-anchor[1])))))
+        for _,kind,item in sorted(tasks,key=lambda x:-x[0]):
+            if kind==0:
+                d.polygon(item[0],fill=item[1])
+            else:
+                image.alpha_composite(*item)
+        return np.asarray(image.convert("RGB"))
